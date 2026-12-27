@@ -1,0 +1,4637 @@
+KOKORO 4.5 — visual and component reference
+Use current mobile overrides in original CSS. The images named REF are older mobile screenshots retained in the 4.5 repository, not newly captured screens. ART images are actual original assets. Preserve colors, typography, spacing, interaction and visual asset placement; translate CSS into native Android rather than displaying it in a WebView.
+Font licenses included in source sections at the end.
+
+==============================================================================
+SOURCE: docs/DESIGN.md
+==============================================================================
+# Design direction
+Primary visual reference: [PRIMARY-KOKORO.png](../design/references/PRIMARY-KOKORO.png).
+Original chosen references are in design/references/original; earlier alternatives in concepts. Use the primary image as a guide—not a flattened screenshot or literal production UI. The reference mockup includes illustrative progress and incorrect lesson topic text; do not copy these as facts.
+## Rules
+Japanese Editorial × Modern EdTech × Anime. Warm ivory, deep indigo sidebar, restrained red, subtle sakura/paper/woodblock motifs; Fuji/torii in selective illustrations. Large welcoming but compact dashboard hero. Preserve generous whitespace and functional hierarchy. Avoid overdecorating each card or making navigation look like a game.
+## Provisional tokens
+- Washi #F8F3E9; Vermilion #C52D35; Sakura #E8A6B5; Indigo #202638; Ink #242424.
+- Aoi accent #58A6B3; Yuzu accent #A58BE2. Test text/control contrast; adjust tokens as necessary. Dark mode uses deep indigo/neutral surfaces and high-contrast text; not simple inversion.
+- Typography: Manrope or similar with Noto Sans JP fallback; display Japanese typography selectively, not body text. Verify font licenses.
+- Grid: desktop sidebar + main workspace; 12-column flexible content layout; tablet collapsible nav; mobile bottom navigation + overflow menu. Avoid fixed device sizes.
+- Spacing system 4/8/12/16/24/32/48; moderate radii, crisp outlines, minimal shadows, clear focus rings.
+- Motion: discreet transitions, progress feedback, mascot expressions; respect prefers-reduced-motion; no autoplay heavy video.
+## Components
+AppShell, Sidebar, MobileNav, Search, Hero, CourseContinueCard, DailyGoals, ReviewDue, PracticeCard, ProgressCard, MascotSwitcher, Flashcard, QuizQuestion, AudioPlayer, EmptyState, LoadingSkeleton, ErrorState, Toast, Dialog, SettingsMenu.
+## Mascots
+Three switchable original design directions based on supplied reference concepts (names not final):
+- Sakura (さくら): long dark purple hair, red/white modern shrine-inspired outfit, floral accessories, fox ears/tail; caring, friendly.
+- Aoi (あおい): short turquoise hair, hoodie, headphones, streetwear; energetic.
+- Yuzu (ゆず): lilac hair, futuristic Japanese clothing; curious and thoughtful.
+Same layout regardless of mascot; accent theme optional. 2D first, chibi and multiple expressions: neutral, happy, thinking, encouraging, surprised, completion; later Live2D, voice, seasonal outfits. Include user controls for hiding mascots and reducing decoration. Produce clean licensed/original transparent illustrations separately; never crop a screenshot as character asset.
+## Responsive acceptance
+Desktop 1440/1280, tablet 768, mobile widths 360/390/430. No horizontal overflow, readable at 200% zoom, touch targets around 44px, accessible labels, semantic forms, adequate contrast, clear active navigation.
+
+
+==============================================================================
+SOURCE: apps/web/src/app/Shell.tsx
+==============================================================================
+import { useEffect, useRef, type ReactNode } from "react";
+import {
+  House,
+  Headphones,
+  Mic,
+  Brush,
+  MessagesSquare,
+  BookOpen,
+  BookMarked,
+  Layers,
+  PencilLine,
+  ListChecks,
+  ClipboardCheck,
+  ChartNoAxesCombined,
+  Settings,
+  Search,
+  Moon,
+  Sun,
+  Menu,
+} from "lucide-react";
+import { languages, type Locale } from "../locales";
+import { Friends, type Controls } from "../components/Friends";
+const nav = {
+  home: House,
+  courses: BookOpen,
+  words: BookMarked,
+  review: Layers,
+  practice: PencilLine,
+  quiz: ListChecks,
+  exam: ClipboardCheck,
+  listen: Headphones,
+  speak: Mic,
+  writing: Brush,
+  tutor: MessagesSquare,
+  progress: ChartNoAxesCombined,
+  ...(import.meta.env.MODE === "editor" ? { editor: PencilLine } : {}),
+  settings: Settings,
+};
+const links = Object.entries(nav) as [keyof typeof nav, typeof House][];
+export function SettingsPage(c: Controls & { cloud: boolean }) {
+  return (
+    <>
+      <section className="panel preferences">
+        <h1>{c.t("settings")}</h1>
+        {!c.cloud && <p>{c.t("local")}</p>}
+        <label>
+          {c.t("lang")} <Language {...c} />
+        </label>{" "}
+        <Theme {...c} />
+      </section>
+      <Friends {...c} />
+    </>
+  );
+}
+function Language({ p, save, t }: Controls) {
+  return (
+    <select
+      aria-label={t("lang")}
+      value={p.lang}
+      onChange={(e) => save({ ...p, lang: e.target.value as Locale })}
+    >
+      {Object.entries(languages).map(([key, name]) => (
+        <option key={key} value={key}>
+          {name}
+        </option>
+      ))}
+    </select>
+  );
+}
+function Theme({ p, save, t }: Controls) {
+  return (
+    <button
+      aria-label={t(p.dark ? "light" : "dark")}
+      onClick={() => save({ ...p, dark: !p.dark })}
+    >
+      {p.dark ? <Sun /> : <Moon />}
+    </button>
+  );
+}
+export function Shell({
+  children,
+  route,
+  failed,
+  cloud,
+  dirty,
+  ...c
+}: Controls & {
+  cloud: boolean;
+  dirty: boolean;
+  children: ReactNode;
+  route: string;
+  failed: boolean;
+}) {
+  const { p, t } = c;
+  const main = useRef<HTMLElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    document.documentElement.dataset.accent = p.accent;
+    document.documentElement.dataset.motion = String(p.motion);
+    document.documentElement.lang = p.lang;
+    document.title = {
+      ru: "KOKORO — Японский язык",
+      en: "KOKORO — Learn Japanese",
+      "uz-Latn": "KOKORO — Yapon tili",
+    }[p.lang];
+    document.documentElement.dataset.theme = p.dark ? "dark" : "light";
+  }, [p]);
+  useEffect(() => {
+    function find(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        location.hash = "search";
+        document.querySelector<HTMLInputElement>("input[type=search]")?.focus();
+      }
+    }
+    window.addEventListener("keydown", find);
+    return () => window.removeEventListener("keydown", find);
+  }, []);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    main.current?.focus({ preventScroll: true });
+    if (route === "search")
+      document.querySelector<HTMLInputElement>("input[type=search]")?.focus();
+  }, [route]);
+  const menu = links.map(([id, Icon]) => (
+    <a
+      key={id}
+      href={"#" + id}
+      onClick={() => dialog.current?.close()}
+      aria-current={
+        route === id || (route === "lesson" && id === "courses")
+          ? "page"
+          : undefined
+      }
+    >
+      <Icon />
+      {t(id)}
+    </a>
+  ));
+  const brand = (
+    <a className="brand" href="#home">
+      <img src="/kokoro.svg" alt="" width="32" height="32" />
+      <div>
+        KOKORO<small lang="ja">こころ</small>
+      </div>
+    </a>
+  );
+  return (
+    <>
+      <aside>
+        {brand}
+        <nav>{menu}</nav>
+      </aside>
+      <div className="workspace" data-screen={route}>
+        <header>
+          {brand}
+          <a
+            className="search"
+            href="#search"
+
+            aria-keyshortcuts="Control+k Meta+k"
+          >
+            <Search />
+            <span>{t("search")}</span> <kbd>Ctrl K</kbd>
+          </a>
+          <small className="demo">
+            {t(cloud ? "cloud" : "demo")}
+            {dirty ? " •" : ""}
+          </small>
+          <Language {...c} />
+          <Theme {...c} />
+          <a href="#settings" aria-label={t("settings")}>
+            <Settings />
+          </a>
+        </header>
+        <main tabIndex={-1} ref={main}>
+          {failed && <p role="alert">{t("storage")}</p>}
+          {children}
+        </main>
+      </div>
+      <nav className="bottom" data-screen={route}>
+        {[menu[0], menu[1], menu[3], menu[4]]}
+        <button
+          aria-haspopup="dialog"
+          onClick={() => dialog.current?.showModal()}
+        >
+          <Menu />
+          {t("more")}
+        </button>
+      </nav>
+      <dialog aria-label={t("more")} ref={dialog}>
+        <nav>{menu}</nav>
+        <form method="dialog">
+          <button aria-label="OK">OK</button>
+        </form>
+      </dialog>
+    </>
+  );
+}
+
+
+==============================================================================
+SOURCE: apps/web/src/features/dashboard/Dashboard.tsx
+==============================================================================
+import { Pin, Rewards } from "../companion/Companion";
+import { Mic, Headphones, Brush, MessagesSquare } from "lucide-react";
+import type { Profile } from "../../lib/profile";
+import { dueQueue } from "../review/scheduler";
+import { useClock } from "../review/Review";
+import { useEffect, useState } from "react";
+import {
+  BookMarked,
+  BookOpen,
+  Layers,
+  ChevronDown,
+  Play,
+  ListChecks,
+  PencilLine,
+  SquareCheck,
+  Languages,
+} from "lucide-react";
+import { Friends, type Controls } from "../../components/Friends";
+import type { StudyProps } from "../course/Study";
+import { stats } from "../course/progress";
+import { day } from "../../lib/day";
+import "./dashboard.css";
+export function Progress({
+  lessons,
+  lang,
+  t,
+  h,
+  data,
+}: StudyProps & { data: Profile }) {
+  const totals = lessons.map((item) => stats(item, h));
+  const count = totals.reduce((sum, x) => sum + x.count, 0);
+  const total = totals.reduce((sum, x) => sum + x.total, 0);
+  const known = totals.reduce((sum, x) => sum + x.known, 0);
+  const s = { count, total, known, percent: Math.round((100 * count) / total) };
+  const n = data.attempts.length,
+    errors = data.attempts.filter((a) => !a.correct).length;
+  return (
+    <section className="panel progress">
+      <h2>{t("progress")}</h2>
+      <div className="metrics">
+        <div
+          className="ring"
+          style={{
+            background:
+              "conic-gradient(var(--red) " + s.percent + "%,var(--line) 0)",
+          }}
+        >
+          <b>
+            N5
+            <br />
+            {s.percent}%
+          </b>
+        </div>
+        <div>
+          <div>
+            <BookOpen />
+            {t("completed")}
+            <b>
+              {lessons.filter((item) => stats(item, h).done).length} /{" "}
+              {lessons.length}
+            </b>
+          </div>
+          <div>
+            <SquareCheck />
+            {t("answers")}
+            <b>
+              {s.count} / {s.total}
+            </b>
+          </div>
+          <div>
+            <Languages />
+            {t("known")}
+            <b>
+              {s.known} / {lessons.flatMap((item) => item.vocabulary).length}
+            </b>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>{t("courses")} · N5</summary>
+        {lessons.map((item) => (
+          <a className="row" key={item.id} href={"#lesson/" + item.slug}>
+            {item.title[lang]} <b>{stats(item, h).percent}%</b>
+          </a>
+        ))}
+      </details>
+      <details>
+        <summary>
+          {t("attempts")} · {n}
+        </summary>
+        {n ? (
+          <p>
+            {t("accuracy")} · {Math.round((100 * (n - errors)) / n)}% ·{" "}
+            {t("errors")} · {errors}
+          </p>
+        ) : (
+          <p>{t("noHistory")}</p>
+        )}
+      </details>
+    </section>
+  );
+}
+function Goals({ lessons, t, h, p, data }: StudyProps & { data: Profile }) {
+  const [date, update] = useState(() => day());
+  useEffect(() => {
+    const timer = setInterval(() => update(day()), 15000);
+    return () => clearInterval(timer);
+  }, []);
+  const goals = [0, 1, 2, 3].map((i) =>
+    lessons.some((l) => stats(l, h, date).goals[i]),
+  );
+  const count = new Set(
+    data.deck.events
+      .filter((e) => day(new Date(e.at)) === date)
+      .map((e) => e.key),
+  ).size;
+  const [expanded, expand] = useState(false);
+  goals[2] = count >= p.target;
+  return (
+    <section className="panel goals" data-expanded={expanded}>
+      <h2>{t("goals")}</h2>
+      <button
+        className="goal-toggle"
+        aria-expanded={expanded}
+        onClick={() => expand(!expanded)}
+      >
+        {t("goals")}
+        <span>
+          {goals.filter(Boolean).length} / {goals.length}
+        </span>
+        <ChevronDown aria-hidden="true" />
+      </button>
+      {(["goal1", "goal2", "goal3", "goal4"] as const).map((x, i) => (
+        <div key={x}>
+          <input
+            type="checkbox"
+            aria-label={t(x)}
+            disabled
+            checked={goals[i]}
+          />
+          {t(x)} {i === 2 && count + "/" + p.target}
+        </div>
+      ))}
+    </section>
+  );
+}
+function ContinueCard({ l, t, lang, h, lessons }: StudyProps) {
+  const next = lessons.find((item) => !stats(item, h).done);
+  const s = stats(l, h);
+  const route =
+    !s.count || s.done
+      ? "lesson"
+      : l.exercises.every((q) => h[q.id])
+        ? "quiz"
+        : "practice";
+  return (
+    <section className="panel course">
+      <div className="book" aria-hidden="true">
+        <b lang="ja">日本語</b>N5
+      </div>
+      <div>
+        <span className="badge">{t("course")} · N5</span>
+        <h2>
+          {t("lesson")} {l.order}
+        </h2>
+        <div className="chapter-name">{l.title[lang]}</div>
+        <div className="line">
+          <progress aria-label={t("progress")} value={s.percent} max="100" />
+          <b>{s.percent}%</b>
+        </div>
+        <a
+          className="primary"
+          href={s.done && next ? "#lesson/" + next.slug : "#" + route}
+        >
+          <Play fill="currentColor" />
+          {t(
+            s.done && next
+              ? "newLesson"
+              : s.done
+                ? "repeat"
+                : s.count
+                  ? "resume"
+                  : "start",
+          )}
+        </a>
+      </div>
+    </section>
+  );
+}
+export function Dashboard(props: StudyProps & Controls & { data: Profile }) {
+  const { p, t, h, l } = props;
+  const count = dueQueue(l.vocabulary, props.data.deck, p, useClock()).length;
+  const returning = Object.keys(h).length > 0;
+  return (
+    <div className="dashboard">
+      <div className={"hero " + (p.friend === "hide" ? "hidden" : "")}>
+        <div className="intro">
+          <div className="petals" aria-hidden="true">
+            {Array.from({ length: 7 }, (_, i) => (
+              <i key={i} />
+            ))}
+          </div>
+          <h1 lang="ja">{returning ? "おかえり！" : "ようこそ！"}</h1>
+          <p>{t(returning ? "back" : "welcome")}</p>
+        </div>
+        <ContinueCard {...props} />
+        <Goals {...props} />
+        {p.friend !== "hide" && (
+          <div aria-hidden="true" className={"mascot " + p.friend}>
+            <Pin p={p} />
+          </div>
+        )}
+      </div>
+      <div className="tools">
+        <h2 className="quick-title">{t("quick")}</h2>
+        <div className="actions" role="group" aria-label={t("quick")}>
+          {(
+            [
+              { id: "listen", Icon: Headphones },
+              { id: "speak", Icon: Mic },
+              { id: "writing", Icon: Brush },
+              { id: "tutor", Icon: MessagesSquare },
+              { id: "words", Icon: BookMarked },
+              { id: "lesson", Icon: BookOpen },
+              { id: "practice", Icon: PencilLine },
+              { id: "quiz", Icon: ListChecks },
+            ] as const
+          ).map(({ id, Icon }) => (
+            <a key={id} href={"#" + id} className="panel">
+              <Icon />
+              {t(id === "lesson" ? "grammar" : id)}
+            </a>
+          ))}
+        </div>
+        <section className="panel review">
+          <h2>
+            <Layers />
+            {t("review")}
+          </h2>
+          <div>
+            {t("due")} · {count}
+          </div>
+          <a className="primary" href="#review">
+            {t("reviewStart")}
+          </a>
+          <span aria-hidden="true" lang="ja">
+            あ
+          </span>
+        </section>
+      </div>
+      <div className="summary">
+        <Progress {...props} />
+        <Friends {...props} />
+        <Rewards {...props} />
+      </div>
+    </div>
+  );
+}
+
+
+==============================================================================
+SOURCE: apps/web/src/components/Friends.tsx
+==============================================================================
+import { Check, EyeOff, Eye } from "lucide-react";
+import type { Prefs } from "../lib/local";
+import type { T } from "../locales";
+export type Controls = { p: Prefs; save: (p: Prefs) => void; t: T };
+export function Friends({ p, save, t }: Controls) {
+  const hidden = p.friend === "hide";
+  return (
+    <section className="panel friends">
+      <div className="line">
+        <h2>{t("friends")}</h2>
+        <button
+          onClick={() => save({ ...p, friend: hidden ? "sakura" : "hide" })}
+        >
+          {hidden ? <Eye /> : <EyeOff />}
+          {t(hidden ? "show" : "hide")}
+        </button>
+      </div>
+      {!hidden && (
+        <div className="portraits">
+          {(["sakura", "aoi", "yuzu"] as const).map((id) => (
+            <button
+              key={id}
+              aria-pressed={p.friend === id}
+              onClick={() => save({ ...p, friend: id })}
+            >
+              <span className={id}>{p.friend === id && <Check />}</span>
+              {t(id)}
+            </button>
+          ))}
+        </div>
+      )}
+      <small>{t("art")}</small>
+    </section>
+  );
+}
+
+
+==============================================================================
+SOURCE: apps/web/src/features/companion/Companion.tsx
+==============================================================================
+import type { Prefs } from "../../lib/local";
+import type { Controls } from "../../components/Friends";
+import { stats } from "../course/progress";
+import type { StudyProps } from "../course/Study";
+const marks = { plain: "", sakura: "✿", star: "★", moon: "☾" };
+export function Pin({ p }: { p: Prefs }) {
+  return p.charm === "plain" ? null : (
+    <span className="pin" aria-hidden="true">
+      {marks[p.charm]}
+    </span>
+  );
+}
+export function Companion({
+  p,
+  mood,
+}: {
+  p: Prefs;
+  mood: "happy" | "think" | "support" | "win";
+}) {
+  if (p.friend === "hide") return null;
+  const row = { sakura: "0%", aoi: "50%", yuzu: "100%" }[p.friend];
+  const column = {
+    happy: "0%",
+    think: "33.333%",
+    support: "66.667%",
+    win: "100%",
+  }[mood];
+  return (
+    <div
+      className={"chibi " + mood}
+      aria-hidden="true"
+      style={{ backgroundPosition: column + " " + row }}
+    >
+      <Pin p={p} />
+    </div>
+  );
+}
+export function Rewards({ p, t, lessons, h, save }: StudyProps & Controls) {
+  const count = lessons.filter((l) => stats(l, h).done).length;
+  if (p.friend === "hide") return null;
+  return (
+    <section className="panel rewards">
+      <Companion p={p} mood={count ? "win" : "happy"} />
+      <div>
+        <h2>{t("pins")}</h2>
+        <small>
+          {t("unlock")} · {count}/{lessons.length}
+        </small>
+        <div className="badges">
+          {(["plain", "sakura", "star", "moon"] as const).map((charm, i) => (
+            <button
+              key={charm}
+              disabled={i > count}
+              onClick={() => save({ ...p, charm })}
+              aria-pressed={p.charm === charm}
+            >
+              {marks[charm]} {t(charm)}
+              {i > count ? " · " + i : ""}
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+
+==============================================================================
+SOURCE: apps/web/src/app/navigation.ts
+==============================================================================
+import { flushSync } from "react-dom";
+
+const screens = [
+  "home",
+  "courses",
+  "lesson",
+  "words",
+  "listen",
+  "speak",
+  "writing",
+  "tutor",
+  "practice",
+  "quiz",
+  "exam",
+  "review",
+  "progress",
+  "search",
+  "editor",
+  "settings",
+];
+const screen = () => location.hash.slice(1).split("/")[0] || "home";
+
+export function subscribe(render: () => void) {
+  let previous = screen();
+  let pending: ViewTransition | undefined;
+  let active = true;
+  function navigate() {
+    const root = document.documentElement;
+    const next = screen();
+    const direction =
+      screens.indexOf(next) < screens.indexOf(previous) ? "back" : "forward";
+    previous = next;
+    pending?.skipTransition();
+    if (
+      root.dataset.motion === "true" ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.hidden
+    ) {
+      render();
+      return;
+    }
+    root.dataset.direction = direction;
+    if (document.startViewTransition) {
+      pending = document.startViewTransition(() => {
+        if (active) flushSync(render);
+      });
+    } else {
+      flushSync(render);
+      document.querySelector("main")?.animate(
+        [
+          {
+            opacity: 0.45,
+            transform:
+              "translateX(" + (direction === "back" ? "-18px" : "18px") + ")",
+          },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 300, easing: "cubic-bezier(.2,.75,.2,1)" },
+      );
+    }
+  }
+  window.addEventListener("hashchange", navigate);
+  return () => {
+    active = false;
+    pending?.skipTransition();
+    window.removeEventListener("hashchange", navigate);
+  };
+}
+
+
+==============================================================================
+SOURCE: apps/web/src/features/course/Study.tsx
+==============================================================================
+import { Japanese } from "./Japanese";
+import { Companion } from "../companion/Companion";
+import type { Prefs } from "../../lib/local";
+import { useEffect, useState, useRef } from "react";
+import { ArrowRight, ChevronRight } from "lucide-react";
+import type { Locale, T } from "../../locales";
+import type { Lesson, Question } from "./schema";
+import { stats, type History } from "./progress";
+export type StudyProps = {
+  p: Prefs;
+  lessons: Lesson[];
+  l: Lesson;
+  lang: Locale;
+  t: T;
+  h: History;
+};
+export function Courses({ lessons, l: current, t, lang, h }: StudyProps) {
+  return (
+    <section className="panel syllabus">
+      <div className="course-banner">
+        <h1>{t("course")} · N5</h1>
+        <span>
+          {t("progress")} ·{" "}
+          {lessons.filter((item) => stats(item, h).done).length} /{" "}
+          {lessons.length}
+        </span>
+      </div>
+      <p>Minna no Nihongo 初級 I · 第2版</p>
+      {lessons.map((l) => (
+        <article key={l.id} data-current={l === current}>
+          <a
+            className="row"
+            href={l === current ? "#lesson" : "#lesson/" + l.slug}
+          >
+            <b className="station-number" aria-hidden="true">
+              {String(l.order).padStart(2, "0")}
+            </b>
+            <strong>
+              <small>
+                {t("lesson")} {l.order}
+              </small>
+              {l.title[lang]}
+            </strong>
+            <span>{stats(l, h).percent}%</span>
+            <ChevronRight />
+          </a>
+          <p>{l.objective[lang]}</p>
+        </article>
+      ))}
+    </section>
+  );
+}
+export function Expressions({
+  items,
+  lang,
+  p,
+}: {
+  p: Prefs;
+  items: Lesson["examples"];
+  lang: Locale;
+}) {
+  return items.map((w) => (
+    <div className="row" key={w.kanji}>
+      <div>
+        <strong>
+          <Japanese text={w.kanji} latin={w.romaji} p={p} />
+        </strong>
+      </div>
+      <span>{w.meaning[lang]}</span>
+    </div>
+  ));
+}
+export function Reading({ p, l, t, lang }: StudyProps) {
+  return (
+    <>
+      <section className="panel chapter">
+        <div className="course-banner">
+          <small>
+            Minna no Nihongo I · {t("lesson")} {l.order}
+          </small>
+          <h1>{l.title[lang]}</h1>
+          <p>{l.objective[lang]}</p>
+        </div>
+        <h2>{t("words")}</h2>
+        <Expressions p={p} items={l.vocabulary} lang={lang} />
+      </section>
+      <section className="panel notes">
+        <h2>{t("grammar")}</h2>
+        {l.grammar.map((g) => (
+          <div key={g.id}>
+            <p>
+              <Japanese text={g.pattern} p={p} />
+            </p>
+            <p>
+              {g.text[lang]
+                .split(/([ぁ-ヿ一-龯]+)/u)
+                .map((part, i) =>
+                  i % 2 ? <Japanese key={i} p={p} text={part} /> : part,
+                )}
+            </p>
+          </div>
+        ))}
+        <h2>{t("examples")}</h2>
+        <Expressions p={p} items={l.examples} lang={lang} />
+        <h2>{t("chapterCheck")}</h2>
+        {l.checks.map((q) => (
+          <Check key={q.id} q={q} p={p} t={t} />
+        ))}
+        <div className="badges">
+          {(["listen", "speak", "writing", "tutor"] as const).map((id) => (
+            <a key={id} href={"#" + id}>
+              {t(id)}
+            </a>
+          ))}
+        </div>
+        <p>{t("rule")}</p>
+        <a className="primary" href="#practice">
+          {t("exercise")}
+          <ArrowRight />
+        </a>
+      </section>
+    </>
+  );
+}
+export function Activity({
+  l,
+  t,
+  lang,
+  h,
+  p,
+  route,
+  credit,
+}: StudyProps & { route: string; credit: (id: string, ok: boolean) => void }) {
+  const list = route === "quiz" ? l.quiz : l.exercises;
+  const [replaying] = useState(() => stats(l, h).done && route === "practice");
+  const [queue] = useState(() => {
+    const remaining = list.filter((q) => !h[q.id]);
+    return remaining.length ? remaining : list;
+  });
+  const [index, move] = useState(0);
+  const [choice, choose] = useState<number>();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const q: Question | undefined = queue[index];
+  const correct = q && choice === q.answer;
+  const activity = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (correct && window.matchMedia("(max-width: 960px)").matches)
+      activity.current
+        ?.querySelector(".primary")
+        ?.scrollIntoView({ block: "nearest" });
+  }, [correct]);
+  const done = stats(l, h).done;
+  const next = replaying
+    ? "quiz"
+    : done
+      ? "review"
+      : l.exercises.every((x) => h[x.id])
+        ? "quiz"
+        : "practice";
+  return (
+    <section
+      ref={activity}
+      className="panel activity"
+      data-result={
+        choice === undefined ? undefined : correct ? "right" : "wrong"
+      }
+    >
+      <div className="line">
+        <h1 ref={heading} tabIndex={-1}>
+          {t(route === "quiz" ? "quiz" : "exercise")} · {index + 1}/
+          {queue.length}
+        </h1>
+        <Companion
+          p={p}
+          mood={
+            choice === undefined
+              ? "think"
+              : !correct
+                ? "support"
+                : index === queue.length - 1
+                  ? "win"
+                  : "happy"
+          }
+        />
+      </div>
+      <progress
+        className="question-progress"
+        aria-label={t("progress")}
+        value={index + Number(correct)}
+        max={queue.length}
+      />
+      <p>{t("pick")}</p>
+      <h2 key={q.id} lang={lang}>
+        {q.prompt[lang]}
+      </h2>
+      {q.options.map((opt, i) => (
+        <button
+          className="row"
+          key={q.id + opt}
+          aria-pressed={choice === i}
+          aria-disabled={correct}
+          lang={"ja"}
+          onClick={() => {
+            if (correct) return;
+            choose(i);
+            credit(q.id, i === q.answer);
+          }}
+        >
+          <Japanese text={opt} p={p} />
+        </button>
+      ))}
+      <p role="status">
+        {choice === undefined
+          ? ""
+          : !correct
+            ? t("wrong")
+            : index === queue.length - 1 && done && !replaying
+              ? t("done")
+              : t("right")}
+      </p>
+      {correct &&
+        (index < queue.length - 1 ? (
+          <button
+            className="primary"
+            onClick={() => {
+              move(index + 1);
+              choose(undefined);
+              heading.current?.focus();
+            }}
+          >
+            {t("next")}
+          </button>
+        ) : (
+          <a className="primary" href={"#" + next}>
+            {t(next)}
+          </a>
+        ))}
+    </section>
+  );
+}
+
+function Check({ q, p, t }: { q: Question; p: Prefs; t: T }) {
+  const [answer, select] = useState<number>();
+  return (
+    <fieldset className="chapter-check">
+      <legend>{q.prompt[p.lang]}</legend>
+      {q.options.map((text, i) => (
+        <button
+          key={text}
+          type="button"
+          className="row"
+          aria-pressed={answer === i}
+          onClick={() => select(i)}
+        >
+          <Japanese text={text} p={p} />
+        </button>
+      ))}
+      <span role="status">
+        {answer === undefined ? "" : t(answer === q.answer ? "right" : "wrong")}
+      </span>
+    </fieldset>
+  );
+}
+
+
+==============================================================================
+SOURCE: apps/web/src/features/review/Card.tsx
+==============================================================================
+import { Japanese } from "../course/Japanese";
+import { useState, useRef, useEffect } from "react";
+import type { Locale, T } from "../../locales";
+import { matches, type Word } from "./answers";
+import type { Prefs } from "../../lib/local";
+export const grades = ["again", "hard", "good", "easy"] as const;
+export type Score = 1 | 2 | 3 | 4;
+export function Card({
+  w,
+  words,
+  p,
+  t,
+  submit,
+  free,
+}: {
+  w: Word;
+  words: Word[];
+  p: Prefs;
+  t: T;
+  submit: (n: Score) => void;
+  free: boolean;
+}) {
+  const { lang, reverse, mode } = p;
+  const [input, setInput] = useState("");
+  const [result, set] = useState<boolean | null>(null);
+  const feedback = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (result !== null) feedback.current?.focus();
+  }, [result]);
+  const jp = (item: Word) => (
+    <Japanese p={p} text={item.kanji} latin={item.romaji} />
+  );
+  const translation = (item: Word, lang: Locale) => item.meaning[lang];
+  return (
+    <section className="panel flash">
+      <h2 lang={reverse ? lang : "ja"}>
+        {reverse ? translation(w, lang) : jp(w)}
+      </h2>
+      {result === null ? (
+        <>
+          {mode === "choice" ? (
+            <div className="options">
+              {words.map((item) => (
+                <button
+                  lang={reverse ? "ja" : lang}
+                  className="row"
+                  key={item.id}
+                  onClick={() => set(item.id === w.id)}
+                >
+                  {reverse ? jp(item) : translation(item, lang)}
+                </button>
+              ))}
+            </div>
+          ) : mode === "type" ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                set(matches(w, input, reverse, lang));
+              }}
+            >
+              <input
+                aria-label={t("answer")}
+                required
+                autoComplete="off"
+                value={input}
+                placeholder={t("answer")}
+                onChange={(e) => setInput(e.target.value)}
+              />
+              <button className="primary" disabled={!input.trim()}>
+                {t("check")}
+              </button>
+            </form>
+          ) : (
+            <button className="primary" onClick={() => set(true)}>
+              {t("flip")}
+            </button>
+          )}
+        </>
+      ) : (
+        <div aria-live="polite" ref={feedback} tabIndex={-1}>
+          {mode !== "self" && <b>{t(result ? "right" : "miss")}</b>}
+          <p>
+            <strong lang="ja">{jp(w)}</strong> · {w.meaning[lang]}
+          </p>
+
+          {free ? (
+            <button className="primary" onClick={() => submit(3)}>
+              {t("next")}
+            </button>
+          ) : (
+            <>
+              <p>{t("grade")}</p>
+              <div className="grades">
+                {grades.map((key, i) => (
+                  <button
+                    key={key}
+                    disabled={!result && i !== 0}
+                    onClick={() => submit((i + 1) as Score)}
+                  >
+                    {t(key)}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+
+==============================================================================
+SOURCE: apps/web/src/features/review/Review.tsx
+==============================================================================
+import { useEffect, useState } from "react";
+import type { Controls } from "../../components/Friends";
+import { Card, grades } from "./Card";
+import type { Word } from "./answers";
+import { cardKey, dueQueue, grade, type Deck } from "./scheduler";
+export function useClock() {
+  const [time, tick] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => tick(Date.now()), 5000);
+    return () => clearInterval(timer);
+  }, []);
+  return time;
+}
+export function Review({
+  p,
+  save,
+  t,
+  deck,
+  words,
+  allWords,
+  commit,
+}: {
+  deck: Deck;
+  words: Word[];
+  allWords: Word[];
+  commit: (d: Deck, id: string) => void;
+} & Controls) {
+  const now = useClock();
+  const [practice, set] = useState<Word[] | null>(null);
+  const [start, reset] = useState(Date.now);
+  const due = dueQueue(words, deck, p, Math.max(now, start));
+  const queue = practice ?? due;
+  // Keep the displayed prompt stable when another card becomes due mid-answer.
+  const initial = dueQueue(words, deck, p, start)[0];
+  const w = !practice && initial && due.includes(initial) ? initial : queue[0];
+  const key = w && cardKey(w.id, p.reverse);
+  const future = words
+    .map((w) => deck.cards[cardKey(w.id, p.reverse)]?.due)
+    .filter((d) => d && +d > now)
+    .sort((a, b) => +a - +b)[0];
+  return (
+    <>
+      <section className="panel review-controls">
+        <div className="line">
+          <h1>{t("review")}</h1>
+          <b>
+            {practice ? t("free") : t("due")} · {queue.length}
+          </b>
+        </div>
+        <div className="switches">
+          {(["forward", "reverse"] as const).map((id) => (
+            <button
+              key={id}
+              aria-pressed={p.reverse === (id === "reverse")}
+              onClick={() => {
+                save({ ...p, reverse: id === "reverse" });
+                set(null);
+                reset(Date.now());
+              }}
+            >
+              {t(id)}
+            </button>
+          ))}
+        </div>
+        <div className="switches">
+          {(["choice", "type", "self"] as const).map((mode) => (
+            <button
+              key={mode}
+              aria-pressed={p.mode === mode}
+              onClick={() => save({ ...p, mode })}
+            >
+              {t(mode)}
+            </button>
+          ))}
+        </div>
+      </section>
+      {w ? (
+        <Card
+          key={key + p.mode + start + p.lang + Boolean(practice)}
+          w={w}
+          words={words}
+          p={p}
+          t={t}
+          free={!!practice}
+          submit={(score) => {
+            const at = Date.now();
+            if (practice) set(practice.slice(1));
+            else commit(grade(deck, key, score, at, at - start), w.id);
+            reset(at);
+          }}
+        />
+      ) : (
+        <section className="panel">
+          <h2>{t("finished")}</h2>
+          {future && (
+            <p>
+              {t("later")} · {future.toLocaleString(p.lang)}
+            </p>
+          )}
+          <a className="primary" href="#home">
+            {t("home")}
+          </a>
+        </section>
+      )}
+      <button
+        onClick={() => {
+          set(practice ? null : words);
+          reset(Date.now());
+        }}
+      >
+        {t(practice ? "schedule" : "free")}
+      </button>
+      {deck.events.length > 0 && (
+        <details className="panel">
+          <summary>
+            {t("history")} · {deck.events.length}
+          </summary>
+          {deck.events
+            .slice(-30)
+            .reverse()
+            .map((e, i) => (
+              <div className="row" key={i}>
+                <b>
+                  {allWords.find((w) => w.id === e.key.slice(2))?.kanji} ·{" "}
+                  {t(e.key.startsWith("r:") ? "reverse" : "forward")}
+                </b>
+                {t(grades[e.grade - 1])}
+                <small>
+                  {new Date(e.at).toLocaleString(p.lang)} →{" "}
+                  {new Date(e.due).toLocaleString(p.lang)}
+                </small>
+              </div>
+            ))}
+        </details>
+      )}
+    </>
+  );
+}
+
+
+==============================================================================
+SOURCE: apps/web/src/features/exam/Exam.tsx
+==============================================================================
+import { useEffect, useRef, useState } from "react";
+import type { Locale, T } from "../../locales";
+import { questions } from "./questions";
+import { begin, restore, results, type Attempt } from "./attempt";
+import "./exam.css";
+
+function Clip({ file, t }: { file: string; t: T }) {
+  const [failed, setFailed] = useState(false);
+  return failed ? (
+    <button onClick={() => setFailed(false)}>
+      {t("listen")} · {t("retry")}
+    </button>
+  ) : (
+    <audio
+      controls
+      preload="metadata"
+      title={t("listen") + " · elevenlabs.io"}
+      aria-label={t("listen")}
+      src={"/voice/" + file + ".mp3"}
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+export function Exam({
+  owner,
+  t,
+  lang,
+}: {
+  owner: string;
+  t: T;
+  lang: Locale;
+}) {
+  const key = "kokoro.exam.n5.v1." + owner;
+  const [a, set] = useState(() => restore(key));
+  const [now, tick] = useState(Date.now);
+  const [warning, warn] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const left = Math.max(0, Math.ceil(((a?.deadline ?? 0) - now) / 1000));
+  const running = !!a && !a.submitted && left > 0;
+  useEffect(() => {
+    if (!running) return;
+    const sync = () => tick(Date.now());
+    const id = setInterval(sync, 500);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [running]);
+  const index = a?.index ?? 0;
+  const q = questions[index];
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [index, running]);
+  function save(next: Attempt) {
+    const time = Date.now();
+    tick(time);
+    if (running && time >= next.deadline) return;
+    set(next);
+    try {
+      sessionStorage.setItem(key, JSON.stringify(next));
+      warn(false);
+    } catch {
+      warn(true);
+    }
+  }
+  const scores = results(a?.answers ?? []);
+  const score = scores.reduce((sum, s) => sum + s.score, 0);
+  const missed = a?.answers.filter((n) => n === -1).length;
+  const title = !a
+    ? t("exam")
+    : !running
+      ? t("examDone")
+      : q
+        ? t(q.section)
+        : t("examSend");
+  return (
+    <section className="panel exam">
+      <div className="examRow">
+        <strong>{a ? t("exam") + " N5" : "N5 · " + t("examDuration")}</strong>
+        {running && (
+          <b role="timer" className={left <= 60 ? "urgent" : ""}>
+            {String(Math.floor(left / 60)).padStart(2, "0")}:
+            {String(left % 60).padStart(2, "0")}
+          </b>
+        )}
+      </div>
+      <h1 tabIndex={-1} ref={heading}>
+        {title}{" "}
+        {running && q && (
+          <small>
+            {index + 1} / {questions.length}
+          </small>
+        )}
+      </h1>
+      {warning && <p role="alert">{t("examStorage")}</p>}
+      {!a || !running ? (
+        <>
+          {a && (
+            <h2>
+              {!a.submitted && t("examTime") + " · "}
+              {score} / {questions.length}
+            </h2>
+          )}
+          {!a && <p>{t("examInfo")}</p>}
+          <div className="examScores">
+            {scores.map((s) => (
+              <div key={s.section}>
+                {t(s.section)}
+                <b>
+                  {a ? s.score + " / " : ""}
+                  {s.total}
+                </b>
+              </div>
+            ))}
+          </div>
+          <p>{t("draft")} · elevenlabs.io</p>
+          <button className="primary" onClick={() => save(begin(Date.now()))}>
+            {a ? t("retry") : t("examStart")}
+          </button>
+          {a &&
+            questions.map((item, i) => (
+              <details key={i} open={item.answer !== a.answers[i]}>
+                <summary>
+                  {i + 1}. {t(item.section)} ·{" "}
+                  {item.answer === a.answers[i] ? "1/1" : "0/1"}
+                </summary>
+                <p lang="ja">{item.prompt}</p>
+                {item.audio && (
+                  <>
+                    <Clip file={item.audio} t={t} />
+                    <p lang="ja">{item.transcript}</p>
+                  </>
+                )}
+                <p>
+                  {t("examYours")} ·{" "}
+                  <span lang="ja">{item.choices[a.answers[i]] ?? "—"}</span>
+                </p>
+                <b>
+                  {t("examRight")} ·{" "}
+                  <span lang="ja">{item.choices[item.answer]}</span>
+                </b>
+                <p>{item.why[lang === "ru" ? 0 : lang === "en" ? 2 : 1]}</p>
+              </details>
+            ))}
+        </>
+      ) : (
+        <>
+          <progress value={index} max={questions.length} />
+          {q ? (
+            <div key={index}>
+              <h2 lang="ja">{q.prompt}</h2>
+              {q.audio && (
+                <>
+                  <small>Rin · elevenlabs.io</small>
+                  <Clip file={q.audio} t={t} />
+                </>
+              )}
+              <div className="examChoices">
+                {q.choices.map((choice, n) => (
+                  <button
+                    key={choice}
+                    lang="ja"
+                    aria-pressed={a.answers[index] === n}
+                    onClick={() =>
+                      save({
+                        ...a,
+                        answers: a.answers.map((old, i) =>
+                          i === index ? n : old,
+                        ),
+                      })
+                    }
+                  >
+                    {choice}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <>
+              <p>
+                {t("examLeft")} · {missed}
+              </p>
+              <div className="examGrid">
+                {a.answers.map((answer, i) => (
+                  <button key={i} onClick={() => save({ ...a, index: i })}>
+                    {i + 1} {answer === -1 ? "—" : "✓"}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+          <div className="examRow">
+            <button
+              disabled={!index}
+              onClick={() => save({ ...a, index: index - 1 })}
+            >
+              {t("examPrev")}
+            </button>
+            <button
+              className="primary"
+              onClick={() =>
+                save(q ? { ...a, index: index + 1 } : { ...a, submitted: true })
+              }
+            >
+              {!q
+                ? t("examSend")
+                : index === questions.length - 1
+                  ? t("examCheck")
+                  : t("next")}
+            </button>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+
+==============================================================================
+SOURCE: apps/web/src/features/dashboard/dashboard.css
+==============================================================================
+input[type="search"] {
+  border: 1px solid var(--soft);
+  border-radius: 12px;
+  width: 100%;
+  padding: 12px;
+  margin: 16px 0;
+}
+.dashboard {
+  --gap: clamp(12px, 1.1vw, 20px);
+  max-width: 1660px;
+  margin: auto;
+  padding-bottom: var(--pad);
+}
+.hero,
+.tools,
+.summary {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap);
+  padding-inline: var(--pad);
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-bottom: var(--gap);
+  background:
+    linear-gradient(transparent 39%, var(--paper) 80%),
+    url(/fuji.webp) top left/88% 80% no-repeat,
+    #f9e8d1;
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent 72%, #f6dfcc 88%, #f4d7c8);
+  mask-image: linear-gradient(black 45%, transparent);
+}
+[data-theme="dark"] .hero:before {
+  background: linear-gradient(100deg, #151925e6, #15192559 56%, #151925 90%);
+  mask-image: none;
+}
+.intro {
+  grid-column: 1/-1;
+  padding: 0 0 0 1.6%;
+  height: clamp(162px, 13.3vw, 234px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+.intro h1 {
+  font-size: clamp(44px, 4vw, 68px);
+  letter-spacing: 0.02em;
+}
+.intro p {
+  font-size: clamp(16px, 1.32vw, 22px);
+  font-weight: 650;
+}
+
+.mascot {
+  position: absolute;
+  inset: 0 0 var(--gap) auto;
+  width: 34%;
+  background: var(--art) center bottom/contain no-repeat;
+  z-index: -1;
+  pointer-events: none;
+  mask-image: linear-gradient(black 90%, transparent);
+}
+@media (max-width: 760px) {
+  .mascot {
+    width: 51%;
+    height: calc(clamp(174px, 40vw, 240px) + var(--gap));
+    right: 0;
+    bottom: auto;
+    background-size: auto 112%;
+    background-position: center top;
+    mask-image: none;
+  }
+}
+.course {
+  grid-column: span 5;
+  display: flex;
+  gap: 6%;
+  align-items: center;
+}
+.course > div + div {
+  flex: 1;
+  min-width: 0;
+}
+.book {
+  align-self: stretch;
+  width: 30%;
+  border-radius: 4px 10px 10px 4px;
+  box-shadow:
+    inset 3px 0 2px #63381854,
+    inset 7px 0 0 #ffffff75,
+    1px 3px 5px #3d170d40;
+  border: 1px solid #dabfa4;
+  background:
+    linear-gradient(#fae7cd 32%, transparent 55%),
+    url(/fuji.webp) 70% bottom/auto 65% no-repeat,
+    #fae7cd;
+  color: #32212a;
+  text-align: center;
+  padding-top: 16px;
+  font: 700 16px var(--serif);
+}
+.book b {
+  font-size: clamp(20px, 1.8vw, 32px);
+  display: block;
+  margin-bottom: 4px;
+}
+.badge {
+  font-size: 13px;
+  background: #ffe4bf;
+  border: 1px solid #efc391;
+  border-radius: 20px;
+  padding: 3px 10px;
+  display: inline-block;
+  color: #593419;
+  font-weight: 750;
+}
+.course h2 {
+  margin: 10px 0 4px;
+  font-size: clamp(28px, 2.25vw, 40px);
+}
+.course .line {
+  margin: 10px 0;
+  font-size: 14px;
+}
+progress {
+  width: 0;
+  flex: 1;
+  height: 10px;
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--line);
+  accent-color: var(--red);
+}
+progress::-webkit-progress-bar {
+  background: var(--line);
+}
+progress::-webkit-progress-value {
+  background: var(--red);
+}
+.course a {
+  width: 100%;
+  padding: 6px 8px;
+}
+.course a svg {
+  width: 16px;
+}
+.goals {
+  grid-column: span 3;
+  padding-inline: clamp(12px, 1.3vw, 22px);
+  display: flex;
+  flex-direction: column;
+}
+.goals h2 {
+  margin-bottom: 10px;
+}
+.goals > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(13px, 1.04vw, 17px);
+  flex: 1;
+  padding: 6px 0;
+  font-weight: 650;
+}
+.goals > div + div,
+.metrics > div + div > div + div {
+  border-top: 1px solid var(--line);
+}
+.goals input {
+  appearance: none;
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #a39282;
+  border-radius: 6px;
+  flex: none;
+  display: grid;
+  place-content: center;
+}
+.goals input:checked {
+  background: #637335;
+  border-color: #637335;
+}
+.goals input:checked:after {
+  content: "✓";
+  color: white;
+}
+.hidden .course,
+.hidden .goals {
+  grid-column: span 6;
+}
+.hidden {
+  background-size:
+    auto,
+    100% 90%;
+}
+.actions {
+  grid-column: span 8;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.actions a {
+  flex-direction: column;
+  padding: 14px 2px;
+  font: 700 clamp(17px, 1.38vw, 23px) var(--serif);
+  gap: 14px;
+}
+.actions svg,
+.review svg,
+.metrics svg {
+  color: var(--red);
+}
+.actions svg {
+  width: 36px;
+  height: 36px;
+}
+.review {
+  grid-column: span 4;
+  position: relative;
+  font-size: 14px;
+  padding: 14px 5%;
+  overflow: hidden;
+}
+.review h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.review a {
+  margin-top: 10px;
+  width: 70%;
+  padding: 6px 4px;
+}
+.review span {
+  position: absolute;
+  right: 6%;
+  top: 20%;
+  width: 19%;
+  height: 62%;
+  display: grid;
+  place-content: center;
+  border: 1px solid #d2b8a3;
+  border-radius: 9px;
+  box-shadow:
+    -3px 3px #ffecdb,
+    -4px 4px #cca285,
+    -7px 7px #f9e2c9,
+    -8px 8px #cca285;
+  background:
+    linear-gradient(#fff2e0 46%, transparent),
+    url(/fuji.webp) 80% bottom/auto 55% no-repeat;
+  transform: rotate(12deg);
+  font: 700 32px var(--serif);
+  color: #341917;
+}
+.summary {
+  margin-top: var(--gap);
+}
+.progress {
+  grid-column: span 5;
+}
+.summary .friends {
+  grid-column: span 7;
+}
+.metrics {
+  display: flex;
+  align-items: center;
+  gap: 6%;
+  margin-top: 16px;
+}
+.ring {
+  width: 32%;
+  max-width: 160px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 3%;
+}
+.ring b {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--card);
+  height: 100%;
+  font: 700 clamp(22px, 2vw, 34px) var(--serif);
+}
+.metrics > div + div {
+  flex: 1;
+  font-size: clamp(13px, 1vw, 16px);
+}
+.metrics > div + div > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+}
+.metrics svg {
+  width: 18px;
+}
+.metrics b {
+  white-space: nowrap;
+  margin-left: auto;
+}
+@media (min-width: 961px) and (max-width: 1200px),
+  (min-width: 761px) and (max-width: 900px) {
+  .dashboard {
+    --pad: 14px;
+    --gap: 10px;
+  }
+  .dashboard .panel {
+    padding: 14px;
+  }
+  .course {
+    gap: 4%;
+  }
+  .course .badge {
+    font-size: 11px;
+  }
+  .goals > div {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .goals input {
+    width: 16px;
+    height: 16px;
+  }
+  .goals h2 {
+    font-size: 19px;
+  }
+
+  .review span {
+    font-size: 24px;
+  }
+  .review h2 {
+    font-size: 19px;
+  }
+  .metrics svg {
+    display: none;
+  }
+  .actions a {
+    font-size: 16px;
+  }
+  .intro {
+    height: 155px;
+  }
+  .intro h1 {
+    font-size: 38px;
+  }
+  .actions .panel {
+    padding: 8px 0;
+  }
+}
+@media (max-width: 760px) {
+  .dashboard {
+    --pad: 12px;
+    --gap: 10px;
+  }
+  .hero,
+  .tools,
+  .summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero > *:not(.mascot),
+  .tools > *,
+  .summary > *,
+  .summary .friends {
+    grid-column: 1;
+  }
+  .hero {
+    background-size:
+      auto,
+      90% 265px;
+    background-position:
+      top,
+      top left;
+    background-color: var(--paper);
+  }
+  .intro {
+    height: clamp(174px, 40vw, 240px);
+    justify-content: start;
+    padding-top: 38px;
+    gap: 8px;
+    width: 57%;
+  }
+  .intro h1 {
+    font-size: clamp(28px, 6vw, 42px);
+  }
+  .intro p {
+    font-size: 14px;
+    max-width: 180px;
+  }
+
+  .course {
+    padding: 14px;
+  }
+  .course h2 {
+    font-size: 25px;
+    margin-top: 5px;
+  }
+  .course .line {
+    margin: 6px 0;
+  }
+  .book {
+    width: 29%;
+  }
+  .goals > div {
+    min-height: 34px;
+    padding: 4px 0;
+  }
+  .goals h2 {
+    margin-bottom: 6px;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .actions .panel {
+    font:
+      750 clamp(11px, 3vw, 16px) "Manrope Variable",
+      sans-serif;
+    gap: 8px;
+    padding: 12px 0;
+    border-radius: 14px;
+  }
+  .actions svg {
+    width: 26px;
+    height: 26px;
+  }
+  .review {
+    padding: 14px 16px;
+  }
+  .review span {
+    width: 54px;
+    right: 9%;
+  }
+  .review a {
+    padding: 6px;
+    width: 65%;
+  }
+  .metrics {
+    margin-top: 6px;
+  }
+}
+@media (max-width: 480px) {
+  .intro {
+    padding-top: 30px;
+  }
+  .intro p {
+    max-width: 154px;
+    font-size: 13px;
+  }
+  .hero {
+    background-size:
+      auto,
+      110% 218px;
+    background-position:
+      top,
+      -30px top;
+  }
+  .hero:before {
+    background: linear-gradient(90deg, #fff6e577, transparent 70%);
+    mask-image: linear-gradient(black 18%, transparent 34%);
+  }
+  .badge {
+    font-size: 11px;
+  }
+
+  .book {
+    font-size: 14px;
+  }
+  .metrics > div + div > div {
+    gap: 5px;
+  }
+  .metrics svg {
+    width: 15px;
+  }
+}
+@media (max-width: 355px) {
+  .intro h1 {
+    font-size: 24px;
+  }
+  .actions {
+    grid-template-columns: 1fr 1fr;
+  }
+  .metrics svg {
+    display: none;
+  }
+  .book {
+    display: none;
+  }
+  .review span {
+    display: none;
+  }
+}
+
+.intro {
+  position: relative;
+  padding-top: 30px;
+  text-shadow:
+    0 1px 5px #fff3db,
+    0 0 16px #fff3db,
+    0 0 24px #fff3db;
+}
+[data-theme="dark"] .intro {
+  text-shadow:
+    0 1px 6px #151925,
+    0 0 18px #151925;
+}
+
+.hero:after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 32% 24% at 17% 26%,
+    #ffeed5 15%,
+    transparent 100%
+  );
+}
+[data-theme="dark"] .hero:after {
+  display: none;
+}
+@media (min-width: 1201px) {
+  .course,
+  .goals {
+    padding-block: 18px;
+  }
+  .dashboard {
+    --gap: 14px;
+  }
+  .summary .portraits span {
+    height: clamp(108px, 8vw, 140px);
+  }
+  .intro h1 {
+    font-size: clamp(44px, 3.6vw, 64px);
+  }
+}
+@media (max-width: 760px) {
+  .hero:after {
+    background: radial-gradient(
+      ellipse 42% 14% at 18% 11%,
+      #fff1d9 15%,
+      transparent
+    );
+  }
+
+  .hero {
+    background-image:
+      linear-gradient(transparent 175px, var(--paper) 215px), url(/fuji.webp);
+  }
+  .portraits span {
+    height: auto;
+    aspect-ratio: 1.5;
+  }
+}
+@media (max-width: 480px) {
+  .hero {
+    background-position:
+      top,
+      -35px top;
+  }
+}
+@media (max-width: 355px) {
+  .intro p {
+    max-width: 130px;
+  }
+}
+@media (max-width: 760px) {
+  .hero:not(.hidden):before {
+    background: linear-gradient(90deg, transparent 52%, #fbe7d1cc 75%, #fbe7d1);
+    mask-image: linear-gradient(black 15%, transparent 38%);
+  }
+  [data-theme="dark"] .hero:not(.hidden):before {
+    background: linear-gradient(100deg, #151925ee, #15192566 50%, #151925 86%);
+    mask-image: none;
+  }
+}
+
+
+==============================================================================
+SOURCE: apps/web/src/features/exam/exam.css
+==============================================================================
+.exam {
+  width: 100%;
+  max-width: 780px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.examRow,
+.examScores div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.examRow strong,
+.exam h1 small {
+  font-size: 14px;
+  color: var(--soft);
+}
+.exam [role="timer"] {
+  font-variant-numeric: tabular-nums;
+  font-size: 21px;
+}
+.exam .urgent,
+.examScores b {
+  color: var(--red);
+}
+.exam progress,
+.exam audio {
+  width: 100%;
+  accent-color: var(--red);
+}
+.examScores,
+.examChoices,
+.examGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 10px;
+  margin: 22px 0;
+}
+.examGrid {
+  grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+}
+.exam button,
+.examScores div {
+  min-height: 46px;
+  padding: 12px 16px;
+  border-radius: 14px;
+}
+.exam button:not(.primary),
+.examScores div {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+}
+.exam button[aria-pressed="true"],
+.exam button:not(.primary):hover {
+  background: var(--tint);
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+.exam button:disabled {
+  opacity: 0.5;
+}
+.exam h2 {
+  line-height: 1.6;
+  font-size: clamp(19px, 3vw, 25px);
+}
+.examChoices button {
+  font-size: 19px;
+}
+.exam details {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+}
+.exam summary {
+  cursor: pointer;
+  padding: 16px 0;
+  font-weight: 700;
+}
+
+
+==============================================================================
+SOURCE: apps/web/src/styles/base.css
+==============================================================================
+:root {
+  --paper: #f8f1e7;
+  --card: #fffaf3;
+  --ink: #241e23;
+  --soft: #675953;
+  --line: #e8d9ca;
+  --red: #b32730;
+  --tint: #f9e5dc;
+  --side: clamp(212px, 17.5vw, 268px);
+  --pad: clamp(16px, 2vw, 32px);
+  --serif: Georgia, "Times New Roman", "Noto Serif JP", serif;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --paper: #151925;
+  --card: #242a3b;
+  --ink: #fff5e8;
+  --soft: #ded1ce;
+  --line: #42485d;
+  --red: #ff9191;
+  --tint: #44303e;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    550 16px/1.5 "Manrope Variable",
+    "Noto Sans JP",
+    sans-serif;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  line-height: 1.16;
+}
+h1 {
+  font-size: clamp(28px, 3vw, 44px);
+}
+h2 {
+  font-size: clamp(21px, 1.7vw, 28px);
+}
+button,
+a,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  text-decoration: none;
+}
+a,
+button,
+select {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 700;
+  padding: 0 10px;
+  border-radius: 12px;
+}
+button:hover,
+a:hover,
+select:hover {
+  background-color: var(--tint);
+}
+:focus-visible {
+  outline: 3px solid #168791;
+  outline-offset: 2px;
+}
+main:focus {
+  outline: none;
+}
+svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+small {
+  color: var(--soft);
+  font-size: 13px;
+}
+aside {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--side);
+  color: white;
+  background:
+    linear-gradient(#202638 0%, transparent 28%) bottom/100%
+      calc(var(--side) * 1.5) no-repeat,
+    url(/gate.webp) center bottom/100% auto no-repeat,
+    #202638;
+  padding: 32px 16px;
+  overflow: auto;
+}
+.brand {
+  font: 700 clamp(24px, 2vw, 32px)/1 var(--serif);
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  letter-spacing: -0.5px;
+}
+.brand span {
+  font-size: 1.75em;
+  color: #e55349;
+}
+.brand small {
+  display: block;
+  letter-spacing: 4px;
+  color: inherit;
+  margin-top: 6px;
+}
+aside nav {
+  margin-top: 36px;
+}
+nav a {
+  width: 100%;
+  justify-content: start;
+  gap: 16px;
+  padding: 0 18px;
+  min-height: 50px;
+  margin: 2px 0;
+}
+aside a:hover {
+  background-color: #ffffff19;
+}
+aside [aria-current],
+.primary {
+  background: linear-gradient(#ce3b3b, #ab1d27);
+  color: white;
+  box-shadow:
+    inset 0 0 0 1px #ffffff40,
+    0 3px 6px #64111616;
+}
+.primary {
+  border-radius: 30px;
+  padding: 8px 20px;
+}
+.primary:hover {
+  filter: brightness(0.91);
+}
+.workspace {
+  margin-left: var(--side);
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px var(--pad);
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+header .brand,
+.bottom {
+  display: none;
+}
+.search {
+  width: 54%;
+  max-width: 650px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: var(--soft);
+  justify-content: start;
+  font-weight: 500;
+  padding: 0 14px;
+}
+kbd {
+  margin-left: auto;
+  border: 1px solid var(--line);
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.demo {
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--red);
+  font-weight: 800;
+}
+dialog {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  width: min(340px, 92vw);
+}
+dialog::backdrop {
+  background: #10142799;
+}
+.page {
+  max-width: 900px;
+  margin: auto;
+  padding: var(--pad);
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: clamp(16px, 1.55vw, 26px);
+  box-shadow: 0 4px 12px #5329150a;
+  min-width: 0;
+}
+.panel p {
+  margin: 12px 0;
+}
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.friends {
+  padding-block: 12px;
+}
+.friends button {
+  font-size: 14px;
+  color: var(--soft);
+}
+.portraits {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 8px;
+}
+.portraits button {
+  flex-direction: column;
+  padding: 0;
+  gap: 4px;
+  color: var(--ink);
+}
+.sakura {
+  --art: url(/sakura.webp);
+  --bg: #ffe0d3;
+}
+.aoi {
+  --art: url(/aoi.webp);
+  --bg: #cce6e8;
+}
+.yuzu {
+  --art: url(/yuzu.webp);
+  --bg: #e8ddfb;
+}
+.portraits span {
+  width: 100%;
+  height: clamp(90px, 8.4vw, 145px);
+  border-radius: 14px;
+  background: var(--bg) var(--art) center top/auto 162% no-repeat;
+  display: flex;
+  justify-content: end;
+  align-items: start;
+}
+.portraits [aria-pressed="true"] span {
+  outline: 2px solid var(--red);
+}
+.portraits svg {
+  color: white;
+  background: #b32730;
+  border-radius: 50%;
+  padding: 3px;
+  margin: 5px;
+}
+@media (max-height: 790px) {
+  aside nav {
+    background: #202638ed;
+    border-radius: 14px;
+    margin-top: 16px;
+  }
+  aside {
+    padding-top: 16px;
+  }
+  nav a {
+    min-height: 44px;
+  }
+}
+@media (max-width: 1150px) {
+  kbd {
+    display: none;
+  }
+  .search {
+    width: auto;
+    font-size: 14px;
+  }
+  header {
+    gap: 4px;
+  }
+}
+@media (max-width: 960px) {
+  aside {
+    display: none;
+  }
+  .workspace {
+    margin: 0;
+    padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+  header .brand {
+    display: flex;
+    font-size: 21px;
+    margin-right: auto;
+  }
+  .brand small,
+  header select,
+  .search span {
+    display: none;
+  }
+  .search {
+    border: 0;
+    padding: 0 10px;
+    color: inherit;
+  }
+  .demo {
+    margin: 0;
+  }
+  .bottom {
+    position: fixed;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    z-index: 5;
+    padding: 4px 0 calc(4px + env(safe-area-inset-bottom));
+  }
+  .bottom a,
+  .bottom button {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 0;
+    margin: 0;
+    font-size: clamp(10px, 2.7vw, 13px);
+    min-height: 58px;
+    text-align: center;
+  }
+  nav [aria-current] {
+    color: var(--red);
+    background: var(--tint);
+  }
+  html {
+    scroll-padding-bottom: 85px;
+  }
+}
+@media (max-width: 540px) {
+  header {
+    padding: 6px 10px;
+    gap: 0;
+  }
+  header .brand {
+    font-size: 17px;
+    gap: 3px;
+  }
+  .demo {
+    font-size: 10px;
+    white-space: normal;
+    width: 65px;
+    text-align: center;
+    line-height: 1.25;
+    order: -1;
+  }
+  header .brand {
+    order: -2;
+  }
+  .portraits {
+    gap: 8px;
+  }
+  .portraits span {
+    height: 72px;
+  }
+  .panel {
+    border-radius: 16px;
+  }
+  body {
+    font-size: 14px;
+  }
+}
+@media (max-width: 355px) {
+  header .brand {
+    font-size: 14px;
+  }
+  .bottom a,
+  .bottom button {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.row {
+  display: flex;
+  width: 100%;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 4px;
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.row small {
+  display: block;
+}
+.row strong,
+.activity button.row {
+  font-size: 20px;
+}
+.activity .row {
+  border: 1px solid var(--line);
+  padding: 14px;
+}
+.activity [aria-pressed="true"] {
+  background: var(--tint);
+  border-color: var(--red);
+}
+.skeleton {
+  height: 96px;
+  border-radius: 12px;
+  background: linear-gradient(115deg, var(--line), var(--paper), var(--line));
+}
+.page h2 {
+  margin-top: 16px;
+}
+@media (min-width: 961px) and (max-height: 850px) {
+  aside nav {
+    margin-top: 18px;
+    background: #202638ee;
+    border-radius: 16px;
+  }
+}
+header > a:not(.brand) {
+  min-width: 44px;
+}
+header button {
+  width: 44px;
+}
+.portraits button {
+  min-width: 0;
+}
+@media (max-width: 960px) {
+  .search span {
+    display: block;
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
+
+
+==============================================================================
+SOURCE: apps/web/src/styles/journey.css
+==============================================================================
+:root {
+  --night: #182239;
+  --blossom: #ffb9af;
+  --ease: cubic-bezier(0.2, 0.82, 0.24, 1);
+  --scene: url(/gate.webp);
+}
+.quick-title,
+.petals {
+  display: none;
+}
+.course-banner {
+  background:
+    linear-gradient(90deg, #121d32f7 0%, #162138d9 52%, #16213833),
+    var(--scene) right 46% / cover;
+  color: #fff9f2;
+  border-radius: 22px;
+  padding: clamp(20px, 4vw, 36px);
+  min-height: 145px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+.course-banner :is(h1, p, small) {
+  color: inherit;
+  margin: 0;
+  max-width: 85%;
+}
+.course-banner span,
+.course-banner small {
+  color: #ffdbc8;
+  font-weight: 700;
+}
+.syllabus article {
+  position: relative;
+}
+.syllabus article .row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 12px;
+  text-align: left;
+}
+.syllabus article strong {
+  display: grid;
+  gap: 2px;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.syllabus article strong small {
+  font-size: 12px;
+  color: var(--soft);
+}
+.syllabus .station-number {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: var(--red);
+  background: var(--tint);
+  border-radius: 50%;
+  font-weight: 800;
+}
+.syllabus article[data-current="true"] .station-number {
+  background: var(--action, #b62435);
+  color: white;
+  box-shadow: 0 0 0 5px var(--tint);
+}
+.syllabus article a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.syllabus article a:active {
+  transform: none;
+}
+.chapter .row strong {
+  font-size: 1.22rem;
+}
+.page .notes > div:has(> p) {
+  margin-block: 18px;
+  padding-inline-start: 16px;
+  border-inline-start: 3px solid var(--tint);
+}
+.page .notes > div > p:first-child {
+  font-size: 1.15rem;
+}
+.page .flash h2 {
+  background:
+    linear-gradient(95deg, #152035f5, #152035b8),
+    var(--scene) center 51% / cover;
+  padding: 32px 12px;
+  border-radius: 20px;
+  color: white;
+  text-align: center;
+  margin: 0 0 16px;
+}
+.flash h2 :is(rt, small) {
+  color: #ffdad0;
+}
+.activity .question-progress {
+  height: 7px;
+  border: 0;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.activity .question-progress::-webkit-progress-value {
+  border-radius: 9px;
+}
+@media (max-width: 760px) {
+  :root:not([data-theme="dark"]) {
+    --paper: #fff9f1;
+    --line: #eee3d6;
+    --ink: #202538;
+    --card: #fffdf9;
+  }
+  .workspace[data-screen="home"] header {
+    background: #192233;
+    color: #fff5e8;
+    border-bottom: none;
+  }
+  .workspace[data-screen="home"] header :is(a, button, .demo) {
+    color: inherit;
+  }
+  .workspace[data-screen="home"] header :is(a, button):hover {
+    background: #ffffff17;
+  }
+  .workspace[data-screen="home"] header .demo {
+    color: #ffdaca;
+  }
+  .dashboard {
+    --pad: 18px;
+    --gap: 16px;
+  }
+  .dashboard .hero {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    --sky: clamp(255px, 65vw, 320px);
+  }
+  .dashboard .intro {
+    height: var(--sky);
+    border-radius: 0;
+    padding: 30px 6%;
+    background:
+      linear-gradient(90deg, #172235b5, transparent 76%),
+      linear-gradient(#192233 0%, transparent 28%),
+      var(--scene) center 43% / 100% auto;
+    color: #fff9ee;
+    overflow: hidden;
+  }
+  .dashboard .intro h1 {
+    font-size: clamp(26px, 7.3vw, 42px);
+    letter-spacing: -0.04em;
+    text-shadow: 0 2px 10px #10182d;
+  }
+  .dashboard .intro p {
+    font-size: 15px;
+    max-width: 48%;
+    color: #ffead0;
+    text-shadow:
+      0 1px 8px #081326,
+      0 1px 3px #081326;
+  }
+  .dashboard .mascot {
+    height: var(--sky);
+    width: 55%;
+    background-size: auto 107%;
+    background-position: center bottom;
+    mask-image: none;
+    z-index: 1;
+  }
+  .dashboard .hero .course {
+    z-index: 2;
+    margin: -42px var(--pad) 0;
+    padding: 18px 20px 20px;
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 26px;
+    box-shadow: 0 8px 22px #2c213016;
+    border: 1px solid var(--line);
+  }
+  .dashboard .course :is(.badge, h2) {
+    color: var(--red);
+    font-weight: 750;
+  }
+  .dashboard .course .chapter-name {
+    letter-spacing: -0.045em;
+    font-size: clamp(24px, 6.5vw, 32px);
+    line-height: 1.16;
+    margin: 5px 0 10px;
+  }
+  .dashboard .course .line {
+    color: var(--soft);
+    margin: 0 0 14px;
+  }
+  .course progress::-webkit-progress-bar {
+    background: var(--line);
+  }
+  .course progress::-webkit-progress-value {
+    background: var(--red);
+  }
+  .dashboard .course .primary,
+  .page .primary {
+    border-radius: 16px;
+    background: linear-gradient(
+      115deg,
+      var(--action, #ce3545),
+      color-mix(in srgb, var(--action, #ce3545) 80%, #76152a)
+    );
+    box-shadow: 0 5px 13px color-mix(in srgb, var(--red) 19%, transparent);
+    font-weight: 800;
+  }
+  .dashboard .hero .goals {
+    background: none;
+    box-shadow: none;
+    border: 0;
+    margin: 4px var(--pad) 0;
+    padding: 0 4px;
+  }
+  .goal-toggle {
+    min-height: 58px;
+  }
+  .goal-toggle span {
+    background: var(--tint);
+    border-radius: 16px;
+    padding: 4px 12px;
+  }
+  .dashboard .tools {
+    margin-top: 4px;
+    gap: 14px;
+  }
+  .quick-title {
+    display: block;
+    font:
+      800 21px/1.25 "Manrope Variable",
+      sans-serif;
+    letter-spacing: -0.04em;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+  .dashboard .actions {
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+  }
+  .dashboard .actions a.panel {
+    flex-direction: row;
+    text-align: left;
+    align-items: center;
+    padding: 12px 9px;
+    gap: 8px;
+    min-height: 66px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    font:
+      750 clamp(12px, 3.35vw, 16px)/1.3 "Manrope Variable",
+      sans-serif;
+    border-radius: 18px;
+  }
+  .dashboard .actions svg {
+    width: 36px;
+    height: 36px;
+    padding: 8px;
+    flex-shrink: 0;
+    border-radius: 13px;
+  }
+  .dashboard .actions a:nth-child(1) {
+    background: color-mix(in srgb, var(--tint) 60%, var(--card));
+  }
+  .dashboard .actions a:nth-child(2) {
+    background: color-mix(in srgb, #76c5b5 17%, var(--card));
+  }
+  .dashboard .actions a:nth-child(3) {
+    background: color-mix(in srgb, #ffc56f 17%, var(--card));
+  }
+  .dashboard .actions a:nth-child(4) {
+    background: color-mix(in srgb, #9384d9 15%, var(--card));
+  }
+  .dashboard .actions a:nth-child(n + 5) {
+    min-height: 54px;
+    padding-block: 6px;
+  }
+  .petals {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .petals i {
+    position: absolute;
+    top: -16px;
+    left: 10%;
+    width: 8px;
+    height: 13px;
+    border-radius: 80% 8% 75% 35%;
+    background: var(--blossom);
+  }
+  .petals i:nth-child(2) {
+    left: 24%;
+    animation-delay: -2s;
+  }
+  .petals i:nth-child(3) {
+    left: 45%;
+    animation-delay: -4s;
+  }
+  .petals i:nth-child(4) {
+    left: 73%;
+    animation-delay: -1s;
+  }
+  .petals i:nth-child(5) {
+    left: 82%;
+    animation-delay: -3s;
+  }
+  .petals i:nth-child(6) {
+    left: 92%;
+    animation-delay: -5s;
+  }
+  .petals i:nth-child(7) {
+    left: 58%;
+    animation-delay: -6s;
+  }
+  .page .syllabus article {
+    margin: 0;
+    padding: 12px 0 18px;
+    border: 0;
+    background: none;
+  }
+  .syllabus article:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 20px;
+    top: 56px;
+    bottom: -12px;
+    border-left: 2px dashed var(--line);
+  }
+  .syllabus article p {
+    padding-left: 54px;
+    line-height: 1.5;
+  }
+  .syllabus article .row {
+    font-size: 13px;
+  }
+  .syllabus article .row svg {
+    width: 16px;
+  }
+  .syllabus article[data-current="true"] strong {
+    color: var(--red);
+  }
+  .page .chapter,
+  .page .activity,
+  .page .flash {
+    background: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+  .page .chapter .row {
+    padding: 14px 2px;
+  }
+  .page .activity button.row {
+    background-color: var(--card);
+    border-radius: 19px;
+  }
+  .page .activity button.row[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--feedback) 10%, var(--card));
+  }
+  .page .activity h2 {
+    font-size: 26px;
+    line-height: 1.25;
+    margin-bottom: 18px;
+  }
+  .page .activity .line h1 {
+    font-size: 21px;
+  }
+  .page .flash .options button {
+    padding: 12px 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    margin: 8px 0;
+  }
+  .bottom {
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -4px 24px #19223710;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="true"]) {
+    --enter: 44px;
+    --exit: -24px;
+    view-transition-name: none;
+  }
+  :root[data-direction="back"] {
+    --enter: -44px;
+    --exit: 24px;
+  }
+  :root:not([data-motion="true"]) main {
+    view-transition-name: study;
+  }
+  ::view-transition {
+    pointer-events: none;
+  }
+  ::view-transition-group(study) {
+    animation: none;
+    overflow: clip;
+  }
+  ::view-transition-old(study) {
+    animation: leave-page 0.24s var(--ease) both;
+    object-position: top;
+  }
+  ::view-transition-new(study) {
+    animation: enter-page 0.42s var(--ease) both;
+    object-position: top;
+  }
+  .activity h2,
+  .activity button.row,
+  .flash h2,
+  .flash .options,
+  .syllabus article {
+    animation: unfold 0.36s var(--ease) backwards;
+  }
+  .activity button.row:nth-of-type(2),
+  .syllabus article:nth-of-type(2) {
+    animation-delay: 45ms;
+  }
+  .activity button.row:nth-of-type(3),
+  .syllabus article:nth-of-type(3) {
+    animation-delay: 90ms;
+  }
+  .syllabus article:nth-of-type(n + 4) {
+    animation-delay: 130ms;
+  }
+  .activity[data-result="right"] button[aria-pressed="true"] {
+    animation: confirm-choice 0.36s var(--ease);
+  }
+  .activity[data-result="wrong"] button[aria-pressed="true"] {
+    animation: retry-choice 0.29s;
+  }
+  .activity .primary,
+  .flash [tabindex="-1"] {
+    animation: unfold 0.28s var(--ease);
+  }
+  .question-progress::-webkit-progress-value {
+    transition: width 0.4s var(--ease);
+  }
+  .petals i {
+    animation: drift 7s linear infinite;
+  }
+  .goal-toggle svg {
+    transition: transform 0.36s var(--ease);
+  }
+  .bottom a svg {
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+  }
+  .dashboard .actions a:active svg {
+    transform: rotate(-9deg) scale(1.12);
+  }
+  .dashboard .actions svg {
+    transition: transform 0.24s var(--ease);
+  }
+  @media (max-width: 760px) {
+    .dashboard .mascot {
+      animation: arrive 0.72s var(--ease) both;
+    }
+    .dashboard .course {
+      animation: unfold 0.5s var(--ease) backwards;
+    }
+    .dashboard .intro h1 {
+      animation: unfold 0.55s var(--ease);
+    }
+    .dashboard .intro p {
+      animation: unfold 0.55s 0.08s var(--ease) backwards;
+    }
+  }
+}
+@keyframes drift {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.78;
+  }
+  40% {
+    transform: translate(-35px, 112px) rotate(155deg) rotateX(56deg);
+  }
+  75% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate(18px, 340px) rotate(420deg) rotateX(150deg);
+    opacity: 0;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translate(24px, 10px);
+  }
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes enter-page {
+  from {
+    opacity: 0;
+    transform: translateX(var(--enter));
+  }
+}
+@keyframes leave-page {
+  to {
+    opacity: 0;
+    transform: translateX(var(--exit));
+  }
+}
+@media (max-width: 960px) {
+  .bottom {
+    --slot: 4;
+  }
+  .bottom[data-screen="home"] {
+    --slot: 0;
+  }
+  .bottom:is([data-screen="courses"], [data-screen="lesson"]) {
+    --slot: 1;
+  }
+  .bottom[data-screen="review"] {
+    --slot: 2;
+  }
+  .bottom:is([data-screen="practice"], [data-screen="quiz"]) {
+    --slot: 3;
+  }
+  .bottom::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto auto 6px;
+    width: calc((100% - 12px) / 5);
+    height: 3px;
+    background: linear-gradient(
+      90deg,
+      transparent 26%,
+      var(--red) 26% 74%,
+      transparent 74%
+    );
+    transform: translateX(calc(100% * var(--slot)));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="true"]) .bottom::before {
+      transition: transform 420ms cubic-bezier(0.24, 0.85, 0.2, 1.1);
+    }
+    :root:not([data-motion="true"]) .bottom {
+      view-transition-name: dock;
+    }
+    ::view-transition-group(dock) {
+      z-index: 2;
+      animation-duration: 0s;
+    }
+    ::view-transition-old(dock) {
+      display: none;
+    }
+    ::view-transition-new(dock) {
+      animation: none;
+    }
+  }
+}
+@media (pointer: coarse) {
+  :is(button, a) {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  :is(button:not(:disabled), a):active {
+    opacity: 0.82;
+  }
+}
+
+
+==============================================================================
+SOURCE: apps/web/src/styles/mobile.css
+==============================================================================
+.goal-toggle {
+  display: none;
+}
+.question-progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--red);
+}
+.activity button.row {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  margin-block: 10px;
+  padding: 12px 16px;
+}
+.activity[data-result="right"] {
+  --feedback: #187359;
+}
+.activity[data-result="wrong"] {
+  --feedback: #b63338;
+}
+[data-theme="dark"] .activity[data-result="right"] {
+  --feedback: #7ce5bd;
+}
+[data-theme="dark"] .activity[data-result="wrong"] {
+  --feedback: #ffaba4;
+}
+.activity[data-result] button[aria-pressed="true"] {
+  color: var(--ink);
+  border-color: var(--feedback);
+  box-shadow: inset 0 0 0 1px var(--feedback);
+  background: color-mix(in srgb, var(--feedback) 10%, var(--card));
+}
+.activity[data-result] [role="status"] {
+  color: var(--feedback);
+  font-weight: 800;
+}
+
+@media (max-width: 960px) {
+  .bottom {
+    padding-inline: 6px;
+    box-shadow: 0 -6px 28px #191c3410;
+    background: color-mix(in srgb, var(--card) 94%, transparent);
+    backdrop-filter: blur(18px);
+  }
+  .bottom :is(a, button) {
+    border-radius: 16px;
+    min-width: 0;
+  }
+  .bottom [aria-current] {
+    background: transparent;
+    font-weight: 850;
+  }
+  .bottom [aria-current] svg {
+    background: var(--tint);
+    border-radius: 20px;
+    width: 50px;
+    height: 30px;
+    padding: 4px 12px;
+    stroke-width: 2.4;
+  }
+  dialog[open] {
+    margin: auto auto 0;
+    width: min(100%, 540px);
+    max-width: 100%;
+    max-height: 85dvh;
+    padding: 18px 16px calc(14px + env(safe-area-inset-bottom));
+    border-radius: 26px 26px 0 0;
+  }
+  dialog nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  dialog nav a {
+    min-height: 48px;
+    font-size: 14px;
+    gap: 8px;
+    padding: 8px;
+  }
+  dialog form button {
+    width: 100%;
+    margin-top: 12px;
+    background: var(--tint);
+  }
+}
+@media (max-width: 760px) {
+  :root:not([data-theme="dark"]) {
+    --paper: #f7f6f3;
+    --card: #fff;
+    --ink: #202339;
+    --line: #e6e5e9;
+    --soft: #595d70;
+  }
+  .workspace header {
+    border: none;
+    background: var(--paper);
+  }
+  .workspace header .brand {
+    letter-spacing: -0.04em;
+  }
+  .workspace header .demo {
+    color: var(--soft);
+  }
+  .dashboard {
+    --pad: 14px;
+    --gap: 14px;
+  }
+  .dashboard .hero {
+    background: none;
+    overflow: visible;
+    margin: 4px var(--pad) 0;
+    padding: 0 0 var(--gap);
+    isolation: isolate;
+    gap: 0;
+  }
+  .dashboard .hero::before,
+  .dashboard .hero::after {
+    display: none;
+  }
+  .dashboard .intro {
+    width: 100%;
+    height: clamp(222px, 54vw, 288px);
+    background:
+      linear-gradient(0deg, #202339 0%, transparent 38%),
+      linear-gradient(100deg, #ffefda 1%, #ffefdaa6 31%, transparent 64%),
+      url(/fuji.webp) center 42% / cover;
+    color: #202339;
+    border-radius: 24px 24px 0 0;
+    padding: 26px 18px;
+    text-shadow: none;
+  }
+  .dashboard .intro h1 {
+    font-size: clamp(23px, 6.8vw, 36px);
+  }
+  .dashboard .intro p {
+    width: 51%;
+    font-size: 14px;
+  }
+  .dashboard .mascot {
+    z-index: 0;
+    pointer-events: none;
+    width: 54%;
+    height: clamp(222px, 54vw, 288px);
+    background-position: center 8px;
+    background-size: auto 116%;
+    border-radius: 0 24px 0 0;
+    mask-image: linear-gradient(black 66%, transparent 100%);
+  }
+  .dashboard .course {
+    border-radius: 0 0 24px 24px;
+    border: none;
+    margin: -1px 0 0;
+    position: relative;
+    background: #202339;
+    color: white;
+    padding: 0 20px 20px;
+    box-shadow: 0 12px 22px -14px #14193277;
+  }
+  .course .book {
+    display: none;
+  }
+  .course .badge,
+  .course h2 {
+    display: inline;
+    color: #eceaf7;
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-size: 13px;
+  }
+  .course h2::before {
+    content: " / ";
+  }
+  .chapter-name {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .dashboard .course .line {
+    margin: 4px 0 14px;
+    font-size: 13px;
+  }
+  .course progress::-webkit-progress-bar {
+    background: #515569;
+  }
+  .course progress::-webkit-progress-value {
+    background: #ff9c91;
+  }
+  .dashboard .course .primary {
+    background: var(--action, #c42d39);
+    min-height: 50px;
+    border-radius: 15px;
+    font-size: 16px;
+  }
+  .dashboard .goals {
+    margin-top: 16px;
+    padding: 4px 14px;
+  }
+  .goals h2,
+  .goals[data-expanded="false"] > div {
+    display: none;
+  }
+  .goal-toggle {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 50px;
+    font-size: 16px;
+    font-weight: 800;
+    padding: 0;
+    gap: 10px;
+  }
+  .goal-toggle span {
+    margin-left: auto;
+    color: var(--red);
+    font-size: 14px;
+  }
+  .goal-toggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .dashboard .actions {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px 4px;
+    margin: 4px -6px;
+  }
+  .dashboard .actions a.panel {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    gap: 6px;
+    font-size: clamp(11px, 2.95vw, 14px);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .dashboard .actions svg {
+    width: 48px;
+    height: 48px;
+    padding: 12px;
+    border-radius: 17px;
+    background: var(--tint);
+    color: var(--red);
+  }
+  .actions a:nth-child(4n + 2) svg {
+    background: #d8efe9;
+    color: #116557;
+  }
+  .actions a:nth-child(4n + 3) svg {
+    background: #ffeccc;
+    color: #885215;
+  }
+  .actions a:nth-child(4n) svg {
+    background: #e7e4fa;
+    color: #51478b;
+  }
+  .page :is(h1, h2),
+  .summary h2,
+  .review h2 {
+    font-family: "Manrope Variable", "Noto Sans JP", sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+  .page .panel,
+  .dashboard .panel:not(.course, .actions a) {
+    border-radius: 21px;
+    box-shadow: 0 4px 14px #17182e06;
+  }
+  .page .syllabus {
+    background: none;
+    padding: 0;
+    box-shadow: none;
+    border: none;
+  }
+  .syllabus article {
+    border-radius: 18px;
+    padding: 12px 16px 16px;
+    margin: 12px 0;
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+  .syllabus article[data-current="true"] {
+    border-color: var(--red);
+  }
+  .syllabus article .row {
+    font-weight: 800;
+    border: none;
+    padding: 0;
+  }
+  .syllabus article p {
+    color: var(--soft);
+    font-size: 14px;
+    margin: 4px 0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, a, .goal-toggle svg) {
+    transition:
+      transform 170ms ease-out,
+      background-color 170ms,
+      box-shadow 170ms;
+  }
+  :is(button:not(:disabled), a):active {
+    transform: scale(0.96);
+    transition-duration: 65ms;
+  }
+  .bottom [aria-current] svg,
+  .activity[data-result="right"] [aria-pressed="true"] {
+    animation: confirm-choice 320ms ease-out;
+  }
+  .activity[data-result="wrong"] [aria-pressed="true"] {
+    animation: retry-choice 260ms;
+  }
+  dialog[open],
+  .goals[data-expanded="true"] > div {
+    animation: rise 240ms ease-out;
+  }
+}
+@keyframes confirm-choice {
+  0% {
+    transform: scale(0.93);
+  }
+  60% {
+    transform: scale(1.035);
+  }
+}
+@keyframes retry-choice {
+  25%,
+  75% {
+    transform: translateX(-3px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(12px);
+    opacity: 0.4;
+  }
+}
+@media (max-width: 960px) {
+  html {
+    scroll-padding-bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+  .activity .primary {
+    width: 100%;
+    min-height: 48px;
+  }
+}
+/* Touch browsers can keep :hover on another answer after scrolling. */
+@media (hover: none) {
+  .activity button.row[aria-pressed="false"]:hover {
+    background: transparent;
+  }
+}
+
+
+==============================================================================
+SOURCE: apps/web/src/styles/sections.css
+==============================================================================
+.brand img {
+  border-radius: 28%;
+  flex: none;
+}
+header .brand img {
+  width: 28px;
+  height: 28px;
+}
+.page {
+  --section-gap: clamp(14px, 2vw, 24px);
+}
+.page
+  :is(
+    .lexicon,
+    .preferences,
+    .listening,
+    .writing,
+    .tutor,
+    .review-controls,
+    .progress,
+    .cloud-panel,
+    .optionsPanel,
+    .friends,
+    .rewards
+  ) {
+  padding: var(--section-gap);
+  border-radius: 24px;
+  box-shadow: 0 7px 22px #20253808;
+}
+.page
+  :is(.lexicon, .preferences, .listening, .writing, .progress, .cloud-panel)
+  > :is(h1, h2):first-child,
+.page :is(.tutor, .review-controls) > .line:first-child,
+.page .panel.local-only > h1 {
+  margin: calc(-1 * var(--section-gap)) calc(-1 * var(--section-gap)) 16px;
+  padding: 18px var(--section-gap);
+  color: #fff9ef;
+  min-height: 96px;
+  display: flex;
+  align-items: center;
+  background:
+    linear-gradient(100deg, #142039f5 10%, #142039b0 65%, #14203944),
+    var(--scene) center 43% / cover;
+  border-radius: 23px 23px 8px 8px;
+  font:
+    800 clamp(23px, 4vw, 32px)/1.18 "Manrope Variable",
+    "Noto Sans JP",
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.page :is(.tutor, .review-controls) > .line:first-child {
+  padding-block: 10px;
+  flex-wrap: wrap;
+}
+.page :is(.tutor, .review-controls) h1 {
+  font: inherit;
+  color: inherit;
+}
+.page .review-controls .line b {
+  font-size: 14px;
+  letter-spacing: 0;
+  color: #ffe1ca;
+}
+.page .panel.local-only {
+  padding: var(--section-gap);
+}
+.page .panel.local-only p {
+  line-height: 1.7;
+  margin-block: 20px;
+}
+.page .panel.local-only a {
+  min-width: 60%;
+}
+.page :is(input:not([type="checkbox"], [type="range"]), textarea, select) {
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 46px;
+}
+.page .lexicon input[type="search"] {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+.lexicon > button,
+.entry button,
+.listening .line button,
+.page .preferences button {
+  background: var(--tint);
+  color: var(--red);
+  border-radius: 14px;
+  min-height: 44px;
+}
+.lexicon .entry {
+  border-bottom: 1px solid var(--line);
+  padding-block: 6px;
+}
+.lexicon .entry .row {
+  border: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.lexicon .entry button {
+  flex: none;
+  width: 44px;
+}
+.lexicon .entry button[aria-pressed="true"] {
+  background: var(--action, #b32730);
+  color: white;
+}
+.lexicon .entry strong {
+  font-size: 1.18rem;
+}
+.lexicon > .primary {
+  margin-top: 18px;
+}
+.page .switches {
+  display: flex;
+  gap: 5px;
+  background: var(--paper);
+  border-radius: 17px;
+  padding: 5px;
+  flex-wrap: wrap;
+  margin-block: 12px;
+}
+.page .switches button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  border-radius: 13px;
+  white-space: normal;
+  padding: 8px 10px;
+}
+.page :is(.switches, .kanaKeys, .strokes) button[aria-pressed="true"] {
+  color: white;
+  background: var(--action, #b32730);
+  box-shadow: 0 3px 9px #46202020;
+}
+.sound-bars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: var(--night);
+  padding: 10px 16px 0;
+  height: 76px;
+  border-radius: 18px 18px 0 0;
+  color: var(--blossom);
+}
+.sound-bars i {
+  width: 5px;
+  background: currentColor;
+  border-radius: 6px;
+  opacity: 0.7;
+}
+.sound-bars[data-playing="true"] i {
+  opacity: 1;
+}
+.page .listening audio {
+  background: var(--night);
+  margin: 0 0 12px;
+  padding: 4px 10px 10px;
+  height: 68px;
+  border-radius: 0 0 18px 18px;
+  color-scheme: dark;
+}
+.page .listening button.row {
+  padding: 14px;
+  border-radius: 15px;
+  margin-block: 8px;
+  border: 1px solid var(--line);
+}
+.page .writing .paper {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: inset 0 0 20px #ad7a4010;
+}
+.page .kanaKeys button {
+  border-radius: 14px;
+  font-size: 21px;
+  min-height: 46px;
+}
+.page .strokes button {
+  border-radius: 12px;
+}
+.page .tutor article {
+  padding: 14px 18px;
+  border-radius: 18px 18px 18px 4px;
+  background: var(--paper);
+  margin: 10px 0;
+}
+.page .tutor textarea {
+  width: 100%;
+  min-height: 90px;
+  resize: vertical;
+  padding: 14px;
+}
+.page .optionsPanel .row {
+  min-height: 60px;
+  gap: 10px;
+}
+.optionsPanel .row input[type="checkbox"] {
+  appearance: none;
+  width: 46px;
+  height: 28px;
+  flex: none;
+  border-radius: 20px;
+  background: var(--soft);
+  margin: 0;
+  padding: 4px;
+  cursor: pointer;
+}
+.optionsPanel .row input[type="checkbox"]::after {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+}
+.optionsPanel .row input[type="checkbox"]:checked {
+  background: var(--action, #b32730);
+}
+.optionsPanel .row input[type="checkbox"]:checked::after {
+  transform: translateX(18px);
+}
+.page .reading-preview {
+  padding: 22px;
+  background: var(--tint);
+  text-align: center;
+}
+.page .progress .metrics {
+  padding-block: 10px;
+}
+.page .progress .ring {
+  box-shadow: 0 0 0 6px var(--paper);
+}
+.page .install {
+  min-height: 52px;
+  width: 100%;
+}
+.page .install::before {
+  content: "";
+  background: url(/kokoro.svg) center/cover;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+@media (max-width: 760px) {
+  .page .progress .metrics {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .page .progress .ring {
+    justify-self: center;
+    width: 126px;
+    height: 126px;
+  }
+  .page .progress .metrics > div + div > div {
+    min-height: 48px;
+  }
+  .page .progress .metrics svg {
+    display: block;
+  }
+  .page .lessonBar select {
+    border-radius: 15px;
+    background: var(--card);
+  }
+  .page .optionsPanel select {
+    max-width: 54%;
+  }
+  .page .tutor input:not([type="checkbox"]),
+  .page .tutor textarea,
+  .page .cloud-panel input {
+    font-size: 16px;
+  }
+  .page .cloud-panel label {
+    max-width: 100%;
+  }
+  .workspace:not([data-screen="home"]) header {
+    background: var(--paper);
+  }
+  .page .panel {
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sound-bars[data-playing="true"] i {
+    animation: pulse-audio 0.48s ease-in-out infinite alternate;
+  }
+  .optionsPanel .row input[type="checkbox"]::after {
+    transition: transform 0.27s var(--ease);
+  }
+  .optionsPanel .row input[type="checkbox"] {
+    transition: background-color 0.25s;
+  }
+  .page
+    :is(.switches, .kanaKeys, .entry, .strokes)
+    button[aria-pressed="true"] {
+    animation: confirm-choice 0.3s var(--ease);
+  }
+  .page .progress .ring {
+    animation: confirm-choice 0.56s var(--ease);
+  }
+  .page .tutor article,
+  .page details[open] > :not(summary) {
+    animation: unfold 0.35s var(--ease);
+  }
+}
+[data-motion="true"] .optionsPanel input::after {
+  transition: none;
+}
+@keyframes pulse-audio {
+  from {
+    transform: scaleY(0.36);
+  }
+  to {
+    transform: scaleY(1.05);
+  }
+}
+@media (forced-colors: active) {
+  .optionsPanel .row input[type="checkbox"] {
+    appearance: auto;
+  }
+  .optionsPanel .row input[type="checkbox"]::after {
+    display: none;
+  }
+}
+.network-state {display:grid;gap:6px;max-width:860px;margin:8px auto;padding:12px 18px;background:var(--tint);color:var(--ink);font-size:14px;border-radius:16px}
+.network-state button {font-weight:800;color:var(--red)}
+
+
+==============================================================================
+SOURCE: apps/web/src/styles/sprint.css
+==============================================================================
+[data-accent="teal"] {
+  --red: #00696d;
+  --tint: #d6efec;
+  --action: #00696d;
+}
+[data-accent="violet"] {
+  --red: #6745a1;
+  --tint: #eee6fc;
+  --action: #6745a1;
+}
+[data-theme="dark"][data-accent="teal"] {
+  --red: #8ee4da;
+  --tint: #214346;
+}
+[data-theme="dark"][data-accent="violet"] {
+  --red: #d4b9ff;
+  --tint: #413454;
+}
+[data-motion="true"] * {
+  transition: none !important;
+  animation: none !important;
+}
+aside [aria-current],
+.primary {
+  background: linear-gradient(var(--action, #c33338), var(--action, #ab1d27));
+}
+.portraits svg {
+  background: var(--action, #b32730);
+}
+button:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+.optionsPanel label {
+  padding-block: 4px;
+}
+.optionsPanel input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--red);
+}
+.optionsPanel select {
+  border: 1px solid var(--line);
+  max-width: 100%;
+}
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.entry [aria-pressed="true"],
+.entry button:hover {
+  color: var(--red);
+}
+summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-weight: 750;
+  color: var(--red);
+}
+.switches,
+.grades,
+.options {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 16px;
+}
+.switches + .switches {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.switches button,
+.grades button,
+.options button {
+  border: 1px solid var(--line);
+  padding: 8px;
+  justify-content: center;
+  overflow-wrap: anywhere;
+}
+.switches [aria-pressed="true"],
+.grades button:hover {
+  color: var(--red);
+  border-color: var(--red);
+  background: var(--tint);
+}
+.flash {
+  text-align: center;
+  padding: clamp(16px, 4vw, 54px);
+  min-height: 300px;
+  background: radial-gradient(
+    ellipse at 50% -50%,
+    var(--tint),
+    var(--card) 68%
+  );
+}
+.flash h2 {
+  font: 700 clamp(38px, 5vw, 64px)/1.3 var(--serif);
+  margin: 14px 0 32px;
+}
+.flash strong {
+  font-size: 25px;
+}
+.flash .primary {
+  min-width: 50%;
+}
+.panel form input {
+  display: block;
+  border: 1px solid var(--soft);
+  padding: 12px 16px;
+  margin: 14px auto;
+  border-radius: 12px;
+  width: 100%;
+}
+.options button {
+  font-size: 18px;
+  min-height: 60px;
+}
+.grades button {
+  min-height: 52px;
+}
+@media (min-width: 650px) {
+  .grades {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .switches button {
+    font-size: 12px;
+    padding: 6px 2px;
+  }
+  .switches {
+    gap: 4px;
+  }
+  .line h1 {
+    font-size: 23px;
+  }
+  .line b {
+    font-size: 12px;
+  }
+  .options button {
+    font-size: 15px;
+  }
+}
+.jp-reading {
+  display: inline-block;
+  max-width: 100%;
+  line-height: 1.85;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.jp-reading rt {
+  font-size: 0.6em;
+  font-weight: 500;
+  color: var(--red);
+  letter-spacing: normal;
+}
+.jp-reading small {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: normal;
+}
+.reading-preview {
+  padding: 16px;
+  background: var(--tint);
+  border-radius: 16px;
+  font-size: 1.35rem;
+}
+.chapter-check {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  min-width: 0;
+  margin: 18px 0;
+  padding: 12px;
+}
+.chapter-check legend {
+  font-weight: 700;
+  padding: 0 6px;
+}
+.chapter-check .row {
+  margin: 0;
+  padding: 9px;
+}
+.chapter-check [aria-pressed="true"] {
+  background: var(--tint);
+}
+
+
+==============================================================================
+SOURCE: apps/web/src/styles/studio.css
+==============================================================================
+aside nav {
+  margin-top: 18px;
+  background: linear-gradient(#202638 70%, #202638e0);
+  border-radius: 14px;
+}
+aside nav a {
+  min-height: 44px;
+  margin: 0;
+  font-size: 15px;
+  padding: 0 12px;
+  gap: 12px;
+}
+.lessonBar {
+  flex-wrap: wrap;
+}
+.lessonBar select {
+  max-width: 100%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 0 12px;
+}
+.actions .panel {
+  font:
+    750 clamp(12px, 1.05vw, 16px)/1.25 "Manrope Variable",
+    sans-serif;
+  gap: 6px;
+  padding: 10px 2px;
+}
+.actions svg {
+  width: 26px;
+  height: 26px;
+}
+.summary .rewards {
+  grid-column: 1/-1;
+}
+.rewards,
+.badges,
+.kanaKeys,
+.strokes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rewards {
+  gap: 20px;
+}
+.rewards > div:last-child {
+  flex: 1;
+  min-width: 160px;
+}
+.badges,
+.kanaKeys,
+.strokes {
+  margin: 14px 0;
+}
+.badges a,
+.badges button,
+.kanaKeys button,
+.strokes button,
+.listening button.row {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: 8px 14px;
+}
+.badges [aria-pressed="true"],
+.kanaKeys [aria-pressed="true"],
+.listening [aria-pressed="true"],
+.badges a:hover {
+  color: var(--red);
+  background: var(--tint);
+  border-color: var(--red);
+}
+.chibi {
+  position: relative;
+  flex: none;
+  width: 104px;
+  aspect-ratio: 1;
+  background-image: url(/chibi.webp);
+  background-size: 400% 300%;
+  border-radius: 12%;
+  align-self: center;
+}
+.pin {
+  position: absolute;
+  bottom: 9%;
+  right: 4%;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  font-size: 19px;
+  border-radius: 50%;
+  color: #92322f;
+  background: #ffe3a7;
+  box-shadow:
+    0 0 0 2px white,
+    0 3px 8px #3c172341;
+}
+.mascot .pin {
+  right: 20%;
+  bottom: 22%;
+  transform: rotate(12deg);
+}
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+.kanaKeys button {
+  min-width: 46px;
+  font-size: 21px;
+}
+.writing svg {
+  fill: none;
+  stroke-width: 5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.paper {
+  height: auto;
+  aspect-ratio: 1;
+  display: block;
+  width: 100%;
+  max-width: 390px;
+  justify-self: center;
+  background:
+    linear-gradient(transparent 49.7%, var(--line) 50%, transparent 50.3%),
+    linear-gradient(
+      90deg,
+      transparent 49.7%,
+      var(--line) 50%,
+      transparent 50.3%
+    ),
+    var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  touch-action: none;
+  cursor: crosshair;
+}
+.strokes svg {
+  width: 44px;
+  height: 44px;
+}
+.listening audio {
+  display: block;
+  width: 100%;
+  margin: 18px 0;
+}
+.listening .line {
+  flex-wrap: wrap;
+}
+.listening .line button {
+  color: var(--red);
+}
+.listening select {
+  border: 1px solid var(--line);
+}
+.tutor label,
+.speech label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.speech label {
+  margin-bottom: 18px;
+}
+.tutor input,
+.speech input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--red);
+}
+.tutor textarea {
+  background: var(--paper);
+  display: block;
+  width: 100%;
+  min-height: 105px;
+  border: 1px solid var(--soft);
+  font: inherit;
+  color: inherit;
+  border-radius: 14px;
+  padding: 14px;
+  resize: vertical;
+  margin: 14px 0;
+}
+.tutor article {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 12px;
+}
+.tutor article b {
+  display: block;
+  background: var(--tint);
+  padding: 10px 16px;
+  border-radius: 16px 16px 2px 16px;
+  width: fit-content;
+  margin-left: auto;
+}
+@media (max-width: 1050px) {
+  .actions .panel {
+    font-size: 11px;
+  }
+  .tools .actions {
+    gap: 6px;
+  }
+}
+@media (max-width: 650px) {
+  .studio {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .paper {
+    height: auto;
+    aspect-ratio: 1;
+    max-width: 280px;
+  }
+  .kanaKeys {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .kanaKeys button {
+    padding: 4px;
+    min-width: 0;
+  }
+  .chibi {
+    width: 78px;
+  }
+  .rewards {
+    gap: 10px;
+  }
+  .badges button {
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+  .actions .panel {
+    font-size: clamp(10px, 2.65vw, 13px);
+    overflow-wrap: anywhere;
+  }
+  .lessonBar select {
+    font-size: 13px;
+    max-width: 65%;
+  }
+  .lessonBar a {
+    padding-inline: 0;
+  }
+  .lessonBar {
+    gap: 4px;
+  }
+  .mascot .pin {
+    width: 23px;
+    height: 23px;
+    font-size: 14px;
+  }
+  .actions svg {
+    width: 22px;
+  }
+}
+@media (max-width: 480px) {
+  .tools .actions {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .actions .panel {
+    flex-direction: row;
+    font-size: 12px;
+    gap: 6px;
+    min-height: 52px;
+  }
+  .actions svg {
+    width: 20px;
+  }
+}
+
+
+==============================================================================
+SOURCE: apps/web/public/manrope-LICENSE.txt
+==============================================================================
+Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+==============================================================================
+SOURCE: apps/web/public/noto-sans-jp-LICENSE.txt
+==============================================================================
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+==============================================================================
+SOURCE: apps/web/public/noto-serif-jp-LICENSE.txt
+==============================================================================
+Copyright 2012 Google Inc. All Rights Reserved.
+
+This Font Software is licensed under the SIL Open Font License,
+Version 1.1.
+
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font
+creation efforts of academic and linguistic communities, and to
+provide a free and open framework in which fonts may be shared and
+improved in partnership with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply to
+any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software
+components as distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to,
+deleting, or substituting -- in part or in whole -- any of the
+components of the Original Version, by changing formats or by porting
+the Font Software to a new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed,
+modify, redistribute, and sell modified and unmodified copies of the
+Font Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components, in
+Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the
+corresponding Copyright Holder. This restriction only applies to the
+primary font name as presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created using
+the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+

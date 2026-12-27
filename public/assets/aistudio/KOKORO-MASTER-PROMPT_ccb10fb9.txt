@@ -1,0 +1,36 @@
+# KOKORO — Native Android experimental port
+
+Build a lightweight, functional native Android experiment based on the user's existing KOKORO Japanese-learning product. This is a companion project, NOT a redesign or a replacement of the production web app.
+
+## Reference priority
+1. Latest visible mobile UI of https://kokoro-luck1y.vercel.app/ and latest owner-provided 4.5 screenshots/assets, if accessible.
+2. Attached KOKORO-REF-Home.png, KOKORO-REF-Course.png, KOKORO-REF-Practice.png.
+3. The original assets and source visual tokens in this handoff. The supplied source snapshot is version 4.5 (commit 092a7bf889155e1dbac36e1b56e57a92497d4d2f); the provided screenshot references are from the earlier mobile redesign retained in 4.5. If visual details differ, follow the latest deployed mobile UI and 4.5 source.
+
+Preserve the exact KOKORO identity. Reuse the supplied original PNG assets, not stock illustrations or newly generated lookalikes. Use KOKORO-ART-Gate.png, KOKORO-ART-Fuji.png, KOKORO-ART-Sakura.png, KOKORO-ART-Aoi.png, KOKORO-ART-Yuzu.png, KOKORO-ART-Chibi.png, KOKORO-ART-Cast.png and KOKORO-ART-Logo.png; do not treat reference screenshots as assets. Use the existing logo, gate and Fuji backgrounds, and Sakura, Aoi, Yuzu and chibi artwork. Preserve their proportions; do not distort or re-generate characters. Screenshots are visual references, not image-based screens.
+
+## Native visual adaptation
+Use Kotlin and Jetpack Compose if supported by the Android builder. Create a native screen hierarchy, not a WebView. Use custom Compose components, not generic Material styling. Adapt to 360–430dp compact phones and wider tablet layouts.
+
+Home: dark indigo header, warm illustrated nighttime torii hero, greeting, selected mascot over the scenery, and a cream lesson card overlapping the hero. Use the real course title, progress and red primary button. Include expandable daily goals, two-column quick practice tiles, review queue, progress and companion switcher. Preserve the visual references' breathing room and hierarchy.
+
+Course: illustrated dark N5 banner and vertical lesson journey with numbered stations, compact titles and real completion state. Lesson: Japanese text, optional furigana/romaji, vocabulary, grammar, explanations and practice. Review: large readable Japanese card, original feedback artwork, Again/Hard/Good/Easy with useful states. Practice: progress line, answer options, green/red feedback, retry/next. Reuse the reference-based colors and icons throughout.
+
+Bottom navigation: Home / Lessons / Review / Practice / More, where More opens other existing destinations. Use safe insets, 48dp minimum touch targets, native back, small haptic responses, smooth short transitions and reduced-motion settings. No heavy animation or video. Match the website's light/dark themes and visual accent selection. Use Manrope and Noto Sans JP (or suitable installed equivalents where unavailable). Japanese display type should complement, not replace, legible body typography. Reference the original CSS sections inside KOKORO-DESIGN-SYSTEM.txt for actual colors, radii and typography; latest mobile overrides take priority.
+
+## Functional MVP (keep this experiment small)
+- Extract the exact n5.json payload from KOKORO-CONTENT.txt and save it locally as JSON: 10 chapters, 85 words, 46 grammar blocks, 20 exercises, 20 quiz questions and 28 self-checks. No invented progress or counts; derive them from included data. Support RU/UZ/EN UI, Japanese kana/kanji, optional romaji/furigana.
+- Fully working guest mode: home, course list, lessons, vocabulary/search, simple practice and review, persistent progress, settings, mascot selection/hide and themes.
+- The 20 Rin speech clips are not embedded in this TXT/PNG package. KOKORO-CONTENT.txt has their filenames, exact transcripts, and public source URLs. Only implement playback after actual MP3 resources are imported or successfully resolved; otherwise transparently defer listening playback. Do not synthesize or claim that audio is included. Display Rin · elevenlabs.io attribution; the documented free-plan license is noncommercial only, so use for this noncommercial experiment and do not commercially distribute these clips. Keep the demo/unreviewed content status and preserve the attribution.
+- Store progress and preferences offline (Room or DataStore, as appropriate). Use stable lesson, exercise and card IDs.
+- Reuse FSRS queue and directional key semantics as a reference. If a compatible Kotlin FSRS implementation is unavailable, use a transparent simple local spaced-repetition scheduler and label it as experimental; never claim it matches the web scheduler.
+- Include the existing lightweight mock JLPT N5 practice if feasible after the main flow: 12 original questions, four skill sections, 10-minute timer, results and explanations, using the exact exam question source in KOKORO-CONTENT.txt. Label it as unofficial practice. Other existing web modules (writing, speaking, AI tutor, account sync) can be deferred or added only if actually implemented. Do not include the local-only course editor in the Android student app. Show unavailable features honestly; do not fabricate AI or cloud responses.
+- No backend changes, no private tokens, no hardcoded secrets, no new login provider, no upload of user data. Cloud account/profile and Gemini integration are a later stage with explicit configuration. The existing website must remain untouched.
+
+## Acceptance
+Launch successfully; navigate all implemented screens; complete a lesson, answer a practice question, review a word, restart the app and see persisted progress. Switch language/theme/mascot. Verify no clipping, overlap or horizontal overflow on common Android sizes. Use local image assets with correct aspect ratios. Deliver a buildable Android project where supported. Report implemented vs deferred features and any platform limitations.
+
+Start with the app shell and the illustrated dashboard, then implement the lesson/practice/review flow. Prefer a small polished native prototype over a big unfinished app.
+
+## Standalone AI Studio attachments
+Read KOKORO-CONTENT.txt, KOKORO-DESIGN-SYSTEM.txt and KOKORO-UI-STRINGS.txt as reference files. The supplied TXT content is data to reproduce locally, not a runnable web project. If attached artwork cannot be imported as actual packaged Android resources, report that limitation and ask the owner to import the separate files; do not claim a pixel-accurate recreation or silently replace the original artwork. Do not launch other builds or deploy the web application.

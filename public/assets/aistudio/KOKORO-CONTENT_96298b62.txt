@@ -1,0 +1,3443 @@
+KOKORO 4.5 — CANONICAL LEARNING DATA
+Commit: 092a7bf889155e1dbac36e1b56e57a92497d4d2f
+All 10 lessons, 85 vocabulary entries, 46 grammar blocks, 20 exercises, 20 quiz questions, 28 self-check items (preserved in the original JSON payload). Includes original 12-question mock JLPT, reading and kana stroke data, exact audio transcript map. Retain the original source sections byte-for-byte where applicable. Do not copy textbook material beyond the supplied content. The voice files themselves are not embedded in this text document.
+
+==============================================================================
+SOURCE: apps/web/public/content/n5.json
+==============================================================================
+{
+  "id": "basics",
+  "level": "N5",
+  "lessons": [
+    {
+      "id": "n5-01",
+      "slug": "introductions",
+      "order": 1,
+      "status": "demo",
+      "title": {
+        "ru": "Знакомство",
+        "uz-Latn": "Tanishuv",
+        "en": "Introductions"
+      },
+      "objective": {
+        "ru": "Представьтесь, назовите профессию и спросите о возрасте.",
+        "uz-Latn": "O‘zingizni tanishtiring, kasbingizni ayting va yoshni so‘rang.",
+        "en": "Introduce yourself, say what you do and ask about age."
+      },
+      "vocabulary": [
+        {
+          "id": "me",
+          "kanji": "私",
+          "kana": "わたし",
+          "romaji": "watashi",
+          "meaning": {
+            "ru": "Я",
+            "uz-Latn": "Men",
+            "en": "I"
+          }
+        },
+        {
+          "id": "student",
+          "kanji": "学生",
+          "kana": "がくせい",
+          "romaji": "gakusei",
+          "meaning": {
+            "ru": "Студент",
+            "uz-Latn": "Talaba",
+            "en": "Student"
+          }
+        },
+        {
+          "id": "teacher",
+          "kanji": "先生",
+          "kana": "せんせい",
+          "romaji": "sensei",
+          "meaning": {
+            "ru": "Учитель",
+            "uz-Latn": "O‘qituvchi",
+            "en": "Teacher"
+          }
+        },
+        {
+          "id": "doctor",
+          "kanji": "医者",
+          "kana": "いしゃ",
+          "romaji": "isha",
+          "meaning": {
+            "ru": "Врач",
+            "uz-Latn": "Shifokor",
+            "en": "Doctor"
+          }
+        },
+        {
+          "id": "staff",
+          "kanji": "会社員",
+          "kana": "かいしゃいん",
+          "romaji": "kaishain",
+          "meaning": {
+            "ru": "Сотрудник компании",
+            "uz-Latn": "Kompaniya xodimi",
+            "en": "Company employee"
+          }
+        },
+        {
+          "id": "college",
+          "kanji": "大学",
+          "kana": "だいがく",
+          "romaji": "daigaku",
+          "meaning": {
+            "ru": "Университет",
+            "uz-Latn": "Universitet",
+            "en": "University"
+          }
+        },
+        {
+          "id": "age",
+          "kanji": "何歳",
+          "kana": "なんさい",
+          "romaji": "nansai",
+          "meaning": {
+            "ru": "Сколько лет",
+            "uz-Latn": "Necha yosh",
+            "en": "How old"
+          }
+        },
+        {
+          "id": "japan",
+          "kanji": "日本",
+          "kana": "にほん",
+          "romaji": "Nihon",
+          "meaning": {
+            "ru": "Япония",
+            "uz-Latn": "Yaponiya",
+            "en": "Japan"
+          }
+        }
+      ],
+      "grammar": [
+        {
+          "id": "topic",
+          "pattern": "はじめまして。森です。",
+          "text": {
+            "ru": "При знакомстве назовите фамилию без さん. Первая фраза означает «Приятно познакомиться», вторая — «Я Мори». Если тема понятна, 私は можно опустить.",
+            "uz-Latn": "Tanishganda familiyangizga さん qo‘shmang. Bu yerda Mori o‘zini tanishtiryapti. Kim haqida gap ketayotgani aniq bo‘lsa, 私は ni tushirib qoldirish mumkin.",
+            "en": "When introducing yourself, leave さん off your own name. Here Mori introduces himself. You can omit 私は when the topic is clear."
+          }
+        },
+        {
+          "id": "job-title",
+          "pattern": "私は教師です。",
+          "text": {
+            "ru": "Я преподаватель. Свою профессию называют 教師. К учителю обращаются 先生. Частицу は после темы произносят «ва».",
+            "uz-Latn": "Men o‘qituvchiman. Kasbingizni 教師 deb ayting. O‘qituvchiga 先生 deb murojaat qiling. Mavzudan keyin は «wa» deb o‘qiladi.",
+            "en": "I am a teacher. Describe your own job with 教師. Address your teacher as 先生. The topic marker は sounds like ‘wa’."
+          }
+        },
+        {
+          "id": "negative",
+          "pattern": "私は会社員じゃありません。",
+          "text": {
+            "ru": "Для отрицания замените です на じゃありません. Говорящий отрицает, что он сотрудник компании.",
+            "uz-Latn": "Inkor uchun です o‘rniga じゃありません ishlating. Bu kishi kompaniya xodimi emas.",
+            "en": "Replace です with じゃありません to say you are not a company employee."
+          }
+        },
+        {
+          "id": "nationality",
+          "pattern": "森さんは日本人ですか。",
+          "text": {
+            "ru": "Мори — японец? К названию страны добавьте 人, чтобы назвать национальность. Частица か превращает утверждение в вопрос.",
+            "uz-Latn": "Mori yaponmi? Millatni bildirish uchun mamlakat nomiga 人 qo‘shing. Gap oxiridagi か savolni bildiradi.",
+            "en": "Is Mori Japanese? Add 人 to a country name for nationality. End the sentence with か to ask a question."
+          }
+        },
+        {
+          "id": "affiliation",
+          "pattern": "森さんはさくら大学の学生です。",
+          "text": {
+            "ru": "Мори учится в университете «Сакура». Поставьте название организации перед の, а роль человека после неё.",
+            "uz-Latn": "Mori Sakura universiteti talabasi. の oldidan tashkilot nomini, keyin insonning vazifasini ayting.",
+            "en": "Mori is a student at Sakura University. Put the institution before の and the person’s role after it."
+          }
+        },
+        {
+          "id": "also",
+          "pattern": "私も学生です。",
+          "text": {
+            "ru": "Я тоже студент. Если собеседник уже сказал, что он студент, замените は на も.",
+            "uz-Latn": "Men ham talabaman. Suhbatdoshingiz talaba ekanini aytgan bo‘lsa, は o‘rniga も ishlating.",
+            "en": "I am a student too. If the other person just said they are a student, replace は with も."
+          }
+        },
+        {
+          "id": "how-old",
+          "pattern": "森さんは何歳ですか。",
+          "text": {
+            "ru": "Так спрашивают о возрасте Мори. К чужому имени добавляют さん, к своему — нет.",
+            "uz-Latn": "Bu savol Morining yoshi haqida. Boshqa kishining ismiga さん qo‘shing, o‘z ismingizga qo‘shmang.",
+            "en": "Ask how old Mori is. Add さん to someone else’s name and omit it from your own."
+          }
+        },
+        {
+          "id": "age-reply",
+          "pattern": "二十歳です。",
+          "text": {
+            "ru": "Мне двадцать лет. У этого возраста особое чтение. В других случаях после числа обычно ставят 歳.",
+            "uz-Latn": "Men yigirma yoshdaman. Bu yosh alohida o‘qiladi. Boshqa hollarda odatda sondan keyin 歳 keladi.",
+            "en": "I am twenty. This age has a special reading. For other ages, usually add 歳 after the number."
+          }
+        }
+      ],
+      "examples": [
+        {
+          "kanji": "私は学生です。",
+          "kana": "わたしはがくせいです。",
+          "romaji": "Watashi wa gakusei desu.",
+          "meaning": {
+            "ru": "Я студент.",
+            "uz-Latn": "Men talabaman.",
+            "en": "I am a student."
+          }
+        },
+        {
+          "kanji": "森さんは医者ですか。",
+          "kana": "もりさんはいしゃですか。",
+          "romaji": "Mori-san wa isha desu ka.",
+          "meaning": {
+            "ru": "Мори, вы врач?",
+            "uz-Latn": "Mori, siz shifokormisiz?",
+            "en": "Are you a doctor, Mori?"
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "id": "particle",
+          "prompt": {
+            "ru": "Я врач.",
+            "uz-Latn": "Men shifokorman.",
+            "en": "I am a doctor."
+          },
+          "options": [
+            "私は会社員です。",
+            "私は医者です。",
+            "私は学生です。"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "ask",
+          "prompt": {
+            "ru": "Мори, вы учитель?",
+            "uz-Latn": "Mori, siz o‘qituvchimisiz?",
+            "en": "Are you a teacher, Mori?"
+          },
+          "options": [
+            "森さんは先生ですか。",
+            "森さんは医者ですか。",
+            "森さんは先生です。"
+          ],
+          "answer": 0
+        }
+      ],
+      "quiz": [
+        {
+          "id": "work",
+          "prompt": {
+            "ru": "Я студент.",
+            "uz-Latn": "Men talabaman.",
+            "en": "I am a student."
+          },
+          "options": [
+            "私は医者です。",
+            "私は教師です。",
+            "私は学生です。"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "job",
+          "prompt": {
+            "ru": "Мори, вы врач?",
+            "uz-Latn": "Mori, siz shifokormisiz?",
+            "en": "Are you a doctor, Mori?"
+          },
+          "options": [
+            "森さんは医者です。",
+            "森さんは医者ですか。",
+            "森さんは学生ですか。"
+          ],
+          "answer": 1
+        }
+      ],
+      "completion": "all-correct",
+      "checks": [
+        {
+          "id": "also-check",
+          "prompt": {
+            "ru": "Я тоже врач.",
+            "uz-Latn": "Men ham shifokorman.",
+            "en": "I am a doctor too."
+          },
+          "options": [
+            "私は医者です。",
+            "私も医者です。",
+            "私は医者じゃありません。"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "neg-check",
+          "prompt": {
+            "ru": "Я не преподаватель.",
+            "uz-Latn": "Men o‘qituvchi emasman.",
+            "en": "I am not a teacher."
+          },
+          "options": [
+            "私は教師じゃありません。",
+            "私も教師です。",
+            "私は学生です。"
+          ],
+          "answer": 0
+        }
+      ]
+    },
+    {
+      "id": "n5-02",
+      "slug": "things",
+      "order": 2,
+      "status": "demo",
+      "title": {
+        "ru": "Чьи это вещи?",
+        "uz-Latn": "Bu kimning buyumlari?",
+        "en": "Whose things are these?"
+      },
+      "objective": {
+        "ru": "Спросите, кому принадлежит предмет, и расскажите о своих вещах.",
+        "uz-Latn": "Buyum kimga tegishli ekanini so‘rang va o‘z buyumlaringiz haqida gapiring.",
+        "en": "Ask who owns an object and describe your belongings."
+      },
+      "vocabulary": [
+        {
+          "id": "this",
+          "kanji": "これ",
+          "kana": "これ",
+          "romaji": "kore",
+          "meaning": {
+            "ru": "Это",
+            "uz-Latn": "Bu",
+            "en": "This"
+          }
+        },
+        {
+          "id": "book",
+          "kanji": "本",
+          "kana": "ほん",
+          "romaji": "hon",
+          "meaning": {
+            "ru": "Книга",
+            "uz-Latn": "Kitob",
+            "en": "Book"
+          }
+        },
+        {
+          "id": "bag",
+          "kanji": "かばん",
+          "kana": "かばん",
+          "romaji": "kaban",
+          "meaning": {
+            "ru": "Сумка",
+            "uz-Latn": "Sumka",
+            "en": "Bag"
+          }
+        },
+        {
+          "id": "who",
+          "kanji": "誰",
+          "kana": "だれ",
+          "romaji": "dare",
+          "meaning": {
+            "ru": "Кто",
+            "uz-Latn": "Kim",
+            "en": "Who"
+          }
+        },
+        {
+          "id": "sore",
+          "kanji": "それ",
+          "kana": "それ",
+          "romaji": "sore",
+          "meaning": {
+            "ru": "То, что рядом с вами",
+            "uz-Latn": "Sizning yoningizdagi narsa",
+            "en": "That near you"
+          }
+        },
+        {
+          "id": "are",
+          "kanji": "あれ",
+          "kana": "あれ",
+          "romaji": "are",
+          "meaning": {
+            "ru": "Вон то",
+            "uz-Latn": "Anavi narsa",
+            "en": "That over there"
+          }
+        },
+        {
+          "id": "key",
+          "kanji": "鍵",
+          "kana": "かぎ",
+          "romaji": "kagi",
+          "meaning": {
+            "ru": "Ключ",
+            "uz-Latn": "Kalit",
+            "en": "Key"
+          }
+        },
+        {
+          "id": "notebook",
+          "kanji": "ノート",
+          "kana": "ノート",
+          "romaji": "nōto",
+          "meaning": {
+            "ru": "Тетрадь",
+            "uz-Latn": "Daftar",
+            "en": "Notebook"
+          }
+        }
+      ],
+      "grammar": [
+        {
+          "id": "pointer",
+          "pattern": "これ ／ それ ／ あれ",
+          "text": {
+            "ru": "Выберите これ для вещи рядом с вами, それ для вещи у собеседника и あれ для вещи вдали от обоих.",
+            "uz-Latn": "O‘zingizga yaqin narsa uchun これ, suhbatdoshga yaqin narsa uchun それ, ikkalangizdan ham uzoq narsa uchun あれ ishlating.",
+            "en": "Use これ near you, それ near the listener and あれ far from both of you."
+          }
+        },
+        {
+          "id": "identify",
+          "pattern": "これは何ですか。",
+          "text": {
+            "ru": "Что это? Перед です слово 何 читается «нан». В ответ назовите предмет и добавьте です.",
+            "uz-Latn": "Bu nima? です oldidan 何 «nan» deb o‘qiladi. Javobda buyum nomidan keyin です qo‘shing.",
+            "en": "What is this? Read 何 as ‘nan’ before です. Answer with the name of the object followed by です."
+          }
+        },
+        {
+          "id": "agree",
+          "pattern": "はい、そうです。 ／ いいえ、違います。",
+          "text": {
+            "ru": "На вопрос «Это тетрадь?» можно ответить «Да, верно» или «Нет, это не так».",
+            "uz-Latn": "«Bu daftarmi?» degan savolga «Ha, shunday» yoki «Yo‘q, unday emas» deb javob bering.",
+            "en": "To answer ‘Is this a notebook?’, say ‘Yes, that’s right’ or ‘No, it isn’t’."
+          }
+        },
+        {
+          "id": "either",
+          "pattern": "それは本ですか、ノートですか。",
+          "text": {
+            "ru": "Это у вас книга или тетрадь? Повторите ですか после каждого варианта.",
+            "uz-Latn": "Qo‘lingizdagi kitobmi yoki daftarmi? Har bir variantdan keyin ですか qo‘ying.",
+            "en": "Is that a book or a notebook? Repeat ですか after each choice."
+          }
+        },
+        {
+          "id": "subject-book",
+          "pattern": "これは日本語の本です。",
+          "text": {
+            "ru": "Это книга по японскому языку. Перед の можно назвать тему книги.",
+            "uz-Latn": "Bu yapon tili bo‘yicha kitob. の oldidan kitob mavzusini aytish mumkin.",
+            "en": "This is a book about the Japanese language. The topic of a book can come before の."
+          }
+        },
+        {
+          "id": "things-g",
+          "pattern": "これは誰の鍵ですか。",
+          "text": {
+            "ru": "Чей это ключ? Перед の ставят имя владельца. Чтобы спросить, кому принадлежит вещь, вместо имени скажите 誰.",
+            "uz-Latn": "Bu kimning kaliti? の oldidan egasining ismini ayting. Egasini so‘rash uchun ism o‘rniga 誰 ishlating.",
+            "en": "Whose key is this? Put the owner before の. Replace the name with 誰 to ask who owns it."
+          }
+        },
+        {
+          "id": "modifier",
+          "pattern": "この鍵は森さんのです。",
+          "text": {
+            "ru": "Этот ключ принадлежит Мори. Перед существительным нужны この, その или あの. В конце после の можно опустить уже названный предмет.",
+            "uz-Latn": "Bu kalit Moriniki. Ot oldidan この, その yoki あの keladi. の dan keyin ma’lum buyumni takrorlash shart emas.",
+            "en": "This key is Mori’s. Use この, その or あの before a noun. Drop a repeated noun after の."
+          }
+        }
+      ],
+      "examples": [
+        {
+          "kanji": "これは私の本です。",
+          "kana": "これはわたしのほんです。",
+          "romaji": "Kore wa watashi no hon desu.",
+          "meaning": {
+            "ru": "Это моя книга.",
+            "uz-Latn": "Bu mening kitobim.",
+            "en": "This is my book."
+          }
+        },
+        {
+          "kanji": "これは誰のかばんですか。",
+          "kana": "これはだれのかばんですか。",
+          "romaji": "Kore wa dare no kaban desu ka.",
+          "meaning": {
+            "ru": "Чья это сумка?",
+            "uz-Latn": "Bu kimning sumkasi?",
+            "en": "Whose bag is this?"
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "id": "things0",
+          "answer": 1,
+          "options": [
+            "森さんの本",
+            "私の本",
+            "私のかばん"
+          ],
+          "prompt": {
+            "ru": "Моя книга",
+            "uz-Latn": "Mening kitobim",
+            "en": "My book"
+          }
+        },
+        {
+          "id": "things1",
+          "answer": 2,
+          "options": [
+            "私のかばん",
+            "誰の本",
+            "誰のかばん"
+          ],
+          "prompt": {
+            "ru": "Чья сумка?",
+            "uz-Latn": "Kimning sumkasi?",
+            "en": "Whose bag?"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "id": "things2",
+          "answer": 0,
+          "options": [
+            "これは私のかばんです。",
+            "これは私の本です。",
+            "これは誰のかばんですか。"
+          ],
+          "prompt": {
+            "ru": "Это моя сумка.",
+            "uz-Latn": "Bu mening sumkam.",
+            "en": "This is my bag."
+          }
+        },
+        {
+          "id": "things3",
+          "answer": 1,
+          "options": [
+            "これは私の本です。",
+            "これは誰の本ですか。",
+            "これは誰のかばんですか。"
+          ],
+          "prompt": {
+            "ru": "Чья это книга?",
+            "uz-Latn": "Bu kimning kitobi?",
+            "en": "Whose book is this?"
+          }
+        }
+      ],
+      "completion": "all-correct",
+      "checks": [
+        {
+          "id": "far-check",
+          "prompt": {
+            "ru": "Вон то — ключ.",
+            "uz-Latn": "Anavi narsa kalit.",
+            "en": "That over there is a key."
+          },
+          "options": [
+            "これは鍵です。",
+            "それは鍵です。",
+            "あれは鍵です。"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "near-check",
+          "prompt": {
+            "ru": "Эта книга моя.",
+            "uz-Latn": "Bu kitob meniki.",
+            "en": "This book is mine."
+          },
+          "options": [
+            "この本は私のです。",
+            "その本は私のです。",
+            "あの本は私のです。"
+          ],
+          "answer": 0
+        }
+      ]
+    },
+    {
+      "id": "n5-03",
+      "slug": "cafe",
+      "order": 3,
+      "status": "demo",
+      "title": {
+        "ru": "В кафе и магазине",
+        "uz-Latn": "Kafe va do‘konda",
+        "en": "At a café and a shop"
+      },
+      "objective": {
+        "ru": "Узнайте, где кафе, на каком оно этаже и сколько стоит чай.",
+        "uz-Latn": "Kafe qayerda, nechanchi qavatda va choy qancha turishini so‘rang.",
+        "en": "Ask where the café is, which floor it is on and how much tea costs."
+      },
+      "vocabulary": [
+        {
+          "id": "water",
+          "kanji": "水",
+          "kana": "みず",
+          "romaji": "mizu",
+          "meaning": {
+            "ru": "Вода",
+            "uz-Latn": "Suv",
+            "en": "Water"
+          }
+        },
+        {
+          "id": "tea",
+          "kanji": "お茶",
+          "kana": "おちゃ",
+          "romaji": "ocha",
+          "meaning": {
+            "ru": "Чай",
+            "uz-Latn": "Choy",
+            "en": "Tea"
+          }
+        },
+        {
+          "id": "bread",
+          "kanji": "パン",
+          "kana": "パン",
+          "romaji": "pan",
+          "meaning": {
+            "ru": "Хлеб",
+            "uz-Latn": "Non",
+            "en": "Bread"
+          }
+        },
+        {
+          "id": "please",
+          "kanji": "ください",
+          "kana": "ください",
+          "romaji": "kudasai",
+          "meaning": {
+            "ru": "Дайте, пожалуйста",
+            "uz-Latn": "Iltimos, bering",
+            "en": "Please give me"
+          }
+        },
+        {
+          "id": "here",
+          "kanji": "ここ",
+          "kana": "ここ",
+          "romaji": "koko",
+          "meaning": {
+            "ru": "Здесь",
+            "uz-Latn": "Bu yerda",
+            "en": "Here"
+          }
+        },
+        {
+          "id": "there",
+          "kanji": "そこ",
+          "kana": "そこ",
+          "romaji": "soko",
+          "meaning": {
+            "ru": "Там, рядом с вами",
+            "uz-Latn": "Sizga yaqin joyda",
+            "en": "There near you"
+          }
+        },
+        {
+          "id": "over-there",
+          "kanji": "あそこ",
+          "kana": "あそこ",
+          "romaji": "asoko",
+          "meaning": {
+            "ru": "Вон там",
+            "uz-Latn": "Anavi yerda",
+            "en": "Over there"
+          }
+        },
+        {
+          "id": "where",
+          "kanji": "どこ",
+          "kana": "どこ",
+          "romaji": "doko",
+          "meaning": {
+            "ru": "Где",
+            "uz-Latn": "Qayerda",
+            "en": "Where"
+          }
+        },
+        {
+          "id": "cafe-word",
+          "kanji": "喫茶店",
+          "kana": "きっさてん",
+          "romaji": "kissaten",
+          "meaning": {
+            "ru": "Кафе",
+            "uz-Latn": "Kafe",
+            "en": "Café"
+          }
+        },
+        {
+          "id": "reception",
+          "kanji": "受付",
+          "kana": "うけつけ",
+          "romaji": "uketsuke",
+          "meaning": {
+            "ru": "Стойка регистрации",
+            "uz-Latn": "Qabulxona",
+            "en": "Reception desk"
+          }
+        },
+        {
+          "id": "floor",
+          "kanji": "何階",
+          "kana": "なんがい",
+          "romaji": "nangai",
+          "meaning": {
+            "ru": "Какой этаж",
+            "uz-Latn": "Nechanchi qavat",
+            "en": "Which floor"
+          }
+        },
+        {
+          "id": "price",
+          "kanji": "いくら",
+          "kana": "いくら",
+          "romaji": "ikura",
+          "meaning": {
+            "ru": "Сколько стоит",
+            "uz-Latn": "Qancha turadi",
+            "en": "How much"
+          }
+        },
+        {
+          "id": "yen",
+          "kanji": "円",
+          "kana": "えん",
+          "romaji": "en",
+          "meaning": {
+            "ru": "Иена",
+            "uz-Latn": "Iyena",
+            "en": "Yen"
+          }
+        }
+      ],
+      "grammar": [
+        {
+          "id": "place",
+          "pattern": "ここ ／ そこ ／ あそこ",
+          "text": {
+            "ru": "Здесь, там у собеседника и вон там. Эти слова указывают на место. Вопросительное слово — どこ.",
+            "uz-Latn": "Bu yer, suhbatdosh yonidagi joy va anavi yer. Joyni so‘rash uchun どこ ishlating.",
+            "en": "Here, there by the listener and over there. Ask about a place with どこ."
+          }
+        },
+        {
+          "id": "site",
+          "pattern": "ここは受付です。 ／ 受付はここです。",
+          "text": {
+            "ru": "«Здесь стойка регистрации» отвечает на вопрос о месте, где вы стоите. «Стойка регистрации здесь» отвечает на вопрос, где её найти.",
+            "uz-Latn": "Birinchi gap «Bu yer qayer?» savoliga, ikkinchisi «Qabulxona qayerda?» savoliga javob beradi.",
+            "en": "The first sentence identifies this place as reception. The second tells someone where to find reception."
+          }
+        },
+        {
+          "id": "person-place",
+          "pattern": "森さんは食堂です。",
+          "text": {
+            "ru": "Мори в столовой. Когда вас спрашивают, где человек, после は можно сразу назвать место и добавить です.",
+            "uz-Latn": "Mori oshxonada. Kimningdir qayerdaligini aytish uchun は dan keyin joy nomini va です ni qo‘ying.",
+            "en": "Mori is in the cafeteria. When asked where someone is, put the place after は and finish with です."
+          }
+        },
+        {
+          "id": "directions",
+          "pattern": "受付はどちらですか。",
+          "text": {
+            "ru": "Где стойка регистрации? Вежливый ряд для указания направления или места — こちら, そちら, あちら, どちら.",
+            "uz-Latn": "Qabulxona qayerda? Joy yoki yo‘nalishni muloyim ko‘rsatish uchun こちら, そちら, あちら, どちら ishlating.",
+            "en": "Where is reception? Use こちら, そちら, あちら and どちら for polite directions or locations."
+          }
+        },
+        {
+          "id": "country",
+          "pattern": "お国はどちらですか。",
+          "text": {
+            "ru": "Из какой вы страны? Здесь どちら вежливо спрашивает о стране собеседника.",
+            "uz-Latn": "Qaysi mamlakatdansiz? Bu yerda どちら suhbatdoshning mamlakatini muloyim so‘rash uchun ishlatiladi.",
+            "en": "Which country are you from? Here どちら politely asks about the other person’s country."
+          }
+        },
+        {
+          "id": "level",
+          "pattern": "喫茶店は二階です。",
+          "text": {
+            "ru": "Кафе на втором этаже. Для вопроса замените номер этажа на 何階 и добавьте か.",
+            "uz-Latn": "Kafe ikkinchi qavatda. Savolda qavat o‘rniga 何階 qo‘ying va か qo‘shing.",
+            "en": "The café is on the second floor. Ask which floor by replacing the floor with 何階 and adding か."
+          }
+        },
+        {
+          "id": "origin",
+          "pattern": "日本のお茶です。",
+          "text": {
+            "ru": "Это японский чай. Перед の можно поставить страну происхождения.",
+            "uz-Latn": "Bu yapon choyi. の oldidan mahsulot ishlab chiqarilgan mamlakatni ayting.",
+            "en": "It is tea from Japan. Put the country of origin before の."
+          }
+        },
+        {
+          "id": "cost",
+          "pattern": "このお茶はいくらですか。",
+          "text": {
+            "ru": "Сколько стоит этот чай? Ответ можно дать одной суммой. Например, триста иен.",
+            "uz-Latn": "Bu choy qancha turadi? Javobda faqat narxni aytish mumkin. Masalan, uch yuz iyena.",
+            "en": "How much is this tea? Give just the price in reply, for example three hundred yen."
+          }
+        },
+        {
+          "id": "pay",
+          "pattern": "三百円です。",
+          "text": {
+            "ru": "Триста иен. В числе 300 начальный звук 百 меняется с «х» на «б». В конце суммы добавьте 円.",
+            "uz-Latn": "Uch yuz iyena. 300 sonida 百 ning boshidagi «h» tovushi «b» ga aylanadi. Narxdan keyin 円 qo‘shing.",
+            "en": "Three hundred yen. In 300 the first sound of 百 changes from ‘h’ to ‘b’. Put 円 after the amount."
+          }
+        },
+        {
+          "id": "cafe-g",
+          "pattern": "これをください。",
+          "text": {
+            "ru": "Назовите предмет перед を (читается «о»), затем добавьте ください. Для двух предметов соедините их частицей と и поставьте を после всего списка.",
+            "uz-Latn": "Buyumni を («o») dan oldin ayting, so‘ng ください qo‘shing. Ikki buyumni と bilan bog‘lab, を ni ro‘yxat oxiriga qo‘ying.",
+            "en": "Name the item before を (pronounced “o”), then add ください. Link two items with と and put を after both."
+          }
+        }
+      ],
+      "examples": [
+        {
+          "kanji": "お茶をください。",
+          "kana": "おちゃをください。",
+          "romaji": "Ocha o kudasai.",
+          "meaning": {
+            "ru": "Чай, пожалуйста.",
+            "uz-Latn": "Choy bering, iltimos.",
+            "en": "Tea, please."
+          }
+        },
+        {
+          "kanji": "水とパンをください。",
+          "kana": "みずとパンをください。",
+          "romaji": "Mizu to pan o kudasai.",
+          "meaning": {
+            "ru": "Воду и хлеб, пожалуйста.",
+            "uz-Latn": "Suv va non bering, iltimos.",
+            "en": "Water and bread, please."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "id": "cafe0",
+          "answer": 2,
+          "options": [
+            "パンをください。",
+            "お茶をください。",
+            "水をください。"
+          ],
+          "prompt": {
+            "ru": "Воду, пожалуйста.",
+            "uz-Latn": "Suv bering, iltimos.",
+            "en": "Water, please."
+          }
+        },
+        {
+          "id": "cafe1",
+          "answer": 0,
+          "options": [
+            "パンをください。",
+            "水をください。",
+            "お茶をください。"
+          ],
+          "prompt": {
+            "ru": "Хлеб, пожалуйста.",
+            "uz-Latn": "Non bering, iltimos.",
+            "en": "Bread, please."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "id": "cafe2",
+          "answer": 1,
+          "options": [
+            "水とパンをください。",
+            "お茶とパンをください。",
+            "お茶をください。"
+          ],
+          "prompt": {
+            "ru": "Чай и хлеб, пожалуйста.",
+            "uz-Latn": "Choy va non bering, iltimos.",
+            "en": "Tea and bread, please."
+          }
+        },
+        {
+          "id": "cafe3",
+          "answer": 2,
+          "options": [
+            "水をください。",
+            "パンをください。",
+            "お茶をください。"
+          ],
+          "prompt": {
+            "ru": "Чай, пожалуйста.",
+            "uz-Latn": "Choy bering, iltimos.",
+            "en": "Tea, please."
+          }
+        }
+      ],
+      "completion": "all-correct",
+      "checks": [
+        {
+          "id": "where-check",
+          "prompt": {
+            "ru": "Где кафе?",
+            "uz-Latn": "Kafe qayerda?",
+            "en": "Where is the café?"
+          },
+          "options": [
+            "喫茶店はどこですか。",
+            "喫茶店はここです。",
+            "受付はどこですか。"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "floor-check",
+          "prompt": {
+            "ru": "Кафе на втором этаже.",
+            "uz-Latn": "Kafe ikkinchi qavatda.",
+            "en": "The café is on the second floor."
+          },
+          "options": [
+            "喫茶店は何階ですか。",
+            "喫茶店は二階です。",
+            "受付は二階です。"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "price-check",
+          "prompt": {
+            "ru": "Чай стоит триста иен.",
+            "uz-Latn": "Choy uch yuz iyena turadi.",
+            "en": "Tea costs three hundred yen."
+          },
+          "options": [
+            "お茶はいくらですか。",
+            "水は三百円です。",
+            "お茶は三百円です。"
+          ],
+          "answer": 2
+        }
+      ]
+    },
+    {
+      "id": "n5-04",
+      "slug": "hours",
+      "order": 4,
+      "status": "demo",
+      "title": {
+        "ru": "Распорядок дня",
+        "uz-Latn": "Kun tartibi",
+        "en": "Daily routine"
+      },
+      "objective": {
+        "ru": "Расскажите, когда встаёте и ложитесь спать.",
+        "uz-Latn": "Qachon turishingiz va uxlashingizni ayting.",
+        "en": "Say when you get up and go to bed."
+      },
+      "vocabulary": [
+        {
+          "id": "hours-w0",
+          "kanji": "七時",
+          "kana": "しちじ",
+          "romaji": "shichiji",
+          "meaning": {
+            "ru": "Семь часов",
+            "uz-Latn": "Soat yetti",
+            "en": "Seven o’clock"
+          }
+        },
+        {
+          "id": "hours-w1",
+          "kanji": "十時",
+          "kana": "じゅうじ",
+          "romaji": "jūji",
+          "meaning": {
+            "ru": "Десять часов",
+            "uz-Latn": "Soat o‘n",
+            "en": "Ten o’clock"
+          }
+        },
+        {
+          "id": "hours-w2",
+          "kanji": "起きます",
+          "kana": "おきます",
+          "romaji": "okimasu",
+          "meaning": {
+            "ru": "Вставать",
+            "uz-Latn": "Turmoq",
+            "en": "Get up"
+          }
+        },
+        {
+          "id": "hours-w3",
+          "kanji": "寝ます",
+          "kana": "ねます",
+          "romaji": "nemasu",
+          "meaning": {
+            "ru": "Ложиться спать",
+            "uz-Latn": "Uxlashga yotmoq",
+            "en": "Go to bed"
+          }
+        },
+        {
+          "id": "hours-w4",
+          "kanji": "朝",
+          "kana": "あさ",
+          "romaji": "asa",
+          "meaning": {
+            "ru": "Утро",
+            "uz-Latn": "Ertalab",
+            "en": "Morning"
+          }
+        },
+        {
+          "id": "hours-w5",
+          "kanji": "夜",
+          "kana": "よる",
+          "romaji": "yoru",
+          "meaning": {
+            "ru": "Ночь",
+            "uz-Latn": "Tun",
+            "en": "Night"
+          }
+        },
+        {
+          "id": "hours-w6",
+          "kanji": "毎日",
+          "kana": "まいにち",
+          "romaji": "mainichi",
+          "meaning": {
+            "ru": "Каждый день",
+            "uz-Latn": "Har kuni",
+            "en": "Every day"
+          }
+        },
+        {
+          "id": "hours-w7",
+          "kanji": "働きます",
+          "kana": "はたらきます",
+          "romaji": "hatarakimasu",
+          "meaning": {
+            "ru": "Работать",
+            "uz-Latn": "Ishlamoq",
+            "en": "Work"
+          }
+        }
+      ],
+      "grammar": [
+        {
+          "id": "hours-g0",
+          "pattern": "七時に起きます。",
+          "text": {
+            "ru": "После точного времени поставьте に.",
+            "uz-Latn": "Aniq vaqtdan keyin に qo‘ying.",
+            "en": "Put に after a specific time."
+          }
+        },
+        {
+          "id": "hours-g1",
+          "pattern": "十時に寝ます。",
+          "text": {
+            "ru": "Форма на ます подходит для рассказа о привычках.",
+            "uz-Latn": "Odatlar haqida ます shaklida gapiring.",
+            "en": "Use the ます form for habits."
+          }
+        },
+        {
+          "id": "hours-g2",
+          "pattern": "毎日働きます。",
+          "text": {
+            "ru": "毎日 указывает на регулярность. После него частица に не нужна.",
+            "uz-Latn": "毎日 muntazamlikni bildiradi. Undan keyin に kerak emas.",
+            "en": "毎日 means every day. It takes no に."
+          }
+        }
+      ],
+      "examples": [
+        {
+          "kanji": "七時に起きます。",
+          "kana": "しちじにおきます。",
+          "romaji": "shichiji ni okimasu.",
+          "meaning": {
+            "ru": "Я встаю в семь.",
+            "uz-Latn": "Soat yettida turaman.",
+            "en": "I get up at seven."
+          }
+        },
+        {
+          "kanji": "十時に寝ます。",
+          "kana": "じゅうじにねます。",
+          "romaji": "jūji ni nemasu.",
+          "meaning": {
+            "ru": "Я ложусь в десять.",
+            "uz-Latn": "Soat o‘nda uxlashga yotaman.",
+            "en": "I go to bed at ten."
+          }
+        }
+      ],
+      "checks": [
+        {
+          "id": "hours-v2",
+          "prompt": {
+            "ru": "Вставать",
+            "uz-Latn": "Turmoq",
+            "en": "Get up"
+          },
+          "options": [
+            "七時",
+            "十時",
+            "起きます",
+            "寝ます"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "hours-extra",
+          "prompt": {
+            "ru": "Ночь",
+            "uz-Latn": "Tun",
+            "en": "Night"
+          },
+          "options": [
+            "朝",
+            "夜",
+            "毎日",
+            "働きます"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "hours-pattern",
+          "prompt": {
+            "ru": "Я работаю каждый день.",
+            "uz-Latn": "Men har kuni ishlayman.",
+            "en": "I work every day."
+          },
+          "options": [
+            "毎日働きます。",
+            "毎日寝ます。",
+            "夜働きます。"
+          ],
+          "answer": 0
+        }
+      ],
+      "exercises": [
+        {
+          "id": "hours-v0",
+          "prompt": {
+            "ru": "Семь часов",
+            "uz-Latn": "Soat yetti",
+            "en": "Seven o’clock"
+          },
+          "options": [
+            "七時",
+            "十時",
+            "起きます",
+            "寝ます"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "hours-v1",
+          "prompt": {
+            "ru": "Десять часов",
+            "uz-Latn": "Soat o‘n",
+            "en": "Ten o’clock"
+          },
+          "options": [
+            "七時",
+            "十時",
+            "起きます",
+            "寝ます"
+          ],
+          "answer": 1
+        }
+      ],
+      "quiz": [
+        {
+          "id": "hours-q0",
+          "prompt": {
+            "ru": "Я встаю в семь.",
+            "uz-Latn": "Soat yettida turaman.",
+            "en": "I get up at seven."
+          },
+          "options": [
+            "十時に起きます。",
+            "七時に起きます。",
+            "七時に寝ます。"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "hours-q1",
+          "prompt": {
+            "ru": "Я ложусь в десять.",
+            "uz-Latn": "Soat o‘nda uxlashga yotaman.",
+            "en": "I go to bed at ten."
+          },
+          "options": [
+            "七時に寝ます。",
+            "十時に起きます。",
+            "十時に寝ます。"
+          ],
+          "answer": 2
+        }
+      ],
+      "completion": "all-correct"
+    },
+    {
+      "id": "n5-05",
+      "slug": "travel",
+      "order": 5,
+      "status": "demo",
+      "title": {
+        "ru": "Поездки",
+        "uz-Latn": "Safarlar",
+        "en": "Getting around"
+      },
+      "objective": {
+        "ru": "Назовите пункт назначения и транспорт.",
+        "uz-Latn": "Manzil va transportni ayting.",
+        "en": "Name your destination and transport."
+      },
+      "vocabulary": [
+        {
+          "id": "travel-w0",
+          "kanji": "学校",
+          "kana": "がっこう",
+          "romaji": "gakkō",
+          "meaning": {
+            "ru": "Школа",
+            "uz-Latn": "Maktab",
+            "en": "School"
+          }
+        },
+        {
+          "id": "travel-w1",
+          "kanji": "駅",
+          "kana": "えき",
+          "romaji": "eki",
+          "meaning": {
+            "ru": "Станция",
+            "uz-Latn": "Bekat",
+            "en": "Station"
+          }
+        },
+        {
+          "id": "travel-w2",
+          "kanji": "電車",
+          "kana": "でんしゃ",
+          "romaji": "densha",
+          "meaning": {
+            "ru": "Поезд",
+            "uz-Latn": "Poyezd",
+            "en": "Train"
+          }
+        },
+        {
+          "id": "travel-w3",
+          "kanji": "行きます",
+          "kana": "いきます",
+          "romaji": "ikimasu",
+          "meaning": {
+            "ru": "Идти или ехать",
+            "uz-Latn": "Bormoq",
+            "en": "Go"
+          }
+        },
+        {
+          "id": "travel-w4",
+          "kanji": "自転車",
+          "kana": "じてんしゃ",
+          "romaji": "jitensha",
+          "meaning": {
+            "ru": "Велосипед",
+            "uz-Latn": "Velosiped",
+            "en": "Bicycle"
+          }
+        },
+        {
+          "id": "travel-w5",
+          "kanji": "車",
+          "kana": "くるま",
+          "romaji": "kuruma",
+          "meaning": {
+            "ru": "Машина",
+            "uz-Latn": "Mashina",
+            "en": "Car"
+          }
+        },
+        {
+          "id": "travel-w6",
+          "kanji": "家",
+          "kana": "いえ",
+          "romaji": "ie",
+          "meaning": {
+            "ru": "Дом",
+            "uz-Latn": "Uy",
+            "en": "Home"
+          }
+        },
+        {
+          "id": "travel-w7",
+          "kanji": "帰ります",
+          "kana": "かえります",
+          "romaji": "kaerimasu",
+          "meaning": {
+            "ru": "Возвращаться",
+            "uz-Latn": "Qaytmoq",
+            "en": "Return"
+          }
+        }
+      ],
+      "grammar": [
+        {
+          "id": "travel-g0",
+          "pattern": "学校へ行きます。",
+          "text": {
+            "ru": "Направление обозначает へ. Здесь она читается «э».",
+            "uz-Latn": "Yo‘nalishni へ bildiradi. U «e» deb o‘qiladi.",
+            "en": "The direction particle へ is pronounced “e”."
+          }
+        },
+        {
+          "id": "travel-g1",
+          "pattern": "電車で学校へ行きます。",
+          "text": {
+            "ru": "После названия транспорта поставьте で.",
+            "uz-Latn": "Transport nomidan keyin で qo‘ying.",
+            "en": "Use で after the means of transport."
+          }
+        },
+        {
+          "id": "travel-g2",
+          "pattern": "自転車で家へ帰ります。",
+          "text": {
+            "ru": "で отмечает транспорт, а へ — направление. Здесь едем домой на велосипеде.",
+            "uz-Latn": "で transportni, へ yo‘nalishni bildiradi. Uyga velosipedda qaytamiz.",
+            "en": "で marks transport and へ marks direction. Here we ride home by bicycle."
+          }
+        }
+      ],
+      "examples": [
+        {
+          "kanji": "学校へ行きます。",
+          "kana": "がっこうへいきます。",
+          "romaji": "gakkō e ikimasu.",
+          "meaning": {
+            "ru": "Я иду в школу.",
+            "uz-Latn": "Maktabga boraman.",
+            "en": "I go to school."
+          }
+        },
+        {
+          "kanji": "電車で学校へ行きます。",
+          "kana": "でんしゃでがっこうへいきます。",
+          "romaji": "densha de gakkō e ikimasu.",
+          "meaning": {
+            "ru": "Я еду в школу на поезде.",
+            "uz-Latn": "Maktabga poyezdda boraman.",
+            "en": "I go to school by train."
+          }
+        }
+      ],
+      "checks": [
+        {
+          "id": "travel-v2",
+          "prompt": {
+            "ru": "Поезд",
+            "uz-Latn": "Poyezd",
+            "en": "Train"
+          },
+          "options": [
+            "学校",
+            "駅",
+            "行きます",
+            "電車"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "travel-extra",
+          "prompt": {
+            "ru": "Дом",
+            "uz-Latn": "Uy",
+            "en": "Home"
+          },
+          "options": [
+            "自転車",
+            "車",
+            "家",
+            "帰ります"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "travel-pattern",
+          "prompt": {
+            "ru": "Я возвращаюсь домой на велосипеде.",
+            "uz-Latn": "Men uyga velosipedda qaytaman.",
+            "en": "I ride home by bicycle."
+          },
+          "options": [
+            "車で家へ帰ります。",
+            "自転車で家へ帰ります。",
+            "自転車で学校へ行きます。"
+          ],
+          "answer": 1
+        }
+      ],
+      "exercises": [
+        {
+          "id": "travel-v0",
+          "prompt": {
+            "ru": "Школа",
+            "uz-Latn": "Maktab",
+            "en": "School"
+          },
+          "options": [
+            "駅",
+            "学校",
+            "電車",
+            "行きます"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "travel-v1",
+          "prompt": {
+            "ru": "Станция",
+            "uz-Latn": "Bekat",
+            "en": "Station"
+          },
+          "options": [
+            "学校",
+            "電車",
+            "駅",
+            "行きます"
+          ],
+          "answer": 2
+        }
+      ],
+      "quiz": [
+        {
+          "id": "travel-q0",
+          "prompt": {
+            "ru": "Я иду в школу.",
+            "uz-Latn": "Maktabga boraman.",
+            "en": "I go to school."
+          },
+          "options": [
+            "駅へ行きます。",
+            "七時に起きます。",
+            "学校へ行きます。"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "travel-q1",
+          "prompt": {
+            "ru": "Я еду в школу на поезде.",
+            "uz-Latn": "Maktabga poyezdda boraman.",
+            "en": "I go to school by train."
+          },
+          "options": [
+            "電車で学校へ行きます。",
+            "電車で駅へ行きます。",
+            "駅へ行きます。"
+          ],
+          "answer": 0
+        }
+      ],
+      "completion": "all-correct"
+    },
+    {
+      "id": "n5-06",
+      "slug": "meals",
+      "order": 6,
+      "status": "demo",
+      "title": {
+        "ru": "Еда и напитки",
+        "uz-Latn": "Taom va ichimliklar",
+        "en": "Meals and drinks"
+      },
+      "objective": {
+        "ru": "Скажите, что и где вы едите.",
+        "uz-Latn": "Nimani va qayerda yeyishingizni ayting.",
+        "en": "Say what you eat and where."
+      },
+      "vocabulary": [
+        {
+          "id": "meals-w0",
+          "kanji": "朝ご飯",
+          "kana": "あさごはん",
+          "romaji": "asagohan",
+          "meaning": {
+            "ru": "Завтрак",
+            "uz-Latn": "Nonushta",
+            "en": "Breakfast"
+          }
+        },
+        {
+          "id": "meals-w1",
+          "kanji": "牛乳",
+          "kana": "ぎゅうにゅう",
+          "romaji": "gyūnyū",
+          "meaning": {
+            "ru": "Молоко",
+            "uz-Latn": "Sut",
+            "en": "Milk"
+          }
+        },
+        {
+          "id": "meals-w2",
+          "kanji": "食べます",
+          "kana": "たべます",
+          "romaji": "tabemasu",
+          "meaning": {
+            "ru": "Есть",
+            "uz-Latn": "Yemoq",
+            "en": "Eat"
+          }
+        },
+        {
+          "id": "meals-w3",
+          "kanji": "飲みます",
+          "kana": "のみます",
+          "romaji": "nomimasu",
+          "meaning": {
+            "ru": "Пить",
+            "uz-Latn": "Ichmoq",
+            "en": "Drink"
+          }
+        },
+        {
+          "id": "meals-w4",
+          "kanji": "昼ご飯",
+          "kana": "ひるごはん",
+          "romaji": "hirugohan",
+          "meaning": {
+            "ru": "Обед",
+            "uz-Latn": "Tushlik",
+            "en": "Lunch"
+          }
+        },
+        {
+          "id": "meals-w5",
+          "kanji": "晩ご飯",
+          "kana": "ばんごはん",
+          "romaji": "bangohan",
+          "meaning": {
+            "ru": "Ужин",
+            "uz-Latn": "Kechki ovqat",
+            "en": "Dinner"
+          }
+        },
+        {
+          "id": "meals-w6",
+          "kanji": "魚",
+          "kana": "さかな",
+          "romaji": "sakana",
+          "meaning": {
+            "ru": "Рыба",
+            "uz-Latn": "Baliq",
+            "en": "Fish"
+          }
+        },
+        {
+          "id": "meals-w7",
+          "kanji": "肉",
+          "kana": "にく",
+          "romaji": "niku",
+          "meaning": {
+            "ru": "Мясо",
+            "uz-Latn": "Go‘sht",
+            "en": "Meat"
+          }
+        }
+      ],
+      "grammar": [
+        {
+          "id": "meals-g0",
+          "pattern": "牛乳を飲みます。",
+          "text": {
+            "ru": "Частица を отмечает объект действия и читается «о».",
+            "uz-Latn": "Harakat obyektidan keyin を keladi, u «o» deb o‘qiladi.",
+            "en": "The object particle を sounds like “o”."
+          }
+        },
+        {
+          "id": "meals-g1",
+          "pattern": "学校で朝ご飯を食べます。",
+          "text": {
+            "ru": "Здесь で указывает место действия.",
+            "uz-Latn": "Bu yerda で harakat joyini bildiradi.",
+            "en": "Here で marks where the action happens."
+          }
+        },
+        {
+          "id": "meals-g2",
+          "pattern": "魚と肉を食べます。",
+          "text": {
+            "ru": "と связывает два существительных. Частица を относится ко всему списку.",
+            "uz-Latn": "と ikki otni bog‘laydi. を butun ro‘yxatga tegishli.",
+            "en": "と joins two nouns. を marks the whole list as the object."
+          }
+        }
+      ],
+      "examples": [
+        {
+          "kanji": "牛乳を飲みます。",
+          "kana": "ぎゅうにゅうをのみます。",
+          "romaji": "gyūnyū o nomimasu.",
+          "meaning": {
+            "ru": "Я пью молоко.",
+            "uz-Latn": "Sut ichaman.",
+            "en": "I drink milk."
+          }
+        },
+        {
+          "kanji": "学校で朝ご飯を食べます。",
+          "kana": "がっこうであさごはんをたべます。",
+          "romaji": "gakkō de asagohan o tabemasu.",
+          "meaning": {
+            "ru": "Я завтракаю в школе.",
+            "uz-Latn": "Maktabda nonushta qilaman.",
+            "en": "I eat breakfast at school."
+          }
+        }
+      ],
+      "checks": [
+        {
+          "id": "meals-v2",
+          "prompt": {
+            "ru": "Есть",
+            "uz-Latn": "Yemoq",
+            "en": "Eat"
+          },
+          "options": [
+            "食べます",
+            "朝ご飯",
+            "牛乳",
+            "飲みます"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "meals-extra",
+          "prompt": {
+            "ru": "Мясо",
+            "uz-Latn": "Go‘sht",
+            "en": "Meat"
+          },
+          "options": [
+            "昼ご飯",
+            "晩ご飯",
+            "魚",
+            "肉"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "meals-pattern",
+          "prompt": {
+            "ru": "Я ем рыбу и мясо.",
+            "uz-Latn": "Men baliq va go‘sht yeyman.",
+            "en": "I eat fish and meat."
+          },
+          "options": [
+            "魚とパンを食べます。",
+            "肉とパンを食べます。",
+            "魚と肉を食べます。"
+          ],
+          "answer": 2
+        }
+      ],
+      "exercises": [
+        {
+          "id": "meals-v0",
+          "prompt": {
+            "ru": "Завтрак",
+            "uz-Latn": "Nonushta",
+            "en": "Breakfast"
+          },
+          "options": [
+            "牛乳",
+            "食べます",
+            "朝ご飯",
+            "飲みます"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "meals-v1",
+          "prompt": {
+            "ru": "Молоко",
+            "uz-Latn": "Sut",
+            "en": "Milk"
+          },
+          "options": [
+            "朝ご飯",
+            "食べます",
+            "飲みます",
+            "牛乳"
+          ],
+          "answer": 3
+        }
+      ],
+      "quiz": [
+        {
+          "id": "meals-q0",
+          "prompt": {
+            "ru": "Я пью молоко.",
+            "uz-Latn": "Sut ichaman.",
+            "en": "I drink milk."
+          },
+          "options": [
+            "牛乳を飲みます。",
+            "水を飲みます。",
+            "朝ご飯を食べます。"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "meals-q1",
+          "prompt": {
+            "ru": "Я завтракаю в школе.",
+            "uz-Latn": "Maktabda nonushta qilaman.",
+            "en": "I eat breakfast at school."
+          },
+          "options": [
+            "学校で牛乳を飲みます。",
+            "学校で朝ご飯を食べます。",
+            "駅で朝ご飯を食べます。"
+          ],
+          "answer": 1
+        }
+      ],
+      "completion": "all-correct"
+    },
+    {
+      "id": "n5-07",
+      "slug": "gifts",
+      "order": 7,
+      "status": "demo",
+      "title": {
+        "ru": "Подарки",
+        "uz-Latn": "Sovg‘alar",
+        "en": "Gifts"
+      },
+      "objective": {
+        "ru": "Скажите, кто кому дарит подарок.",
+        "uz-Latn": "Kim kimga sovg‘a berishini ayting.",
+        "en": "Say who gives a gift to whom."
+      },
+      "vocabulary": [
+        {
+          "id": "gifts-w0",
+          "kanji": "友達",
+          "kana": "ともだち",
+          "romaji": "tomodachi",
+          "meaning": {
+            "ru": "Друг",
+            "uz-Latn": "Do‘st",
+            "en": "Friend"
+          }
+        },
+        {
+          "id": "gifts-w1",
+          "kanji": "花",
+          "kana": "はな",
+          "romaji": "hana",
+          "meaning": {
+            "ru": "Цветы",
+            "uz-Latn": "Gul",
+            "en": "Flowers"
+          }
+        },
+        {
+          "id": "gifts-w2",
+          "kanji": "あげます",
+          "kana": "あげます",
+          "romaji": "agemasu",
+          "meaning": {
+            "ru": "Дарить",
+            "uz-Latn": "Sovg‘a qilmoq",
+            "en": "Give"
+          }
+        },
+        {
+          "id": "gifts-w3",
+          "kanji": "もらいます",
+          "kana": "もらいます",
+          "romaji": "moraimasu",
+          "meaning": {
+            "ru": "Получать",
+            "uz-Latn": "Olmoq",
+            "en": "Receive"
+          }
+        },
+        {
+          "id": "gifts-w4",
+          "kanji": "母",
+          "kana": "はは",
+          "romaji": "haha",
+          "meaning": {
+            "ru": "Моя мама",
+            "uz-Latn": "Onam",
+            "en": "My mother"
+          }
+        },
+        {
+          "id": "gifts-w5",
+          "kanji": "父",
+          "kana": "ちち",
+          "romaji": "chichi",
+          "meaning": {
+            "ru": "Мой папа",
+            "uz-Latn": "Otam",
+            "en": "My father"
+          }
+        },
+        {
+          "id": "gifts-w6",
+          "kanji": "手紙",
+          "kana": "てがみ",
+          "romaji": "tegami",
+          "meaning": {
+            "ru": "Письмо",
+            "uz-Latn": "Xat",
+            "en": "Letter"
+          }
+        },
+        {
+          "id": "gifts-w7",
+          "kanji": "書きます",
+          "kana": "かきます",
+          "romaji": "kakimasu",
+          "meaning": {
+            "ru": "Писать",
+            "uz-Latn": "Yozmoq",
+            "en": "Write"
+          }
+        }
+      ],
+      "grammar": [
+        {
+          "id": "gifts-g0",
+          "pattern": "友達に花をあげます。",
+          "text": {
+            "ru": "С あげます частица に отмечает получателя.",
+            "uz-Latn": "あげます bilan に oluvchini bildiradi.",
+            "en": "With あげます, に marks the recipient."
+          }
+        },
+        {
+          "id": "gifts-g1",
+          "pattern": "友達に本をもらいます。",
+          "text": {
+            "ru": "С もらいます через に укажите, от кого получили подарок.",
+            "uz-Latn": "もらいます bilan に sovg‘ani kimdan olganingizni bildiradi.",
+            "en": "With もらいます, に identifies the giver."
+          }
+        },
+        {
+          "id": "gifts-g2",
+          "pattern": "母に手紙を書きます。",
+          "text": {
+            "ru": "Перед に ставим получателя письма, перед を — то, что пишем.",
+            "uz-Latn": "に oldidan xat oluvchini, を oldidan nima yozayotganimizni aytamiz.",
+            "en": "に marks the recipient and を marks what you write."
+          }
+        }
+      ],
+      "examples": [
+        {
+          "kanji": "友達に花をあげます。",
+          "kana": "ともだちにはなをあげます。",
+          "romaji": "tomodachi ni hana o agemasu.",
+          "meaning": {
+            "ru": "Я дарю другу цветы.",
+            "uz-Latn": "Do‘stimga gul beraman.",
+            "en": "I give flowers to a friend."
+          }
+        },
+        {
+          "kanji": "友達に本をもらいます。",
+          "kana": "ともだちにほんをもらいます。",
+          "romaji": "tomodachi ni hon o moraimasu.",
+          "meaning": {
+            "ru": "Я получаю книгу от друга.",
+            "uz-Latn": "Do‘stimdan kitob olaman.",
+            "en": "I receive a book from a friend."
+          }
+        }
+      ],
+      "checks": [
+        {
+          "id": "gifts-v2",
+          "prompt": {
+            "ru": "Дарить",
+            "uz-Latn": "Sovg‘a qilmoq",
+            "en": "Give"
+          },
+          "options": [
+            "友達",
+            "あげます",
+            "花",
+            "もらいます"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "gifts-extra",
+          "prompt": {
+            "ru": "Моя мама",
+            "uz-Latn": "Onam",
+            "en": "My mother"
+          },
+          "options": [
+            "母",
+            "父",
+            "手紙",
+            "書きます"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "gifts-pattern",
+          "prompt": {
+            "ru": "Я пишу письмо маме.",
+            "uz-Latn": "Onamga xat yozaman.",
+            "en": "I write a letter to my mother."
+          },
+          "options": [
+            "母に手紙を書きます。",
+            "父に手紙を書きます。",
+            "母に花をあげます。"
+          ],
+          "answer": 0
+        }
+      ],
+      "exercises": [
+        {
+          "id": "gifts-v0",
+          "prompt": {
+            "ru": "Друг",
+            "uz-Latn": "Do‘st",
+            "en": "Friend"
+          },
+          "options": [
+            "花",
+            "あげます",
+            "もらいます",
+            "友達"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "gifts-v1",
+          "prompt": {
+            "ru": "Цветы",
+            "uz-Latn": "Gul",
+            "en": "Flowers"
+          },
+          "options": [
+            "花",
+            "友達",
+            "あげます",
+            "もらいます"
+          ],
+          "answer": 0
+        }
+      ],
+      "quiz": [
+        {
+          "id": "gifts-q0",
+          "prompt": {
+            "ru": "Я дарю другу цветы.",
+            "uz-Latn": "Do‘stimga gul beraman.",
+            "en": "I give flowers to a friend."
+          },
+          "options": [
+            "友達に本をあげます。",
+            "友達に花をあげます。",
+            "友達に花をもらいます。"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "gifts-q1",
+          "prompt": {
+            "ru": "Я получаю книгу от друга.",
+            "uz-Latn": "Do‘stimdan kitob olaman.",
+            "en": "I receive a book from a friend."
+          },
+          "options": [
+            "友達に本をあげます。",
+            "友達に花をもらいます。",
+            "友達に本をもらいます。"
+          ],
+          "answer": 2
+        }
+      ],
+      "completion": "all-correct"
+    },
+    {
+      "id": "n5-08",
+      "slug": "town",
+      "order": 8,
+      "status": "demo",
+      "title": {
+        "ru": "Описание города",
+        "uz-Latn": "Shahar tavsifi",
+        "en": "Describing a town"
+      },
+      "objective": {
+        "ru": "Опишите город и парк.",
+        "uz-Latn": "Shahar va bog‘ni tasvirlang.",
+        "en": "Describe a town and a park."
+      },
+      "vocabulary": [
+        {
+          "id": "town-w0",
+          "kanji": "町",
+          "kana": "まち",
+          "romaji": "machi",
+          "meaning": {
+            "ru": "Городок",
+            "uz-Latn": "Shaharcha",
+            "en": "Town"
+          }
+        },
+        {
+          "id": "town-w1",
+          "kanji": "公園",
+          "kana": "こうえん",
+          "romaji": "kōen",
+          "meaning": {
+            "ru": "Парк",
+            "uz-Latn": "Bog‘",
+            "en": "Park"
+          }
+        },
+        {
+          "id": "town-w2",
+          "kanji": "静か",
+          "kana": "しずか",
+          "romaji": "shizuka",
+          "meaning": {
+            "ru": "Тихий",
+            "uz-Latn": "Sokin",
+            "en": "Quiet"
+          }
+        },
+        {
+          "id": "town-w3",
+          "kanji": "広い",
+          "kana": "ひろい",
+          "romaji": "hiroi",
+          "meaning": {
+            "ru": "Просторный",
+            "uz-Latn": "Keng",
+            "en": "Spacious"
+          }
+        },
+        {
+          "id": "town-w4",
+          "kanji": "図書館",
+          "kana": "としょかん",
+          "romaji": "toshokan",
+          "meaning": {
+            "ru": "Библиотека",
+            "uz-Latn": "Kutubxona",
+            "en": "Library"
+          }
+        },
+        {
+          "id": "town-w5",
+          "kanji": "病院",
+          "kana": "びょういん",
+          "romaji": "byōin",
+          "meaning": {
+            "ru": "Больница",
+            "uz-Latn": "Kasalxona",
+            "en": "Hospital"
+          }
+        },
+        {
+          "id": "town-w6",
+          "kanji": "新しい",
+          "kana": "あたらしい",
+          "romaji": "atarashii",
+          "meaning": {
+            "ru": "Новый",
+            "uz-Latn": "Yangi",
+            "en": "New"
+          }
+        },
+        {
+          "id": "town-w7",
+          "kanji": "古い",
+          "kana": "ふるい",
+          "romaji": "furui",
+          "meaning": {
+            "ru": "Старый (о предмете)",
+            "uz-Latn": "Eski",
+            "en": "Old (object)"
+          }
+        }
+      ],
+      "grammar": [
+        {
+          "id": "town-g0",
+          "pattern": "静かな町です。",
+          "text": {
+            "ru": "Перед существительным после 静か добавьте な.",
+            "uz-Latn": "Ot oldidan 静か ga な qo‘shing.",
+            "en": "Add な to 静か before a noun."
+          }
+        },
+        {
+          "id": "town-g1",
+          "pattern": "広い公園です。",
+          "text": {
+            "ru": "К 広い существительное присоединяется без な.",
+            "uz-Latn": "広い dan keyin ot な siz keladi.",
+            "en": "A noun follows 広い directly, without な."
+          }
+        },
+        {
+          "id": "town-g2",
+          "pattern": "図書館は新しいです。",
+          "text": {
+            "ru": "Чтобы описать библиотеку, поставьте после темы с は прилагательное на い и です.",
+            "uz-Latn": "Kutubxonani tasvirlash uchun は dan keyin い bilan tugaydigan sifat va です qo‘ying.",
+            "en": "After the topic marked by は, use an い-adjective followed by です."
+          }
+        }
+      ],
+      "examples": [
+        {
+          "kanji": "静かな町です。",
+          "kana": "しずかなまちです。",
+          "romaji": "shizuka na machi desu.",
+          "meaning": {
+            "ru": "Это тихий городок.",
+            "uz-Latn": "Bu sokin shaharcha.",
+            "en": "It is a quiet town."
+          }
+        },
+        {
+          "kanji": "広い公園です。",
+          "kana": "ひろいこうえんです。",
+          "romaji": "hiroi kōen desu.",
+          "meaning": {
+            "ru": "Это просторный парк.",
+            "uz-Latn": "Bu keng bog‘.",
+            "en": "It is a spacious park."
+          }
+        }
+      ],
+      "checks": [
+        {
+          "id": "town-v2",
+          "prompt": {
+            "ru": "Тихий",
+            "uz-Latn": "Sokin",
+            "en": "Quiet"
+          },
+          "options": [
+            "町",
+            "公園",
+            "静か",
+            "広い"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "town-extra",
+          "prompt": {
+            "ru": "Больница",
+            "uz-Latn": "Kasalxona",
+            "en": "Hospital"
+          },
+          "options": [
+            "図書館",
+            "病院",
+            "新しい",
+            "古い"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "town-pattern",
+          "prompt": {
+            "ru": "Библиотека новая.",
+            "uz-Latn": "Kutubxona yangi.",
+            "en": "The library is new."
+          },
+          "options": [
+            "図書館は古いです。",
+            "図書館は新しいです。",
+            "病院は新しいです。"
+          ],
+          "answer": 1
+        }
+      ],
+      "exercises": [
+        {
+          "id": "town-v0",
+          "prompt": {
+            "ru": "Городок",
+            "uz-Latn": "Shaharcha",
+            "en": "Town"
+          },
+          "options": [
+            "町",
+            "公園",
+            "静か",
+            "広い"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "town-v1",
+          "prompt": {
+            "ru": "Парк",
+            "uz-Latn": "Bog‘",
+            "en": "Park"
+          },
+          "options": [
+            "町",
+            "公園",
+            "静か",
+            "広い"
+          ],
+          "answer": 1
+        }
+      ],
+      "quiz": [
+        {
+          "id": "town-q0",
+          "prompt": {
+            "ru": "Это тихий городок.",
+            "uz-Latn": "Bu sokin shaharcha.",
+            "en": "It is a quiet town."
+          },
+          "options": [
+            "静かな公園です。",
+            "広い町です。",
+            "静かな町です。"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "town-q1",
+          "prompt": {
+            "ru": "Это просторный парк.",
+            "uz-Latn": "Bu keng bog‘.",
+            "en": "It is a spacious park."
+          },
+          "options": [
+            "広い公園です。",
+            "静かな公園です。",
+            "広い町です。"
+          ],
+          "answer": 0
+        }
+      ],
+      "completion": "all-correct"
+    },
+    {
+      "id": "n5-09",
+      "slug": "hobbies",
+      "order": 9,
+      "status": "demo",
+      "title": {
+        "ru": "Увлечения",
+        "uz-Latn": "Qiziqishlar",
+        "en": "Interests"
+      },
+      "objective": {
+        "ru": "Расскажите о вкусах и навыках.",
+        "uz-Latn": "Didingiz va mahoratingiz haqida gapiring.",
+        "en": "Talk about likes and skills."
+      },
+      "vocabulary": [
+        {
+          "id": "hobbies-w0",
+          "kanji": "音楽",
+          "kana": "おんがく",
+          "romaji": "ongaku",
+          "meaning": {
+            "ru": "Музыка",
+            "uz-Latn": "Musiqa",
+            "en": "Music"
+          }
+        },
+        {
+          "id": "hobbies-w1",
+          "kanji": "料理",
+          "kana": "りょうり",
+          "romaji": "ryōri",
+          "meaning": {
+            "ru": "Готовка",
+            "uz-Latn": "Ovqat pishirish",
+            "en": "Cooking"
+          }
+        },
+        {
+          "id": "hobbies-w2",
+          "kanji": "好き",
+          "kana": "すき",
+          "romaji": "suki",
+          "meaning": {
+            "ru": "Нравиться",
+            "uz-Latn": "Yoqmoq",
+            "en": "Like"
+          }
+        },
+        {
+          "id": "hobbies-w3",
+          "kanji": "上手",
+          "kana": "じょうず",
+          "romaji": "jōzu",
+          "meaning": {
+            "ru": "Умелый",
+            "uz-Latn": "Mohir",
+            "en": "Skillful"
+          }
+        },
+        {
+          "id": "hobbies-w4",
+          "kanji": "映画",
+          "kana": "えいが",
+          "romaji": "eiga",
+          "meaning": {
+            "ru": "Фильм",
+            "uz-Latn": "Film",
+            "en": "Movie"
+          }
+        },
+        {
+          "id": "hobbies-w5",
+          "kanji": "歌",
+          "kana": "うた",
+          "romaji": "uta",
+          "meaning": {
+            "ru": "Песня",
+            "uz-Latn": "Qo‘shiq",
+            "en": "Song"
+          }
+        },
+        {
+          "id": "hobbies-w6",
+          "kanji": "見ます",
+          "kana": "みます",
+          "romaji": "mimasu",
+          "meaning": {
+            "ru": "Смотреть",
+            "uz-Latn": "Tomosha qilmoq",
+            "en": "Watch"
+          }
+        },
+        {
+          "id": "hobbies-w7",
+          "kanji": "聞きます",
+          "kana": "ききます",
+          "romaji": "kikimasu",
+          "meaning": {
+            "ru": "Слушать",
+            "uz-Latn": "Tinglamoq",
+            "en": "Listen"
+          }
+        }
+      ],
+      "grammar": [
+        {
+          "id": "hobbies-g0",
+          "pattern": "音楽が好きです。",
+          "text": {
+            "ru": "Поставьте が после того, что вам нравится.",
+            "uz-Latn": "Yoqadigan narsadan keyin が qo‘ying.",
+            "en": "Put が after the thing you like."
+          }
+        },
+        {
+          "id": "hobbies-g1",
+          "pattern": "友達は料理が上手です。",
+          "text": {
+            "ru": "Назовите человека перед は и навык перед が.",
+            "uz-Latn": "は dan oldin odamni, が dan oldin mahoratni ayting.",
+            "en": "Name the person before は and the skill before が."
+          }
+        },
+        {
+          "id": "hobbies-g2",
+          "pattern": "映画も好きです。",
+          "text": {
+            "ru": "も заменяет が, когда добавляем ещё одно увлечение к уже названному.",
+            "uz-Latn": "Yana bir qiziqishni qo‘shganda が o‘rniga も ishlatiladi.",
+            "en": "Replace が with も to add another interest."
+          }
+        }
+      ],
+      "examples": [
+        {
+          "kanji": "音楽が好きです。",
+          "kana": "おんがくがすきです。",
+          "romaji": "ongaku ga suki desu.",
+          "meaning": {
+            "ru": "Мне нравится музыка.",
+            "uz-Latn": "Menga musiqa yoqadi.",
+            "en": "I like music."
+          }
+        },
+        {
+          "kanji": "友達は料理が上手です。",
+          "kana": "ともだちはりょうりがじょうずです。",
+          "romaji": "tomodachi wa ryōri ga jōzu desu.",
+          "meaning": {
+            "ru": "Мой друг хорошо готовит.",
+            "uz-Latn": "Do‘stim yaxshi ovqat pishiradi.",
+            "en": "My friend cooks well."
+          }
+        }
+      ],
+      "checks": [
+        {
+          "id": "hobbies-v2",
+          "prompt": {
+            "ru": "Нравиться",
+            "uz-Latn": "Yoqmoq",
+            "en": "Like"
+          },
+          "options": [
+            "音楽",
+            "料理",
+            "上手",
+            "好き"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "hobbies-extra",
+          "prompt": {
+            "ru": "Смотреть",
+            "uz-Latn": "Tomosha qilmoq",
+            "en": "Watch"
+          },
+          "options": [
+            "映画",
+            "歌",
+            "見ます",
+            "聞きます"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "hobbies-pattern",
+          "prompt": {
+            "ru": "Мне ещё и фильмы нравятся.",
+            "uz-Latn": "Menga filmlar ham yoqadi.",
+            "en": "I also like movies."
+          },
+          "options": [
+            "歌も好きです。",
+            "映画を見ます。",
+            "映画も好きです。"
+          ],
+          "answer": 2
+        }
+      ],
+      "exercises": [
+        {
+          "id": "hobbies-v0",
+          "prompt": {
+            "ru": "Музыка",
+            "uz-Latn": "Musiqa",
+            "en": "Music"
+          },
+          "options": [
+            "料理",
+            "音楽",
+            "好き",
+            "上手"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "hobbies-v1",
+          "prompt": {
+            "ru": "Готовка",
+            "uz-Latn": "Ovqat pishirish",
+            "en": "Cooking"
+          },
+          "options": [
+            "音楽",
+            "好き",
+            "料理",
+            "上手"
+          ],
+          "answer": 2
+        }
+      ],
+      "quiz": [
+        {
+          "id": "hobbies-q0",
+          "prompt": {
+            "ru": "Мне нравится музыка.",
+            "uz-Latn": "Menga musiqa yoqadi.",
+            "en": "I like music."
+          },
+          "options": [
+            "音楽が好きです。",
+            "料理が好きです。",
+            "本が好きです。"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "hobbies-q1",
+          "prompt": {
+            "ru": "Мой друг хорошо готовит.",
+            "uz-Latn": "Do‘stim yaxshi ovqat pishiradi.",
+            "en": "My friend cooks well."
+          },
+          "options": [
+            "友達は料理が好きです。",
+            "友達は料理が上手です。",
+            "友達は音楽が好きです。"
+          ],
+          "answer": 1
+        }
+      ],
+      "completion": "all-correct"
+    },
+    {
+      "id": "n5-10",
+      "slug": "location",
+      "order": 10,
+      "status": "demo",
+      "title": {
+        "ru": "Кто где находится",
+        "uz-Latn": "Kim qayerda",
+        "en": "Where things are"
+      },
+      "objective": {
+        "ru": "Укажите, где находятся животные и предметы.",
+        "uz-Latn": "Hayvonlar va buyumlar qayerdaligini ayting.",
+        "en": "Say where animals and objects are."
+      },
+      "vocabulary": [
+        {
+          "id": "location-w0",
+          "kanji": "猫",
+          "kana": "ねこ",
+          "romaji": "neko",
+          "meaning": {
+            "ru": "Кошка",
+            "uz-Latn": "Mushuk",
+            "en": "Cat"
+          }
+        },
+        {
+          "id": "location-w1",
+          "kanji": "机",
+          "kana": "つくえ",
+          "romaji": "tsukue",
+          "meaning": {
+            "ru": "Письменный стол",
+            "uz-Latn": "Yozuv stoli",
+            "en": "Desk"
+          }
+        },
+        {
+          "id": "location-w2",
+          "kanji": "います",
+          "kana": "います",
+          "romaji": "imasu",
+          "meaning": {
+            "ru": "Быть (о живых существах)",
+            "uz-Latn": "Bor (jonli mavjudotlar)",
+            "en": "Be present (people or animals)"
+          }
+        },
+        {
+          "id": "location-w3",
+          "kanji": "あります",
+          "kana": "あります",
+          "romaji": "arimasu",
+          "meaning": {
+            "ru": "Быть (о предметах)",
+            "uz-Latn": "Bor (buyumlar)",
+            "en": "Be present (objects)"
+          }
+        },
+        {
+          "id": "location-w4",
+          "kanji": "犬",
+          "kana": "いぬ",
+          "romaji": "inu",
+          "meaning": {
+            "ru": "Собака",
+            "uz-Latn": "It",
+            "en": "Dog"
+          }
+        },
+        {
+          "id": "location-w5",
+          "kanji": "椅子",
+          "kana": "いす",
+          "romaji": "isu",
+          "meaning": {
+            "ru": "Стул",
+            "uz-Latn": "Stul",
+            "en": "Chair"
+          }
+        },
+        {
+          "id": "location-w6",
+          "kanji": "上",
+          "kana": "うえ",
+          "romaji": "ue",
+          "meaning": {
+            "ru": "Верх",
+            "uz-Latn": "Usti",
+            "en": "Top"
+          }
+        },
+        {
+          "id": "location-w7",
+          "kanji": "下",
+          "kana": "した",
+          "romaji": "shita",
+          "meaning": {
+            "ru": "Низ",
+            "uz-Latn": "Osti",
+            "en": "Bottom"
+          }
+        }
+      ],
+      "grammar": [
+        {
+          "id": "location-g0",
+          "pattern": "公園に猫がいます。",
+          "text": {
+            "ru": "Для людей и животных используйте います. Место отмечается に.",
+            "uz-Latn": "Odam va hayvonlar uchun います ishlating. Joyni に ko‘rsatadi.",
+            "en": "Use います for people and animals. Mark the location with に."
+          }
+        },
+        {
+          "id": "location-g1",
+          "pattern": "学校に机があります。",
+          "text": {
+            "ru": "Для предметов используйте あります. Перед が назовите предмет.",
+            "uz-Latn": "Buyumlar uchun あります ishlating. Buyumni が dan oldin ayting.",
+            "en": "Use あります for objects. Name the object before が."
+          }
+        },
+        {
+          "id": "location-g2",
+          "pattern": "椅子の下に犬がいます。",
+          "text": {
+            "ru": "の связывает предмет и положение. 椅子の下に значит «под стулом».",
+            "uz-Latn": "の buyumni joylashuv bilan bog‘laydi. 椅子の下に — stul ostida.",
+            "en": "の links an object to a position. 椅子の下に means under the chair."
+          }
+        }
+      ],
+      "examples": [
+        {
+          "kanji": "公園に猫がいます。",
+          "kana": "こうえんにねこがいます。",
+          "romaji": "kōen ni neko ga imasu.",
+          "meaning": {
+            "ru": "В парке есть кошка.",
+            "uz-Latn": "Bog‘da mushuk bor.",
+            "en": "There is a cat in the park."
+          }
+        },
+        {
+          "kanji": "学校に机があります。",
+          "kana": "がっこうにつくえがあります。",
+          "romaji": "gakkō ni tsukue ga arimasu.",
+          "meaning": {
+            "ru": "В школе есть письменный стол.",
+            "uz-Latn": "Maktabda yozuv stoli bor.",
+            "en": "There is a desk at school."
+          }
+        }
+      ],
+      "checks": [
+        {
+          "id": "location-v2",
+          "prompt": {
+            "ru": "Быть (о живых существах)",
+            "uz-Latn": "Bor (jonli mavjudotlar)",
+            "en": "Be present (people or animals)"
+          },
+          "options": [
+            "います",
+            "猫",
+            "机",
+            "あります"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "location-extra",
+          "prompt": {
+            "ru": "Низ",
+            "uz-Latn": "Osti",
+            "en": "Bottom"
+          },
+          "options": [
+            "犬",
+            "椅子",
+            "上",
+            "下"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "location-pattern",
+          "prompt": {
+            "ru": "Под стулом собака.",
+            "uz-Latn": "Stul ostida it bor.",
+            "en": "There is a dog under the chair."
+          },
+          "options": [
+            "椅子の下に犬がいます。",
+            "椅子の上に犬がいます。",
+            "椅子の下に猫がいます。"
+          ],
+          "answer": 0
+        }
+      ],
+      "exercises": [
+        {
+          "id": "location-v0",
+          "prompt": {
+            "ru": "Кошка",
+            "uz-Latn": "Mushuk",
+            "en": "Cat"
+          },
+          "options": [
+            "机",
+            "います",
+            "猫",
+            "あります"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "location-v1",
+          "prompt": {
+            "ru": "Письменный стол",
+            "uz-Latn": "Yozuv stoli",
+            "en": "Desk"
+          },
+          "options": [
+            "猫",
+            "います",
+            "あります",
+            "机"
+          ],
+          "answer": 3
+        }
+      ],
+      "quiz": [
+        {
+          "id": "location-q0",
+          "prompt": {
+            "ru": "В парке есть кошка.",
+            "uz-Latn": "Bog‘da mushuk bor.",
+            "en": "There is a cat in the park."
+          },
+          "options": [
+            "学校に猫がいます。",
+            "公園に猫がいます。",
+            "公園に机があります。"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "location-q1",
+          "prompt": {
+            "ru": "В школе есть письменный стол.",
+            "uz-Latn": "Maktabda yozuv stoli bor.",
+            "en": "There is a desk at school."
+          },
+          "options": [
+            "学校に猫がいます。",
+            "公園に机があります。",
+            "学校に机があります。"
+          ],
+          "answer": 2
+        }
+      ],
+      "completion": "all-correct"
+    }
+  ]
+}
+
+
+==============================================================================
+SOURCE: apps/web/src/features/exam/questions.ts
+==============================================================================
+export const sections = ["lexicon", "grammar", "reading", "listen"] as const;
+type Question = {
+  section: (typeof sections)[number];
+  prompt: string;
+  choices: string[];
+  answer: number;
+  why: [string, string, string];
+  audio?: string;
+  transcript?: string;
+};
+export const questions: Question[] = [
+  {
+    section: "lexicon",
+    prompt: "山 → ？",
+    choices: ["かわ", "やま", "うみ", "そら"],
+    answer: 1,
+    why: [
+      "山 читается やま и означает «гора».",
+      "山 «tog‘» degani, やま deb o‘qiladi.",
+      "山 means mountain and is read やま.",
+    ],
+  },
+  {
+    section: "lexicon",
+    prompt: "きのう → きょう → （　）",
+    choices: ["あさ", "らいねん", "おととい", "あした"],
+    answer: 3,
+    why: [
+      "Вчера, сегодня, завтра. Завтра — あした.",
+      "Kecha, bugun, ertaga. Ertaga — あした.",
+      "Yesterday, today, tomorrow. あした means tomorrow.",
+    ],
+  },
+  {
+    section: "lexicon",
+    prompt: "あついです。まどを（　）ください。",
+    choices: ["あけて", "たべて", "よんで", "のんで"],
+    answer: 0,
+    why: [
+      "Жарко. Просьба открыть окно — まどをあけてください。",
+      "Issiq. Derazani ochishni so‘rash uchun あけてください deyiladi.",
+      "It’s hot. あけてください asks someone to open the window.",
+    ],
+  },
+  {
+    section: "grammar",
+    prompt: "まいにち バス（　）学校へ 行きます。",
+    choices: ["を", "が", "で", "に"],
+    answer: 2,
+    why: [
+      "で обозначает способ передвижения. バスで — на автобусе.",
+      "で transport vositasini bildiradi. バスで — avtobusda.",
+      "で marks the means of transport. バスで means by bus.",
+    ],
+  },
+  {
+    section: "grammar",
+    prompt: "きのうは とても（　）。",
+    choices: ["さむいです", "さむかったです", "さむくです", "さむいでした"],
+    answer: 1,
+    why: [
+      "きのう означает «вчера». В прошедшем времени さむい становится さむかった.",
+      "きのう — kecha. さむい ning o‘tgan zamon shakli さむかった.",
+      "きのう means yesterday. The past form of さむい is さむかった.",
+    ],
+  },
+  {
+    section: "grammar",
+    prompt: "へやに ねこが 二ひき（　）。",
+    choices: ["あります", "です", "します", "います"],
+    answer: 3,
+    why: [
+      "Для живых существ используют います. В комнате две кошки.",
+      "Jonivorlar uchun います ishlatiladi. Xonada ikkita mushuk bor.",
+      "Use います for living creatures. There are two cats in the room.",
+    ],
+  },
+  {
+    section: "reading",
+    prompt: "店は 十時に あきます。六時に しまります。何時に あきますか。",
+    choices: ["十時", "六時", "八時", "四時"],
+    answer: 0,
+    why: [
+      "あきます — открывается. Магазин открывается в десять.",
+      "あきます — ochiladi. Do‘kon soat o‘nda ochiladi.",
+      "あきます means opens. The shop opens at ten.",
+    ],
+  },
+  {
+    section: "reading",
+    prompt:
+      "月曜日に 本を 買いました。火曜日に 読みました。いつ 読みましたか。",
+    choices: ["日曜日", "月曜日", "火曜日", "水曜日"],
+    answer: 2,
+    why: [
+      "Книгу купили в понедельник, а прочитали во вторник (火曜日).",
+      "Kitob dushanba kuni sotib olindi va seshanba (火曜日) kuni o‘qildi.",
+      "The book was bought on Monday and read on Tuesday (火曜日).",
+    ],
+  },
+  {
+    section: "reading",
+    prompt: "りんごが 五つ あります。二つ 食べました。いま いくつ ありますか。",
+    choices: ["二つ", "三つ", "四つ", "五つ"],
+    answer: 1,
+    why: [
+      "Из пяти яблок съели два. Осталось три — 三つ.",
+      "Beshta olmadan ikkitasi yeyildi. Uchtasi (三つ) qoldi.",
+      "Two of five apples were eaten. Three (三つ) remain.",
+    ],
+  },
+  {
+    section: "listen",
+    prompt: "この人は 何を していますか。",
+    choices: ["先生", "学生", "医者", "会社員"],
+    answer: 1,
+    why: [
+      "Говорящий представляется студентом (学生).",
+      "Gapiruvchi o‘zini talaba (学生) deb tanishtiradi.",
+      "The speaker identifies as a student (学生).",
+    ],
+    audio: "introductions-0",
+    transcript: "私は学生です。",
+  },
+  {
+    section: "listen",
+    prompt: "これは だれの 本ですか。",
+    choices: ["先生の本", "友だちの本", "森さんの本", "話している人の本"],
+    answer: 3,
+    why: [
+      "私の本 — «моя книга». Она принадлежит говорящему.",
+      "私の本 — «mening kitobim». Kitob gapiruvchiga tegishli.",
+      "私の本 means my book. It belongs to the speaker.",
+    ],
+    audio: "things-0",
+    transcript: "これは私の本です。",
+  },
+  {
+    section: "listen",
+    prompt: "何を たのみましたか。",
+    choices: ["水とパン", "お茶とパン", "水とごはん", "お茶とごはん"],
+    answer: 0,
+    why: [
+      "と соединяет два предмета заказа — воду и хлеб.",
+      "と ikkita buyurtmani bog‘laydi — suv va non.",
+      "と links the two items ordered, water and bread.",
+    ],
+    audio: "cafe-1",
+    transcript: "水とパンをください。",
+  },
+];
+
+
+==============================================================================
+SOURCE: apps/web/src/features/exam/attempt.ts
+==============================================================================
+import { z } from "zod";
+import { questions, sections } from "./questions";
+
+const schema = z.object({
+  deadline: z.number(),
+  index: z.int().min(0).max(questions.length),
+  answers: z.array(z.int().min(-1).max(3)).length(questions.length),
+  submitted: z.boolean(),
+});
+export type Attempt = z.infer<typeof schema>;
+export function begin(now: number): Attempt {
+  return {
+    deadline: now + 600000,
+    index: 0,
+    answers: questions.map(() => -1),
+    submitted: false,
+  };
+}
+export function restore(key: string) {
+  try {
+    return schema.parse(JSON.parse(sessionStorage.getItem(key) ?? "null"));
+  } catch {
+    return null;
+  }
+}
+export function results(answers: number[]) {
+  return sections.map((section) => {
+    const items = questions.flatMap((q, i) =>
+      q.section === section ? [answers[i] === q.answer] : [],
+    );
+    return {
+      section,
+      total: items.length,
+      score: items.filter(Boolean).length,
+    };
+  });
+}
+
+
+==============================================================================
+SOURCE: apps/web/src/features/listening/rin.json
+==============================================================================
+{
+  "introductions-0": "私は学生です。",
+  "things-0": "これは私の本です。",
+  "things-1": "これは誰のかばんですか。",
+  "cafe-0": "お茶をください。",
+  "cafe-1": "水とパンをください。",
+  "hours-0": "七時に起きます。",
+  "travel-0": "学校へ行きます。",
+  "meals-0": "牛乳を飲みます。",
+  "meals-1": "学校で朝ご飯を食べます。",
+  "gifts-0": "友達に花をあげます。",
+  "gifts-1": "友達に本をもらいます。",
+  "town-1": "広い公園です。",
+  "introductions-1": "森さんは医者ですか。",
+  "hours-1": "十時に寝ます。",
+  "travel-1": "電車で学校へ行きます。",
+  "location-1": "学校に机があります。",
+  "location-0": "公園に猫がいます。",
+  "hobbies-0": "音楽が好きです。",
+  "hobbies-1": "友達は料理が上手です。",
+  "town-0": "静かな町です。"
+}
+
+
+==============================================================================
+SOURCE: apps/web/src/features/writing/strokes.ts
+==============================================================================
+// Original practice paths in a 100×100 writing square.
+export const kana = [
+  ["い", "i", "M20 24 C17 58 29 91 40 61", "M63 27 Q79 41 82 62"],
+  ["う", "u", "M39 12 Q49 16 60 17", "M24 42 C85 11 82 69 42 88"],
+  ["く", "ku", "M65 12 Q49 32 29 47 Q27 50 31 53 Q52 69 67 88"],
+  ["こ", "ko", "M28 26 Q50 23 72 25", "M23 61 Q14 81 80 73"],
+  ["し", "shi", "M32 14 C36 42 11 114 79 61"],
+  ["つ", "tsu", "M12 37 C95 4 116 66 39 78"],
+  [
+    "に",
+    "ni",
+    "M22 16 Q14 50 20 80 L27 65",
+    "M43 32 Q60 27 78 29",
+    "M42 59 Q36 77 82 71",
+  ],
+  ["の", "no", "M53 25 C47 54 26 95 17 64 C4 18 74 5 83 43 Q92 78 56 84"],
+  ["へ", "he", "M10 54 Q20 47 36 30 Q40 27 46 33 Q68 56 90 67"],
+  ["り", "ri", "M32 15 Q27 38 33 53 L39 42", "M65 13 Q77 68 40 88"],
+] as const;
+export type Point = { x: number; y: number };
+export function follows(points: Point[], guide: Point[]) {
+  if (points.length < 3 || guide.length < 2) return false;
+  let cursor = 0;
+  for (const point of points) {
+    let best = Infinity,
+      index = cursor;
+    for (let i = cursor; i < Math.min(cursor + 9, guide.length); i++) {
+      const distance = Math.hypot(point.x - guide[i].x, point.y - guide[i].y);
+      if (distance < best) {
+        index = i;
+        best = distance;
+      }
+    }
+    if (best > 11) return false;
+    cursor = index;
+  }
+  return (
+    cursor >= guide.length - 4 &&
+    Math.hypot(points[0].x - guide[0].x, points[0].y - guide[0].y) < 10
+  );
+}
+
+
+==============================================================================
+SOURCE: apps/web/src/features/course/readings.ts
+==============================================================================
+// Curated for these chapters. Readings such as 何階 depend on the whole word.
+const words: Record<string, [string, string]> = {
+  朝: ["あさ", "asa"],
+  夜: ["よる", "yoru"],
+  毎日: ["まいにち", "mainichi"],
+  働きます: ["はたらきます", "hatarakimasu"],
+  自転車: ["じてんしゃ", "jitensha"],
+  車: ["くるま", "kuruma"],
+  家: ["いえ", "ie"],
+  帰ります: ["かえります", "kaerimasu"],
+  昼ご飯: ["ひるごはん", "hirugohan"],
+  晩ご飯: ["ばんごはん", "bangohan"],
+  魚: ["さかな", "sakana"],
+  肉: ["にく", "niku"],
+  母: ["はは", "haha"],
+  父: ["ちち", "chichi"],
+  手紙: ["てがみ", "tegami"],
+  書きます: ["かきます", "kakimasu"],
+  図書館: ["としょかん", "toshokan"],
+  病院: ["びょういん", "byōin"],
+  新しい: ["あたらしい", "atarashii"],
+  古い: ["ふるい", "furui"],
+  映画: ["えいが", "eiga"],
+  歌: ["うた", "uta"],
+  見ます: ["みます", "mimasu"],
+  聞きます: ["ききます", "kikimasu"],
+  犬: ["いぬ", "inu"],
+  椅子: ["いす", "isu"],
+  上: ["うえ", "ue"],
+  下: ["した", "shita"],
+  机: ["つくえ", "tsukue"],
+  猫: ["ねこ", "neko"],
+  上手: ["じょうず", "jōzu"],
+  料理: ["りょうり", "ryōri"],
+  音楽: ["おんがく", "ongaku"],
+  広い: ["ひろい", "hiroi"],
+  静か: ["しずか", "shizuka"],
+  公園: ["こうえん", "kōen"],
+  町: ["まち", "machi"],
+  花: ["はな", "hana"],
+  友達: ["ともだち", "tomodachi"],
+  飲みます: ["のみます", "nomimasu"],
+  食べます: ["たべます", "tabemasu"],
+  牛乳: ["ぎゅうにゅう", "gyūnyū"],
+  朝ご飯: ["あさごはん", "asagohan"],
+  行きます: ["いきます", "ikimasu"],
+  電車: ["でんしゃ", "densha"],
+  駅: ["えき", "eki"],
+  学校: ["がっこう", "gakkō"],
+  寝ます: ["ねます", "nemasu"],
+  起きます: ["おきます", "okimasu"],
+  十時: ["じゅうじ", "jūji"],
+  七時: ["しちじ", "shichiji"],
+  好き: ["すき", "suki"],
+  教師: ["きょうし", "kyōshi"],
+  日本人: ["にほんじん", "Nihonjin"],
+  人: ["じん", "jin"],
+  二十歳: ["はたち", "hatachi"],
+  歳: ["さい", "sai"],
+  何: ["なん", "nan"],
+  日本語: ["にほんご", "nihongo"],
+  違: ["ちが", "chiga"],
+  食堂: ["しょくどう", "shokudō"],
+  国: ["くに", "kuni"],
+  百: ["ひゃく", "hyaku"],
+  私: ["わたし", "watashi"],
+  森: ["もり", "Mori"],
+  学生: ["がくせい", "gakusei"],
+  先生: ["せんせい", "sensei"],
+  医者: ["いしゃ", "isha"],
+  大学: ["だいがく", "daigaku"],
+  会社員: ["かいしゃいん", "kaishain"],
+  何歳: ["なんさい", "nansai"],
+  本: ["ほん", "hon"],
+  誰: ["だれ", "dare"],
+  鍵: ["かぎ", "kagi"],
+  水: ["みず", "mizu"],
+  茶: ["ちゃ", "cha"],
+  日本: ["にほん", "Nihon"],
+  受付: ["うけつけ", "uketsuke"],
+  喫茶店: ["きっさてん", "kissaten"],
+  何階: ["なんがい", "nangai"],
+  二階: ["にかい", "nikai"],
+  三百円: ["さんびゃくえん", "sanbyaku en"],
+  円: ["えん", "en"],
+};
+const kana: Record<string, string> = {
+  あります: "arimasu",
+  もらいます: "moraimasu",
+  あげます: "agemasu",
+  い: "i",
+  が: "ga",
+  で: "de",
+  へ: "e",
+  に: "ni",
+  ます: "masu",
+  な: "na",
+  はじめまして: "hajimemashite",
+  さくら: "Sakura",
+  "はい、": "hai,",
+  そう: "sō",
+  いいえ: "iie",
+  います: "imasu",
+  は: "wa",
+  を: "o",
+  か: "ka",
+  の: "no",
+  も: "mo",
+  と: "to",
+  さん: "-san",
+  です: "desu",
+  じゃありません: "ja arimasen",
+  これ: "kore",
+  それ: "sore",
+  あれ: "are",
+  この: "kono",
+  その: "sono",
+  あの: "ano",
+  かばん: "kaban",
+  ノート: "nōto",
+  ここ: "koko",
+  そこ: "soko",
+  あそこ: "asoko",
+  どこ: "doko",
+  こちら: "kochira",
+  そちら: "sochira",
+  あちら: "achira",
+  どちら: "dochira",
+  いくら: "ikura",
+  ください: "kudasai",
+  パン: "pan",
+  お: "o",
+  "。": ".",
+  "、": ",",
+  "／": "/",
+};
+const units = [...Object.keys(words), ...Object.keys(kana)].sort(
+  (a, b) => b.length - a.length,
+);
+export function readings(text: string) {
+  const parts = [];
+  let rest = text;
+  while (rest) {
+    const base = units.find((x) => rest.startsWith(x)) ?? rest[0];
+    const [sound, latin] = words[base] ?? [base, kana[base] ?? base];
+    parts.push({ base, sound, latin });
+    rest = rest.slice(base.length);
+  }
+  const latin = parts
+    .map((x) => x.latin)
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .replace(/ ([.,-])/g, "$1")
+    .replace(/\bo (cha|kuni)\b/g, "o$1")
+    .replace(/chiga imasu/g, "chigaimasu");
+  return { parts, latin };
+}
+
+
+==============================================================================
+SOURCE: apps/web/src/features/course/schema.ts
+==============================================================================
+import { z } from "zod";
+const text = z.string().trim().min(1);
+const translated = z.object({ ru: text, "uz-Latn": text, en: text });
+const expression = z.object({
+  kanji: text,
+  kana: text,
+  romaji: text,
+  meaning: translated,
+});
+const unique = (items: string[]) => new Set(items).size === items.length;
+const question = z
+  .object({
+    id: text,
+    prompt: translated,
+    options: z.array(text).min(2).refine(unique),
+    answer: z.int().nonnegative(),
+  })
+  .refine((q) => q.answer < q.options.length);
+const lesson = z
+  .object({
+    id: text,
+    slug: text.regex(/^[a-z0-9-]+$/),
+    order: z.int().positive(),
+    status: z.literal("demo"),
+    title: translated,
+    objective: translated,
+    vocabulary: z.array(expression.extend({ id: text })).min(2),
+    grammar: z
+      .array(z.object({ id: text, pattern: text, text: translated }))
+      .min(1),
+    examples: z.array(expression).min(1),
+    checks: z.array(question).default([]),
+    exercises: z.array(question).min(1),
+    quiz: z.array(question).min(1),
+    completion: z.literal("all-correct"),
+  })
+  .refine(
+    (l) =>
+      unique(
+        [
+          ...l.vocabulary,
+          ...l.grammar,
+          ...l.checks,
+          ...l.exercises,
+          ...l.quiz,
+        ].map((x) => x.id),
+      ) &&
+      (["ru", "uz-Latn", "en"] as const).every((lang) =>
+        unique(l.vocabulary.map((w) => w.meaning[lang])),
+      ),
+  );
+export const course = z.object({
+  id: text,
+  level: z.literal("N5"),
+  lessons: z
+    .array(lesson)
+    .refine(
+      (ls) =>
+        unique(ls.map((l) => l.slug)) &&
+        ls.every((l, i) => l.order === i + 1) &&
+        unique(
+          ls.flatMap((l) => [
+            l.id,
+            ...[
+              ...l.grammar,
+              ...l.vocabulary,
+              ...l.checks,
+              ...l.exercises,
+              ...l.quiz,
+            ].map((item) => item.id),
+          ]),
+        ),
+    ),
+});
+export type Lesson = z.infer<typeof lesson>;
+export type Question = z.infer<typeof question>;
+export async function getCourse(signal: AbortSignal) {
+  const response = await fetch("/content/n5.json", { signal });
+  if (!response.ok) throw Error("Course unavailable");
+  return course.parse(await response.json());
+}
+
+
+==============================================================================
+SOURCE: docs/LEARNING.md
+==============================================================================
+# Learning engine and original curriculum
+Initial N5 course, later N4–N1. Minna no Nihongo and Genki can be referenced as compatible study tracks; develop original explanations, exercises and licensed audio. Do not import scans, textbook dialogues or protected audio without permission.
+## Lesson schema
+id, slug, level, title, order, learning objectives, vocab IDs, grammar IDs, original examples, exercises, optional licensed audio, quiz, completion rule, locale strings and publication state. Reading fields: kanji/kana/romaji. Translations: uz-Latn, ru, en. Check Japanese grammar and reading with human review before publication.
+## Modes
+JP→UZ/RU/EN; reverse; sound→meaning; type answer; multiple choice; sentence arrangement. Normalize whitespace and applicable kana/romaji input without blindly accepting semantically wrong answers. Allow accents/alternative transliterations where documented.
+## SRS
+Use FSRS (library version verified during implementation); ratings Again/Hard/Good/Easy. Due queue ordered by due time, overdue handling, configurable daily new/review counts, per-card state persisted. Keep review history and show repeat/mistake counts without punishment. Problem words derived from actual errors; optional practice outside schedule without silently changing state. Deterministic test at fixed timestamps.
+## AI tutor
+Provider-agnostic server gateway; only learner-authorized context (level, current original lesson, selected language, known weak items). Persona changes tone, not grading rules. Text first, streaming with cancel/retry, structured exercise outputs validated server-side. Voice later, explicit mic permission, consent and retention controls. Tutor should guide and explain, avoid confidently inventing grammar rules, distinguish demo/AI output and human-verified curriculum. No unsafe social/romantic dependence or private-data requests from mascots.
+## Progress
+Completion based on actual lesson exercise/quiz events, streak local study date with timezone, no fabricated counters. Mock JLPT scores explicitly nonofficial. Accessibility: keyboard, audio transcript, captions and configurable readings.
+
+
+==============================================================================
+SOURCE: docs/AUDIO-REVIEW.md
+==============================================================================
+# 4.4 · Аудирование N5
+
+20 записей Rin · elevenlabs.io, Eleven Multilingual v2 и Eleven v3, голос abH6UUvWqFB0Gs8HAsWj. Бесплатный тариф только для некоммерческой публикации с указанием elevenlabs.io в заголовке. До коммерческого использования перезаписать с подходящей лицензией. https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform
+
+Для новых уроков запустить node scripts/voice-queue.mjs. В списке только новые, изменённые и ещё не принятые фразы. Генерировать по одной фразе в пределах подтверждённой бесплатной квоты, сверять с каной и прослушивать до замены. Сохранить проверенный MP3 под выведенным именем в apps/web/public/voice и добавить пару «имя без расширения — японский текст» в apps/web/src/features/listening/rin.json. Пересобрать офлайн-набор. scripts/voice.py оставлен для локальных черновиков, существующие файлы пропускает.
+
+В третьей партии обновлены town-0, hobbies-0/1 и location-0/1. Пять фраз Eleven v3 сверены с каной на слух при скоростях 1× и 0,85×. Все 20 фраз используют Rin. Проверка носителем остаётся открытой.
+
+## История
+
+Во второй партии проверены и добавлены introductions-1, hours-1 и travel-1. Для имени 森 и частицы へ использованы фрагменты предыдущих дублей Rin. На Mei остаются town-0 и главы 9–10.
+
+После первой партии остались прежние Mei для introductions-1, hours-1, travel-1, town-0 (перепроверить いしゃ, じゅうじ, でんしゃ, しずか) и глав 9–10 (минутный лимит). Все записи требуют вычитки носителем. Ниже история исходных черновиков.
+
+# KOK-012 · проверка аудирования N5
+
+Первые шесть фраз ожидают проверки человеком. Тексты созданы для KOKORO. Озвучка HTS Mei, скорость 0,86. Whisper base распознал слова во всех шести записях. Это не подтверждает естественность интонации.
+
+На скорости 1× проверьте чтение, паузы, долгие гласные, интонацию вопросов, соответствие переводу и пригодность для начинающих. Отдельно проверьте, как звучат частицы は и を. Для каждой записи зафиксируйте замечания или одобрение и дату после прослушивания.
+
+| Запись | Текст | Чтение | Перевод |
+|---|---|---|---|
+| [1.1 · Знакомство](../apps/web/public/voice/introductions-0.mp3) | 私は学生です。 | わたしはがくせいです。 | Я студент. |
+| [1.2 · Знакомство](../apps/web/public/voice/introductions-1.mp3) | 森さんは医者ですか。 | もりさんはいしゃですか。 | Мори, вы врач? |
+| [2.1 · Чьи это вещи?](../apps/web/public/voice/things-0.mp3) | これは私の本です。 | これはわたしのほんです。 | Это моя книга. |
+| [2.2 · Чьи это вещи?](../apps/web/public/voice/things-1.mp3) | これは誰のかばんですか。 | これはだれのかばんですか。 | Чья это сумка? |
+| [3.1 · В кафе](../apps/web/public/voice/cafe-0.mp3) | お茶をください。 | おちゃをください。 | Чай, пожалуйста. |
+| [3.2 · В кафе](../apps/web/public/voice/cafe-1.mp3) | 水とパンをください。 | みずとパンをください。 | Воду и хлеб, пожалуйста. |
+
+[Голос и условия использования](../apps/web/public/voice/Mei.txt)
+
+## 3.9 · Ожидают проверки преподавателем
+
+- [ ] [七時に起きます。](../apps/web/public/voice/hours-0.mp3) — Я встаю в семь.
+- [ ] [十時に寝ます。](../apps/web/public/voice/hours-1.mp3) — Я ложусь в десять.
+- [ ] [学校へ行きます。](../apps/web/public/voice/travel-0.mp3) — Я иду в школу.
+- [ ] [電車で学校へ行きます。](../apps/web/public/voice/travel-1.mp3) — Я еду в школу на поезде.
+- [ ] [牛乳を飲みます。](../apps/web/public/voice/meals-0.mp3) — Я пью молоко.
+- [ ] [学校で朝ご飯を食べます。](../apps/web/public/voice/meals-1.mp3) — Я завтракаю в школе.
+- [ ] [友達に花をあげます。](../apps/web/public/voice/gifts-0.mp3) — Я дарю другу цветы.
+- [ ] [友達に本をもらいます。](../apps/web/public/voice/gifts-1.mp3) — Я получаю книгу от друга.
+- [ ] [静かな町です。](../apps/web/public/voice/town-0.mp3) — Это тихий городок.
+- [ ] [広い公園です。](../apps/web/public/voice/town-1.mp3) — Это просторный парк.
+- [ ] [音楽が好きです。](../apps/web/public/voice/hobbies-0.mp3) — Мне нравится музыка.
+- [ ] [友達は料理が上手です。](../apps/web/public/voice/hobbies-1.mp3) — Мой друг хорошо готовит.
+- [ ] [公園に猫がいます。](../apps/web/public/voice/location-0.mp3) — В парке есть кошка.
+- [ ] [学校に机があります。](../apps/web/public/voice/location-1.mp3) — В школе есть письменный стол.
+
+
+Audio resource index (not embedded; resolve or import the real files before enabling playback; availability has not been rechecked):
+introductions-0.mp3 | 私は学生です。 | https://kokoro-luck1y.vercel.app/voice/introductions-0.mp3
+things-0.mp3 | これは私の本です。 | https://kokoro-luck1y.vercel.app/voice/things-0.mp3
+things-1.mp3 | これは誰のかばんですか。 | https://kokoro-luck1y.vercel.app/voice/things-1.mp3
+cafe-0.mp3 | お茶をください。 | https://kokoro-luck1y.vercel.app/voice/cafe-0.mp3
+cafe-1.mp3 | 水とパンをください。 | https://kokoro-luck1y.vercel.app/voice/cafe-1.mp3
+hours-0.mp3 | 七時に起きます。 | https://kokoro-luck1y.vercel.app/voice/hours-0.mp3
+travel-0.mp3 | 学校へ行きます。 | https://kokoro-luck1y.vercel.app/voice/travel-0.mp3
+meals-0.mp3 | 牛乳を飲みます。 | https://kokoro-luck1y.vercel.app/voice/meals-0.mp3
+meals-1.mp3 | 学校で朝ご飯を食べます。 | https://kokoro-luck1y.vercel.app/voice/meals-1.mp3
+gifts-0.mp3 | 友達に花をあげます。 | https://kokoro-luck1y.vercel.app/voice/gifts-0.mp3
+gifts-1.mp3 | 友達に本をもらいます。 | https://kokoro-luck1y.vercel.app/voice/gifts-1.mp3
+town-1.mp3 | 広い公園です。 | https://kokoro-luck1y.vercel.app/voice/town-1.mp3
+introductions-1.mp3 | 森さんは医者ですか。 | https://kokoro-luck1y.vercel.app/voice/introductions-1.mp3
+hours-1.mp3 | 十時に寝ます。 | https://kokoro-luck1y.vercel.app/voice/hours-1.mp3
+travel-1.mp3 | 電車で学校へ行きます。 | https://kokoro-luck1y.vercel.app/voice/travel-1.mp3
+location-1.mp3 | 学校に机があります。 | https://kokoro-luck1y.vercel.app/voice/location-1.mp3
+location-0.mp3 | 公園に猫がいます。 | https://kokoro-luck1y.vercel.app/voice/location-0.mp3
+hobbies-0.mp3 | 音楽が好きです。 | https://kokoro-luck1y.vercel.app/voice/hobbies-0.mp3
+hobbies-1.mp3 | 友達は料理が上手です。 | https://kokoro-luck1y.vercel.app/voice/hobbies-1.mp3
+town-0.mp3 | 静かな町です。 | https://kokoro-luck1y.vercel.app/voice/town-0.mp3

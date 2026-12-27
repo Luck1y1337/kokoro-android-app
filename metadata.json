@@ -1,0 +1,6 @@
+{
+  "name": "KOKORO",
+  "description": "Lightweight native Android companion experiment for KOKORO N5 Japanese learning",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

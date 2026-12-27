@@ -1,0 +1,24 @@
+KOKORO 4.5 · Google AI Studio Android · Gemini Neon
+Source: Luck1y1337/kokoro, 4.5; commit 092a7bf889155e1dbac36e1b56e57a92497d4d2f
+The current builder has rejected ZIP according to the owner's screenshots. Exact accepted TXT/PNG file limits have not been independently verified. If TXT attachments are rejected, open the file and paste its text into the appropriate field/chat. Do not upload credentials.
+
+STAGE 1 — prepare the project
+1. Select the Android framework and Gemini Neon (if still available in your account).
+2. Open Custom instructions / System instructions (if the builder exposes it) and paste KOKORO-SYSTEM-INSTRUCTIONS.txt. If there is no such field, prepend its contents to the main prompt instead.
+3. Paste KOKORO-MASTER-PROMPT.txt in the main prompt.
+4. For visual reference, first attach these PNGs:
+   KOKORO-REF-Home.png
+   KOKORO-REF-Course.png
+   KOKORO-REF-Practice.png
+5. Add KOKORO-ART-Gate.png, KOKORO-ART-Sakura.png, KOKORO-ART-Logo.png. These let the builder start with the real dashboard aesthetic.
+6. Attach KOKORO-DESIGN-SYSTEM.txt and KOKORO-CONTENT.txt (or paste their contents as separate follow-up messages if TXT upload is unavailable). Add KOKORO-UI-STRINGS.txt for localization. If the model's input limit is reached, split these files by SOURCE boundaries and instruct it to preserve all segments, without deleting lessons or translations.
+
+STAGE 2 — preserve the complete artwork
+Attach KOKORO-ART-Aoi.png, KOKORO-ART-Yuzu.png, KOKORO-ART-Fuji.png, KOKORO-ART-Chibi.png, KOKORO-ART-Cast.png. Ask the builder to use the supplied artwork as actual drawable resources. If it can only see attachment previews, import originals into the generated Android project manually using its available file tools; do not replace them with generated characters.
+If only a few attachments are allowed at once, begin with Home, Gate and Sakura, then send the remaining files in batches.
+
+STAGE 3 — test the prototype
+Ask the builder to verify actual Android build output, guest navigation, 10 lessons/85 words, one lesson, practice, review, language/theme/mascot changes and persistence after restart. Mock JLPT: 12 questions, 10 minutes, only if implemented. The local editor is excluded. Audio is not embedded in the TXT/PNG set; use the original MP3 files from the earlier handoff when supported, or the source URLs/transcripts in CONTENT. Only enable playback if the actual audio can be imported or resolved. Current Rin audio is noncommercial with attribution.
+Do not touch the existing web platform or add production credentials.
+
+The screenshots are older accepted mobile-design references; the included original assets, source code references, data and prompt are from 4.5. These files are a transfer kit, not a generated Android APK.
