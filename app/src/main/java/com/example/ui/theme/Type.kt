@@ -8,44 +8,58 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.R
 
+/**
+ * Full static weights for Manrope (Latin + Cyrillic + Uzbek Latin + Macrons)
+ * and Japanese Noto Sans JP / Noto Serif JP (Full Hiragana + Katakana + All N5 Kanji).
+ */
 val ManropeFamily = FontFamily(
     Font(R.font.manrope, FontWeight.Normal),
-    Font(R.font.manrope, FontWeight.Medium),
-    Font(R.font.manrope, FontWeight.SemiBold),
-    Font(R.font.manrope, FontWeight.Bold),
-    Font(R.font.manrope, FontWeight.ExtraBold)
+    Font(R.font.manrope_medium, FontWeight.Medium),
+    Font(R.font.manrope_semibold, FontWeight.SemiBold),
+    Font(R.font.manrope_bold, FontWeight.Bold),
+    Font(R.font.manrope_extrabold, FontWeight.ExtraBold)
 )
 
 val NotoSansJpFamily = FontFamily(
     Font(R.font.noto_sans_jp, FontWeight.Normal),
     Font(R.font.noto_sans_jp, FontWeight.Medium),
-    Font(R.font.noto_sans_jp, FontWeight.Bold)
+    Font(R.font.noto_sans_jp_bold, FontWeight.SemiBold),
+    Font(R.font.noto_sans_jp_bold, FontWeight.Bold)
 )
 
 val NotoSerifJpFamily = FontFamily(
     Font(R.font.noto_serif_jp, FontWeight.Normal),
-    Font(R.font.noto_serif_jp, FontWeight.Bold)
+    Font(R.font.noto_serif_jp, FontWeight.Medium),
+    Font(R.font.noto_serif_jp_bold, FontWeight.SemiBold),
+    Font(R.font.noto_serif_jp_bold, FontWeight.Bold)
 )
 
 val Typography = Typography(
+    displayMedium = TextStyle(
+        fontFamily = NotoSerifJpFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 36.sp,
+        lineHeight = 44.sp,
+        letterSpacing = (-0.5).sp
+    ),
     displaySmall = TextStyle(
         fontFamily = NotoSerifJpFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
+        fontSize = 31.sp,
         lineHeight = 38.sp,
-        letterSpacing = (-0.5).sp
+        letterSpacing = (-0.4).sp
     ),
     headlineLarge = TextStyle(
         fontFamily = ManropeFamily,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 26.sp,
+        fontSize = 25.sp,
         lineHeight = 32.sp,
-        letterSpacing = (-0.5).sp
+        letterSpacing = (-0.4).sp
     ),
     headlineMedium = TextStyle(
         fontFamily = ManropeFamily,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 22.sp,
+        fontSize = 21.sp,
         lineHeight = 28.sp,
         letterSpacing = (-0.3).sp
     ),
@@ -71,8 +85,8 @@ val Typography = Typography(
     bodyLarge = TextStyle(
         fontFamily = ManropeFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 16.sp,
-        lineHeight = 24.sp
+        fontSize = 15.5.sp,
+        lineHeight = 23.sp
     ),
     bodyMedium = TextStyle(
         fontFamily = ManropeFamily,
@@ -83,8 +97,8 @@ val Typography = Typography(
     bodySmall = TextStyle(
         fontFamily = ManropeFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        lineHeight = 17.sp
+        fontSize = 12.5.sp,
+        lineHeight = 18.sp
     ),
     labelLarge = TextStyle(
         fontFamily = ManropeFamily,

@@ -16,7 +16,7 @@ class MainActivity : ComponentActivity() {
         val container = KokoroAppContainer(applicationContext)
         val viewModel = ViewModelProvider(
             this,
-            KokoroViewModel.Factory(container.repository)
+            KokoroViewModel.Factory(container.repository, container.audioPlayer)
         )[KokoroViewModel::class.java]
 
         setContent {

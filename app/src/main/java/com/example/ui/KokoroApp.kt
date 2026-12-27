@@ -2,9 +2,10 @@ package com.example.ui
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -29,25 +30,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.Assignment
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.Book
-import androidx.compose.material.icons.filled.Brush
-import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.CloudOff
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Forum
-import androidx.compose.material.icons.filled.Headphones
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -58,6 +40,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,7 +51,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -76,6 +61,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -84,6 +72,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.R
+import com.example.domain.CompanionTrigger
+import com.example.ui.components.ChibiMood
+import com.example.ui.components.RewardToastOverlay
 import com.example.ui.screens.ActivityScreen
 import com.example.ui.screens.CoursesScreen
 import com.example.ui.screens.DeferredFeatureScreen
@@ -98,6 +89,8 @@ import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.VocabularyScreen
 import com.example.ui.screens.WritingScreen
 import com.example.ui.theme.BannerSubText
+import com.example.ui.theme.KokoroIcons
+import com.example.ui.theme.KokoroMotion
 import com.example.ui.theme.KokoroTheme
 import com.example.ui.theme.KokoroThemeTokens
 import com.example.ui.theme.NightIndigo
@@ -136,14 +129,30 @@ fun KokoroApp(
     navController: NavHostController = rememberNavController()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val audioState by viewModel.audioState.collectAsStateWithLifecycle()
     val examAttempt by viewModel.examAttempt.collectAsStateWithLifecycle()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: KokoroRoutes.HOME
 
     var showMoreSheet by remember { mutableStateOf(false) }
 
+    // Refresh time-of-day atmosphere on resume and pause audio cleanly on background
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> viewModel.refreshAtmosphere()
+                Lifecycle.Event.ON_PAUSE -> viewModel.stopAudio()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     fun navigateTo(route: String) {
         if (currentRoute == route) return
+        viewModel.stopAudio()
         navController.navigate(route) {
             if (route == KokoroRoutes.HOME) {
                 popUpTo(navController.graph.findStartDestination().id) { inclusive = false }
@@ -154,26 +163,27 @@ fun KokoroApp(
 
     val allDestinations = remember {
         listOf(
-            NavDestinationItem(KokoroRoutes.HOME, "home", Icons.Default.Home),
-            NavDestinationItem(KokoroRoutes.COURSES, "courses", Icons.AutoMirrored.Filled.MenuBook),
-            NavDestinationItem(KokoroRoutes.WORDS, "words", Icons.Default.Book),
-            NavDestinationItem(KokoroRoutes.REVIEW, "review", Icons.Default.Layers),
-            NavDestinationItem(KokoroRoutes.PRACTICE, "practice", Icons.Default.Edit),
-            NavDestinationItem(KokoroRoutes.QUIZ, "quiz", Icons.Default.Checklist),
-            NavDestinationItem(KokoroRoutes.EXAM, "exam", Icons.Default.Assignment),
-            NavDestinationItem(KokoroRoutes.LISTEN, "listen", Icons.Default.Headphones),
-            NavDestinationItem(KokoroRoutes.WRITING, "writing", Icons.Default.Brush),
-            NavDestinationItem(KokoroRoutes.SPEAK, "speak", Icons.Default.Mic, deferred = true),
-            NavDestinationItem(KokoroRoutes.TUTOR, "tutor", Icons.Default.Forum, deferred = true),
-            NavDestinationItem(KokoroRoutes.PROGRESS, "progress", Icons.Default.BarChart),
-            NavDestinationItem(KokoroRoutes.CLOUD, "cloud", Icons.Default.CloudOff, deferred = true),
-            NavDestinationItem(KokoroRoutes.SETTINGS, "settings", Icons.Default.Settings)
+            NavDestinationItem(KokoroRoutes.HOME, "home", KokoroIcons.Home),
+            NavDestinationItem(KokoroRoutes.COURSES, "courses", KokoroIcons.BookOpen),
+            NavDestinationItem(KokoroRoutes.WORDS, "words", KokoroIcons.Book),
+            NavDestinationItem(KokoroRoutes.REVIEW, "review", KokoroIcons.Layers),
+            NavDestinationItem(KokoroRoutes.PRACTICE, "practice", KokoroIcons.Edit),
+            NavDestinationItem(KokoroRoutes.QUIZ, "quiz", KokoroIcons.Checklist),
+            NavDestinationItem(KokoroRoutes.EXAM, "exam", KokoroIcons.Assignment),
+            NavDestinationItem(KokoroRoutes.LISTEN, "listen", KokoroIcons.Headphones),
+            NavDestinationItem(KokoroRoutes.WRITING, "writing", KokoroIcons.Brush),
+            NavDestinationItem(KokoroRoutes.SPEAK, "speak", KokoroIcons.Mic, deferred = true),
+            NavDestinationItem(KokoroRoutes.TUTOR, "tutor", KokoroIcons.Forum, deferred = true),
+            NavDestinationItem(KokoroRoutes.PROGRESS, "progress", KokoroIcons.BarChart),
+            NavDestinationItem(KokoroRoutes.CLOUD, "cloud", KokoroIcons.CloudOff, deferred = true),
+            NavDestinationItem(KokoroRoutes.SETTINGS, "settings", KokoroIcons.Settings)
         )
     }
 
     KokoroTheme(
         darkTheme = uiState.prefs.dark,
-        accent = uiState.prefs.accent
+        accent = uiState.prefs.accent,
+        reduceMotion = uiState.prefs.reduceMotion
     ) {
         val colors = KokoroThemeTokens.colors
         val isHome = currentRoute == KokoroRoutes.HOME
@@ -181,8 +191,11 @@ fun KokoroApp(
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val isTablet = maxWidth >= 740.dp
 
-            Row(modifier = Modifier.fillMaxSize().background(colors.paper)) {
-                // Adaptive Sidebar on Tablets / Expanded screens (matching KOKORO desktop/tablet indigo sidebar)
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(colors.paper)
+            ) {
                 if (isTablet) {
                     KokoroSidebar(
                         currentRoute = currentRoute,
@@ -219,174 +232,208 @@ fun KokoroApp(
                         }
                     }
                 ) { innerPadding ->
-                    val enterAnim = if (uiState.prefs.reduceMotion) EnterTransition.None else fadeIn(tween(180))
-                    val exitAnim = if (uiState.prefs.reduceMotion) ExitTransition.None else fadeOut(tween(140))
+                    val enterAnim = if (uiState.prefs.reduceMotion) EnterTransition.None
+                    else fadeIn(tween(KokoroMotion.QUICK_MS))
+                    val exitAnim = if (uiState.prefs.reduceMotion) ExitTransition.None
+                    else fadeOut(tween(120))
 
-                    NavHost(
-                        navController = navController,
-                        startDestination = KokoroRoutes.HOME,
-                        enterTransition = { enterAnim },
-                        exitTransition = { exitAnim },
-                        popEnterTransition = { enterAnim },
-                        popExitTransition = { exitAnim },
+                    Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding)
                     ) {
-                        composable(KokoroRoutes.HOME) {
-                            HomeScreen(
-                                uiState = uiState,
-                                onContinueLesson = { lesson, targetRoute ->
-                                    viewModel.selectLesson(lesson.slug)
-                                    navigateTo(targetRoute)
-                                },
-                                onOpenLesson = { lesson ->
-                                    viewModel.selectLesson(lesson.slug)
-                                    navigateTo(KokoroRoutes.LESSON)
-                                },
-                                onNavigateRoute = { navigateTo(it) },
-                                onSelectFriend = { viewModel.setFriend(it) },
-                                onSelectCharm = { viewModel.setCharm(it) }
-                            )
+                        NavHost(
+                            navController = navController,
+                            startDestination = KokoroRoutes.HOME,
+                            enterTransition = { enterAnim },
+                            exitTransition = { exitAnim },
+                            popEnterTransition = { enterAnim },
+                            popExitTransition = { exitAnim },
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            composable(KokoroRoutes.HOME) {
+                                HomeScreen(
+                                    uiState = uiState,
+                                    onContinueLesson = { lesson, targetRoute ->
+                                        viewModel.selectLesson(lesson.slug)
+                                        viewModel.triggerCompanion(CompanionTrigger.LESSON_START, ChibiMood.HAPPY)
+                                        navigateTo(targetRoute)
+                                    },
+                                    onOpenLesson = { lesson ->
+                                        viewModel.selectLesson(lesson.slug)
+                                        viewModel.triggerCompanion(CompanionTrigger.LESSON_START, ChibiMood.HAPPY)
+                                        navigateTo(KokoroRoutes.LESSON)
+                                    },
+                                    onNavigateRoute = { navigateTo(it) },
+                                    onSelectFriend = { viewModel.setFriend(it) },
+                                    onSelectCharm = { viewModel.setCharm(it) },
+                                    onTapCompanion = { viewModel.onCompanionTap() }
+                                )
+                            }
+                            composable(KokoroRoutes.COURSES) {
+                                CoursesScreen(
+                                    uiState = uiState,
+                                    onOpenLesson = { lesson ->
+                                        viewModel.selectLesson(lesson.slug)
+                                        viewModel.triggerCompanion(CompanionTrigger.LESSON_START, ChibiMood.HAPPY)
+                                        navigateTo(KokoroRoutes.LESSON)
+                                    }
+                                )
+                            }
+                            composable(KokoroRoutes.LESSON) {
+                                LessonScreen(
+                                    uiState = uiState,
+                                    audioState = audioState,
+                                    onSelectLesson = { viewModel.selectLesson(it.slug) },
+                                    onToggleBookmark = { viewModel.toggleBookmark(it) },
+                                    onToggleFurigana = { viewModel.toggleFurigana() },
+                                    onToggleRomaji = { viewModel.toggleRomaji() },
+                                    onToggleKanaOnly = { viewModel.toggleKanaOnly() },
+                                    onToggleAudio = { viewModel.toggleAudio(it) },
+                                    onStartPractice = { navigateTo(KokoroRoutes.PRACTICE) },
+                                    onNavigateRoute = { navigateTo(it) }
+                                )
+                            }
+                            composable(KokoroRoutes.PRACTICE) {
+                                ActivityScreen(
+                                    isQuiz = false,
+                                    uiState = uiState,
+                                    onSelectLesson = { viewModel.selectLesson(it.slug) },
+                                    onRecordAnswer = { lessonId, questionId, ok ->
+                                        viewModel.recordAnswer(lessonId, questionId, ok)
+                                    },
+                                    onNavigateNextRoute = { navigateTo(it) }
+                                )
+                            }
+                            composable(KokoroRoutes.QUIZ) {
+                                ActivityScreen(
+                                    isQuiz = true,
+                                    uiState = uiState,
+                                    onSelectLesson = { viewModel.selectLesson(it.slug) },
+                                    onRecordAnswer = { lessonId, questionId, ok ->
+                                        viewModel.recordAnswer(lessonId, questionId, ok)
+                                    },
+                                    onNavigateNextRoute = { navigateTo(it) }
+                                )
+                            }
+                            composable(KokoroRoutes.REVIEW) {
+                                ReviewScreen(
+                                    uiState = uiState,
+                                    onSelectLesson = { viewModel.selectLesson(it.slug) },
+                                    onSetReverse = { viewModel.setReviewReverse(it) },
+                                    onSetMode = { viewModel.setReviewMode(it) },
+                                    onCommitReview = { wordId, score -> viewModel.commitReview(wordId, score) },
+                                    onNavigateHome = { navigateTo(KokoroRoutes.HOME) }
+                                )
+                            }
+                            composable(KokoroRoutes.WORDS) {
+                                VocabularyScreen(
+                                    uiState = uiState,
+                                    onToggleBookmark = { viewModel.toggleBookmark(it) },
+                                    onOpenReview = { navigateTo(KokoroRoutes.REVIEW) }
+                                )
+                            }
+                            composable(KokoroRoutes.SEARCH) {
+                                SearchScreen(
+                                    uiState = uiState,
+                                    onOpenLesson = { lesson ->
+                                        viewModel.selectLesson(lesson.slug)
+                                        navigateTo(KokoroRoutes.LESSON)
+                                    }
+                                )
+                            }
+                            composable(KokoroRoutes.EXAM) {
+                                ExamScreen(
+                                    uiState = uiState,
+                                    attempt = examAttempt,
+                                    audioState = audioState,
+                                    onStart = { viewModel.startExam() },
+                                    onAnswer = { qIdx, cIdx -> viewModel.answerExamQuestion(qIdx, cIdx) },
+                                    onNavigateIndex = { viewModel.setExamIndex(it) },
+                                    onSubmit = { viewModel.submitExam() },
+                                    onToggleAudio = { viewModel.toggleAudio(it) },
+                                    onReplayAudio = { viewModel.replayAudio(it) },
+                                    onSetAudioSpeed = { viewModel.setAudioSpeed(it) }
+                                )
+                            }
+                            composable(KokoroRoutes.WRITING) {
+                                WritingScreen(
+                                    uiState = uiState,
+                                    onCompleteKana = { viewModel.recordWritingKana(it) }
+                                )
+                            }
+                            composable(KokoroRoutes.LISTEN) {
+                                ListeningScreen(
+                                    uiState = uiState,
+                                    audioState = audioState,
+                                    onToggleAudio = { viewModel.toggleAudio(it) },
+                                    onReplayAudio = { viewModel.replayAudio(it) },
+                                    onSetAudioSpeed = { viewModel.setAudioSpeed(it) }
+                                )
+                            }
+                            composable(KokoroRoutes.SPEAK) {
+                                DeferredFeatureScreen(
+                                    routeKey = "speak",
+                                    uiState = uiState,
+                                    onBackToLessons = { navigateTo(KokoroRoutes.COURSES) }
+                                )
+                            }
+                            composable(KokoroRoutes.TUTOR) {
+                                DeferredFeatureScreen(
+                                    routeKey = "tutor",
+                                    uiState = uiState,
+                                    onBackToLessons = { navigateTo(KokoroRoutes.COURSES) }
+                                )
+                            }
+                            composable(KokoroRoutes.CLOUD) {
+                                DeferredFeatureScreen(
+                                    routeKey = "cloud",
+                                    uiState = uiState,
+                                    onBackToLessons = { navigateTo(KokoroRoutes.COURSES) }
+                                )
+                            }
+                            composable(KokoroRoutes.PROGRESS) {
+                                ProgressScreen(
+                                    uiState = uiState,
+                                    onOpenLesson = { lesson ->
+                                        viewModel.selectLesson(lesson.slug)
+                                        navigateTo(KokoroRoutes.LESSON)
+                                    },
+                                    onSelectCharm = { viewModel.setCharm(it) }
+                                )
+                            }
+                            composable(KokoroRoutes.SETTINGS) {
+                                SettingsScreen(
+                                    uiState = uiState,
+                                    onSetLocale = { viewModel.setLocale(it) },
+                                    onToggleDark = { viewModel.toggleDark() },
+                                    onSetAccent = { viewModel.setAccent(it) },
+                                    onSelectFriend = { viewModel.setFriend(it) },
+                                    onToggleFurigana = { viewModel.toggleFurigana() },
+                                    onToggleRomaji = { viewModel.toggleRomaji() },
+                                    onToggleKanaOnly = { viewModel.toggleKanaOnly() },
+                                    onToggleReduceMotion = { viewModel.toggleReduceMotion() },
+                                    onSetDailyTarget = { viewModel.setDailyTarget(it) },
+                                    onSetDailyNewLimit = { viewModel.setDailyNewLimit(it) },
+                                    onSetDailyReviewLimit = { viewModel.setDailyReviewLimit(it) },
+                                    onResetProgress = { viewModel.resetAllProgress() }
+                                )
+                            }
                         }
-                        composable(KokoroRoutes.COURSES) {
-                            CoursesScreen(
-                                uiState = uiState,
-                                onOpenLesson = { lesson ->
-                                    viewModel.selectLesson(lesson.slug)
-                                    navigateTo(KokoroRoutes.LESSON)
-                                }
-                            )
-                        }
-                        composable(KokoroRoutes.LESSON) {
-                            LessonScreen(
-                                uiState = uiState,
-                                onSelectLesson = { viewModel.selectLesson(it.slug) },
-                                onToggleBookmark = { viewModel.toggleBookmark(it) },
-                                onToggleFurigana = { viewModel.toggleFurigana() },
-                                onToggleRomaji = { viewModel.toggleRomaji() },
-                                onToggleKanaOnly = { viewModel.toggleKanaOnly() },
-                                onStartPractice = { navigateTo(KokoroRoutes.PRACTICE) },
-                                onNavigateRoute = { navigateTo(it) }
-                            )
-                        }
-                        composable(KokoroRoutes.PRACTICE) {
-                            ActivityScreen(
-                                isQuiz = false,
-                                uiState = uiState,
-                                onSelectLesson = { viewModel.selectLesson(it.slug) },
-                                onRecordAnswer = { lessonId, questionId, ok ->
-                                    viewModel.recordAnswer(lessonId, questionId, ok)
-                                },
-                                onNavigateNextRoute = { navigateTo(it) }
-                            )
-                        }
-                        composable(KokoroRoutes.QUIZ) {
-                            ActivityScreen(
-                                isQuiz = true,
-                                uiState = uiState,
-                                onSelectLesson = { viewModel.selectLesson(it.slug) },
-                                onRecordAnswer = { lessonId, questionId, ok ->
-                                    viewModel.recordAnswer(lessonId, questionId, ok)
-                                },
-                                onNavigateNextRoute = { navigateTo(it) }
-                            )
-                        }
-                        composable(KokoroRoutes.REVIEW) {
-                            ReviewScreen(
-                                uiState = uiState,
-                                onSelectLesson = { viewModel.selectLesson(it.slug) },
-                                onSetReverse = { viewModel.setReviewReverse(it) },
-                                onSetMode = { viewModel.setReviewMode(it) },
-                                onCommitReview = { wordId, score -> viewModel.commitReview(wordId, score) },
-                                onNavigateHome = { navigateTo(KokoroRoutes.HOME) }
-                            )
-                        }
-                        composable(KokoroRoutes.WORDS) {
-                            VocabularyScreen(
-                                uiState = uiState,
-                                onToggleBookmark = { viewModel.toggleBookmark(it) },
-                                onOpenReview = { navigateTo(KokoroRoutes.REVIEW) }
-                            )
-                        }
-                        composable(KokoroRoutes.SEARCH) {
-                            SearchScreen(
-                                uiState = uiState,
-                                onOpenLesson = { lesson ->
-                                    viewModel.selectLesson(lesson.slug)
-                                    navigateTo(KokoroRoutes.LESSON)
-                                }
-                            )
-                        }
-                        composable(KokoroRoutes.EXAM) {
-                            ExamScreen(
-                                uiState = uiState,
-                                attempt = examAttempt,
-                                onStart = { viewModel.startExam() },
-                                onAnswer = { qIdx, cIdx -> viewModel.answerExamQuestion(qIdx, cIdx) },
-                                onNavigateIndex = { viewModel.setExamIndex(it) },
-                                onSubmit = { viewModel.submitExam() }
-                            )
-                        }
-                        composable(KokoroRoutes.WRITING) {
-                            WritingScreen(uiState = uiState)
-                        }
-                        composable(KokoroRoutes.LISTEN) {
-                            ListeningScreen(uiState = uiState)
-                        }
-                        composable(KokoroRoutes.SPEAK) {
-                            DeferredFeatureScreen(
-                                routeKey = "speak",
-                                uiState = uiState,
-                                onBackToLessons = { navigateTo(KokoroRoutes.COURSES) }
-                            )
-                        }
-                        composable(KokoroRoutes.TUTOR) {
-                            DeferredFeatureScreen(
-                                routeKey = "tutor",
-                                uiState = uiState,
-                                onBackToLessons = { navigateTo(KokoroRoutes.COURSES) }
-                            )
-                        }
-                        composable(KokoroRoutes.CLOUD) {
-                            DeferredFeatureScreen(
-                                routeKey = "cloud",
-                                uiState = uiState,
-                                onBackToLessons = { navigateTo(KokoroRoutes.COURSES) }
-                            )
-                        }
-                        composable(KokoroRoutes.PROGRESS) {
-                            ProgressScreen(
-                                uiState = uiState,
-                                onOpenLesson = { lesson ->
-                                    viewModel.selectLesson(lesson.slug)
-                                    navigateTo(KokoroRoutes.LESSON)
-                                },
-                                onSelectCharm = { viewModel.setCharm(it) }
-                            )
-                        }
-                        composable(KokoroRoutes.SETTINGS) {
-                            SettingsScreen(
-                                uiState = uiState,
-                                onSetLocale = { viewModel.setLocale(it) },
-                                onToggleDark = { viewModel.toggleDark() },
-                                onSetAccent = { viewModel.setAccent(it) },
-                                onSelectFriend = { viewModel.setFriend(it) },
-                                onToggleFurigana = { viewModel.toggleFurigana() },
-                                onToggleRomaji = { viewModel.toggleRomaji() },
-                                onToggleKanaOnly = { viewModel.toggleKanaOnly() },
-                                onToggleReduceMotion = { viewModel.toggleReduceMotion() },
-                                onSetDailyTarget = { viewModel.setDailyTarget(it) },
-                                onSetDailyNewLimit = { viewModel.setDailyNewLimit(it) },
-                                onSetDailyReviewLimit = { viewModel.setDailyReviewLimit(it) },
-                                onResetProgress = { viewModel.resetAllProgress() }
-                            )
-                        }
+
+                        // Floating XP / Achievement unlocked pill toast
+                        RewardToastOverlay(
+                            xpGained = uiState.companionState.rewardXpBanner,
+                            achievement = uiState.companionState.rewardAchievement,
+                            t = uiState::t,
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = 10.dp)
+                        )
                     }
                 }
             }
 
-            // "More" Modal Bottom Sheet (matches Shell.tsx dialog on mobile)
             if (showMoreSheet) {
                 ModalBottomSheet(
                     onDismissRequest = { showMoreSheet = false },
@@ -418,7 +465,7 @@ fun KokoroApp(
                                         (currentRoute == KokoroRoutes.LESSON && dest.route == KokoroRoutes.COURSES)
                                     Surface(
                                         shape = RoundedCornerShape(14.dp),
-                                        color = if (selected) colors.tint else colors.paper,
+                                        color = if (selected) colors.tint else colors.paperSubtle,
                                         border = BorderStroke(
                                             1.dp,
                                             if (selected) colors.accent else colors.line
@@ -426,6 +473,7 @@ fun KokoroApp(
                                         modifier = Modifier
                                             .weight(1f)
                                             .heightIn(min = 50.dp)
+                                            .clip(RoundedCornerShape(14.dp))
                                             .testTag("more_item_${dest.route}")
                                             .clickable {
                                                 showMoreSheet = false
@@ -548,7 +596,7 @@ private fun KokoroTopBar(
                 modifier = Modifier.testTag("top_bar_search")
             ) {
                 Icon(
-                    imageVector = Icons.Default.Search,
+                    imageVector = KokoroIcons.Search,
                     contentDescription = t("search"),
                     tint = contentTint
                 )
@@ -558,7 +606,7 @@ private fun KokoroTopBar(
                 modifier = Modifier.testTag("top_bar_theme_toggle")
             ) {
                 Icon(
-                    imageVector = if (isDark) Icons.Default.LightMode else Icons.Default.DarkMode,
+                    imageVector = if (isDark) KokoroIcons.LightMode else KokoroIcons.DarkMode,
                     contentDescription = t(if (isDark) "light" else "dark"),
                     tint = contentTint
                 )
@@ -568,7 +616,7 @@ private fun KokoroTopBar(
                 modifier = Modifier.testTag("top_bar_settings")
             ) {
                 Icon(
-                    imageVector = Icons.Default.Settings,
+                    imageVector = KokoroIcons.Settings,
                     contentDescription = t("settings"),
                     tint = contentTint
                 )
@@ -586,10 +634,10 @@ private fun KokoroBottomBar(
 ) {
     val colors = KokoroThemeTokens.colors
     val items = listOf(
-        Triple(KokoroRoutes.HOME, "home", Icons.Default.Home),
-        Triple(KokoroRoutes.COURSES, "courses", Icons.AutoMirrored.Filled.MenuBook),
-        Triple(KokoroRoutes.REVIEW, "review", Icons.Default.Layers),
-        Triple(KokoroRoutes.PRACTICE, "practice", Icons.Default.Edit)
+        Triple(KokoroRoutes.HOME, "home", KokoroIcons.Home),
+        Triple(KokoroRoutes.COURSES, "courses", KokoroIcons.BookOpen),
+        Triple(KokoroRoutes.REVIEW, "review", KokoroIcons.Layers),
+        Triple(KokoroRoutes.PRACTICE, "practice", KokoroIcons.Edit)
     )
     val activeSlot = when (currentRoute) {
         KokoroRoutes.HOME -> 0
@@ -603,7 +651,7 @@ private fun KokoroBottomBar(
         color = colors.card,
         shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
         border = BorderStroke(1.dp, colors.line),
-        shadowElevation = 8.dp,
+        shadowElevation = if (colors.isDark) 0.dp else 8.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -625,7 +673,7 @@ private fun KokoroBottomBar(
             }
             BottomNavItem(
                 label = t("more"),
-                icon = Icons.Default.Menu,
+                icon = KokoroIcons.Menu,
                 selected = activeSlot == 4,
                 testTag = "bottom_nav_more",
                 onClick = onOpenMore,
@@ -645,17 +693,31 @@ private fun BottomNavItem(
     modifier: Modifier = Modifier
 ) {
     val colors = KokoroThemeTokens.colors
+    val haptic = LocalHapticFeedback.current
+    val pillBg by animateColorAsState(
+        targetValue = if (selected) colors.tint else Color.Transparent,
+        animationSpec = tween(if (KokoroThemeTokens.reduceMotion) 0 else KokoroMotion.QUICK_MS),
+        label = "nav_pill"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (selected) colors.accent else colors.ink,
+        animationSpec = tween(if (KokoroThemeTokens.reduceMotion) 0 else KokoroMotion.QUICK_MS),
+        label = "nav_tint"
+    )
+
     Column(
         modifier = modifier
             .heightIn(min = 60.dp)
             .clip(RoundedCornerShape(14.dp))
             .testTag(testTag)
-            .clickable(onClick = onClick)
+            .clickable {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onClick()
+            }
             .padding(bottom = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
-        // Top crimson active bar matching KOKORO-REF-Home/Course/Practice
         Box(
             modifier = Modifier
                 .width(34.dp)
@@ -668,13 +730,13 @@ private fun BottomNavItem(
                 .width(50.dp)
                 .height(30.dp)
                 .clip(RoundedCornerShape(20.dp))
-                .background(if (selected) colors.tint else Color.Transparent),
+                .background(pillBg),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = label,
-                tint = if (selected) colors.accent else colors.ink,
+                tint = contentColor,
                 modifier = Modifier.size(22.dp)
             )
         }
@@ -684,7 +746,7 @@ private fun BottomNavItem(
                 fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
                 fontSize = 11.sp
             ),
-            color = if (selected) colors.accent else colors.ink,
+            color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

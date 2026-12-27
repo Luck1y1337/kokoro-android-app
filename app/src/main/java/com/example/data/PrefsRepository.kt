@@ -25,11 +25,24 @@ enum class CompanionChoice(val key: String) {
     }
 }
 
-enum class CompanionCharm(val key: String, val symbol: String, val requiredLessons: Int) {
+enum class CompanionCharm(
+    val key: String,
+    val symbol: String,
+    val requiredLessons: Int,
+    val requiredStreak: Int = 0
+) {
     PLAIN("plain", "", 0),
     SAKURA("sakura", "✿", 1),
     STAR("star", "★", 2),
-    MOON("moon", "☾", 3);
+    MOON("moon", "☾", 3),
+    TORII("charmTorii", "鳥", 5),
+    BLOSSOM("charmStreak", "陽", 0, requiredStreak = 7),
+    FUJI("charmFuji", "富", 10);
+
+    fun isUnlocked(completedLessons: Int, bestStreak: Int): Boolean {
+        if (requiredStreak > 0) return bestStreak >= requiredStreak
+        return completedLessons >= requiredLessons
+    }
 
     companion object {
         fun fromKey(key: String): CompanionCharm =
@@ -63,7 +76,8 @@ data class UserPrefs(
     val dailyReviewLimit: Int = 40,
     val reviewReverse: Boolean = false,
     val reviewMode: ReviewMode = ReviewMode.CHOICE,
-    val currentLessonSlug: String = "introductions"
+    val currentLessonSlug: String = "introductions",
+    val hasLaunchedBefore: Boolean = false
 )
 
 private val Context.kokoroPrefsDataStore: DataStore<Preferences> by preferencesDataStore(name = "kokoro_prefs")
@@ -85,6 +99,7 @@ class PrefsRepository(private val context: Context) {
         val REVIEW_REVERSE = booleanPreferencesKey("review_reverse")
         val REVIEW_MODE = stringPreferencesKey("review_mode")
         val CURRENT_LESSON_SLUG = stringPreferencesKey("current_lesson_slug")
+        val HAS_LAUNCHED_BEFORE = booleanPreferencesKey("has_launched_before")
     }
 
     val prefs: Flow<UserPrefs> = context.kokoroPrefsDataStore.data.map { p ->
@@ -103,7 +118,8 @@ class PrefsRepository(private val context: Context) {
             dailyReviewLimit = (p[Keys.DAILY_REVIEW_LIMIT] ?: 40).coerceIn(5, 150),
             reviewReverse = p[Keys.REVIEW_REVERSE] ?: false,
             reviewMode = ReviewMode.fromKey(p[Keys.REVIEW_MODE] ?: ReviewMode.CHOICE.key),
-            currentLessonSlug = p[Keys.CURRENT_LESSON_SLUG] ?: "introductions"
+            currentLessonSlug = p[Keys.CURRENT_LESSON_SLUG] ?: "introductions",
+            hasLaunchedBefore = p[Keys.HAS_LAUNCHED_BEFORE] ?: false
         )
     }
 
@@ -124,7 +140,8 @@ class PrefsRepository(private val context: Context) {
                 dailyReviewLimit = (mutable[Keys.DAILY_REVIEW_LIMIT] ?: 40).coerceIn(5, 150),
                 reviewReverse = mutable[Keys.REVIEW_REVERSE] ?: false,
                 reviewMode = ReviewMode.fromKey(mutable[Keys.REVIEW_MODE] ?: ReviewMode.CHOICE.key),
-                currentLessonSlug = mutable[Keys.CURRENT_LESSON_SLUG] ?: "introductions"
+                currentLessonSlug = mutable[Keys.CURRENT_LESSON_SLUG] ?: "introductions",
+                hasLaunchedBefore = mutable[Keys.HAS_LAUNCHED_BEFORE] ?: false
             )
             val next = transform(current)
             mutable[Keys.LANG] = next.locale.code
@@ -142,6 +159,7 @@ class PrefsRepository(private val context: Context) {
             mutable[Keys.REVIEW_REVERSE] = next.reviewReverse
             mutable[Keys.REVIEW_MODE] = next.reviewMode.key
             mutable[Keys.CURRENT_LESSON_SLUG] = next.currentLessonSlug
+            mutable[Keys.HAS_LAUNCHED_BEFORE] = next.hasLaunchedBefore
         }
     }
 }

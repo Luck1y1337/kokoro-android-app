@@ -1,13 +1,15 @@
 package com.example.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,629 +17,820 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.R
+import com.example.data.CompanionChoice
 import com.example.data.Lesson
 import com.example.data.ReviewMode
 import com.example.data.VocabWord
 import com.example.domain.SrsScheduler
+import com.example.i18n.KokoroLocale
 import com.example.ui.KokoroUiState
 import com.example.ui.components.ChibiMood
 import com.example.ui.components.ChibiSprite
 import com.example.ui.components.JapaneseReadingText
-import com.example.ui.components.KokoroBannerHeader
 import com.example.ui.components.KokoroPanel
 import com.example.ui.components.KokoroPrimaryButton
-import com.example.ui.theme.BannerSubText
+import com.example.ui.theme.KokoroIcons
+import com.example.ui.theme.KokoroMotion
 import com.example.ui.theme.KokoroThemeTokens
-import com.example.ui.theme.NightDeep
 import com.example.ui.theme.NotoSerifJpFamily
-import kotlinx.coroutines.delay
-import java.text.DateFormat
-import java.util.Date
+import kotlin.math.roundToInt
 
+/**
+ * Flashcards & Review 2.0:
+ * - 3D Y-axis card flip in Self-check mode (instant under Reduce Motion)
+ * - Real calculated next-interval previews on Again / Hard / Good / Easy
+ * - Shuffle toggle, progress line, remaining count, Retry Mistakes pass, and Session Summary
+ * - Preserves Choice / Type / Self-check & Forward / Reverse & experimental scheduler notice
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ReviewScreen(
     uiState: KokoroUiState,
     onSelectLesson: (Lesson) -> Unit,
     onSetReverse: (Boolean) -> Unit,
     onSetMode: (ReviewMode) -> Unit,
-    onCommitReview: (wordId: String, score: Int) -> Unit,
-    onNavigateHome: () -> Unit,
-    modifier: Modifier = Modifier
+    onCommitReview: (String, Int) -> Unit,
+    onNavigateHome: () -> Unit
 ) {
     val colors = KokoroThemeTokens.colors
-    val haptics = LocalHapticFeedback.current
-    val lesson = uiState.currentLesson
-    val words = lesson.vocabulary
+    val reduceMotion = KokoroThemeTokens.reduceMotion
+    val t = uiState::t
+    val locale = uiState.prefs.locale
+    val haptic = LocalHapticFeedback.current
+    val density = LocalDensity.current.density
 
-    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(5_000L)
-            nowMs = System.currentTimeMillis()
-        }
+    var filterLessonSlug by remember { mutableStateOf<String?>(null) }
+    var shuffled by remember { mutableStateOf(false) }
+    var shuffleSeed by remember { mutableIntStateOf(0) }
+    var retryMistakesOnly by remember { mutableStateOf(false) }
+
+    // Session metrics
+    var sessionReviewed by remember { mutableIntStateOf(0) }
+    var sessionGoodOrEasy by remember { mutableIntStateOf(0) }
+    val trickyWords = remember { mutableStateListOf<VocabWord>() }
+    val retryQueue = remember { mutableStateListOf<VocabWord>() }
+
+    val scopeWords = remember(filterLessonSlug, uiState.allWords) {
+        if (filterLessonSlug == null) uiState.allWords
+        else uiState.lessons.firstOrNull { it.slug == filterLessonSlug }?.vocabulary ?: uiState.allWords
     }
 
-    var freePracticeQueue by remember(lesson.id, uiState.prefs.reviewReverse) {
-        mutableStateOf<List<VocabWord>?>(null)
+    val nowMs = remember(uiState.reviewEvents.size, uiState.srsCardsByKey.size, filterLessonSlug, shuffleSeed) {
+        System.currentTimeMillis()
     }
-    var sessionTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    var showHistory by rememberSaveable { mutableStateOf(false) }
-
-    val dueList = remember(
-        words,
-        uiState.srsCardsByKey,
-        uiState.reviewEvents,
-        uiState.prefs.reviewReverse,
-        uiState.prefs.dailyNewLimit,
-        uiState.prefs.dailyReviewLimit,
-        nowMs,
-        sessionTick
-    ) {
+    val rawDueQueue = remember(scopeWords, uiState.srsCardsByKey, uiState.reviewEvents, uiState.prefs, nowMs) {
         SrsScheduler.dueQueue(
-            words = words,
+            words = scopeWords,
             cardsByKey = uiState.srsCardsByKey,
             events = uiState.reviewEvents,
             prefs = uiState.prefs,
-            nowMs = maxOf(nowMs, sessionTick)
+            nowMs = nowMs
         )
     }
 
-    val isFree = freePracticeQueue != null
-    val activeQueue = freePracticeQueue ?: dueList
-    val currentWord = activeQueue.firstOrNull()
-    val nextDueAt = remember(words, uiState.srsCardsByKey, uiState.prefs.reviewReverse, nowMs) {
-        SrsScheduler.nextDueTimestamp(words, uiState.srsCardsByKey, uiState.prefs.reviewReverse, nowMs)
+    val activeQueue = remember(rawDueQueue, shuffled, shuffleSeed, retryMistakesOnly, retryQueue.size) {
+        if (retryMistakesOnly) retryQueue.toList()
+        else if (shuffled) rawDueQueue.shuffled(kotlin.random.Random(shuffleSeed))
+        else rawDueQueue
     }
 
-    // Per-card interaction state keyed by word + mode + direction + sessionTick
-    val cardStateKey = "${currentWord?.id}_${uiState.prefs.reviewReverse}_${uiState.prefs.reviewMode}_${isFree}_$sessionTick"
-    var typedAnswer by remember(cardStateKey) { mutableStateOf("") }
-    var answerResult by remember(cardStateKey) { mutableStateOf<Boolean?>(null) }
+    val currentWord = activeQueue.firstOrNull()
+    val totalBatch = (sessionReviewed + activeQueue.size).coerceAtLeast(1)
 
-    // Deterministic choices list (up to 4 options including the target word)
-    val choiceOptions = remember(cardStateKey) {
+    var revealed by remember(currentWord?.id, uiState.prefs.reviewMode, uiState.prefs.reviewReverse) {
+        mutableStateOf(false)
+    }
+    var selectedChoiceIndex by remember(currentWord?.id, uiState.prefs.reviewMode, uiState.prefs.reviewReverse) {
+        mutableStateOf<Int?>(null)
+    }
+    var typedInput by remember(currentWord?.id, uiState.prefs.reviewMode, uiState.prefs.reviewReverse) {
+        mutableStateOf("")
+    }
+    var typedMatched by remember(currentWord?.id, uiState.prefs.reviewMode, uiState.prefs.reviewReverse) {
+        mutableStateOf<Boolean?>(null)
+    }
+
+    val choices: List<VocabWord> = remember(currentWord?.id, uiState.allWords) {
         if (currentWord == null) emptyList()
         else {
-            val distractors = words.filter { it.id != currentWord.id }.take(3)
-            (listOf(currentWord) + distractors).sortedBy { (it.id + cardStateKey).hashCode() }
+            val distractors = uiState.allWords
+                .filter { it.id != currentWord.id }
+                .shuffled(kotlin.random.Random(currentWord.id.hashCode()))
+                .take(3)
+            (distractors + currentWord).shuffled(kotlin.random.Random(currentWord.id.hashCode() + 31))
         }
     }
 
-    Column(
-        modifier = modifier
+    val chibiMood = when {
+        currentWord == null -> ChibiMood.WIN
+        typedMatched == true -> ChibiMood.WIN
+        typedMatched == false -> ChibiMood.THINK
+        selectedChoiceIndex != null && choices.getOrNull(selectedChoiceIndex!!)?.id == currentWord.id -> ChibiMood.WIN
+        selectedChoiceIndex != null -> ChibiMood.THINK
+        revealed -> ChibiMood.SUPPORT
+        else -> ChibiMood.HAPPY
+    }
+
+    fun submitGrade(word: VocabWord, score: Int) {
+        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        sessionReviewed++
+        if (score >= 3) {
+            sessionGoodOrEasy++
+        } else if (trickyWords.none { it.id == word.id }) {
+            trickyWords.add(word)
+        }
+        if (retryMistakesOnly) {
+            retryQueue.removeAll { it.id == word.id }
+            if (score == 1) retryQueue.add(word)
+            if (retryQueue.isEmpty()) retryMistakesOnly = false
+        }
+        onCommitReview(word.id, score)
+        revealed = false
+        selectedChoiceIndex = null
+        typedInput = ""
+        typedMatched = null
+    }
+
+    LazyColumn(
+        modifier = Modifier
             .fillMaxSize()
             .background(colors.paper)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 18.dp, vertical = 14.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .imePadding(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .widthIn(max = 780.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            LessonSelectorBar(uiState = uiState, onSelectLesson = onSelectLesson)
-
-            KokoroBannerHeader(
-                title = uiState.t("review"),
-                trailingBadge = "${uiState.t(if (isFree) "free" else "due")} · ${activeQueue.size}",
-                subtitle = uiState.t("srsNote")
-            )
-
-            // Direction & Mode Switchers
-            KokoroPanel(contentPadding = PaddingValues(14.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SegmentedSwitchRow(
-                        options = listOf(
-                            false to uiState.t("forward"),
-                            true to uiState.t("reverse")
-                        ),
-                        selected = uiState.prefs.reviewReverse,
-                        onSelect = { rev ->
-                            freePracticeQueue = null
-                            sessionTick = System.currentTimeMillis()
-                            onSetReverse(rev)
-                        }
+        // Controls header: Mode, Direction, Shuffle, Lesson filter
+        item(key = "review_controls") {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 680.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = t("review"),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = colors.ink
                     )
-                    SegmentedSwitchRow(
-                        options = listOf(
-                            ReviewMode.CHOICE to uiState.t("choice"),
-                            ReviewMode.TYPE to uiState.t("type"),
-                            ReviewMode.SELF to uiState.t("self")
-                        ),
-                        selected = uiState.prefs.reviewMode,
-                        onSelect = { mode -> onSetMode(mode) }
-                    )
-                }
-            }
-
-            // Flashcard Body
-            if (currentWord != null) {
-                KokoroPanel(shape = RoundedCornerShape(24.dp)) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Illustrated Dark Torii Prompt Card
-                        Box(
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = if (shuffled) colors.tint else colors.card,
+                            border = BorderStroke(1.dp, if (shuffled) colors.accent else colors.line),
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 148.dp)
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(NightDeep),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.art_gate),
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.matchParentSize()
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .matchParentSize()
-                                    .background(
-                                        Brush.horizontalGradient(
-                                            listOf(Color(0xF0152035), Color(0xBC152035))
-                                        )
-                                    )
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 20.dp, vertical = 24.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (uiState.prefs.reviewReverse) {
-                                    Text(
-                                        text = currentWord.meaning.forLocale(uiState.prefs.locale),
-                                        style = MaterialTheme.typography.headlineLarge.copy(
-                                            fontSize = 28.sp,
-                                            color = Color.White,
-                                            textAlign = TextAlign.Center
-                                        ),
-                                        modifier = Modifier.testTag("review_card_prompt")
-                                    )
-                                } else {
-                                    JapaneseReadingText(
-                                        text = currentWord.kanji,
-                                        prefs = uiState.prefs,
-                                        latinOverride = currentWord.romaji,
-                                        fontSize = 36.sp,
-                                        fontFamily = NotoSerifJpFamily,
-                                        textColor = Color.White,
-                                        furiganaColor = BannerSubText,
-                                        romajiColor = BannerSubText,
-                                        centered = true,
-                                        modifier = Modifier.testTag("review_card_prompt")
-                                    )
+                                .heightIn(min = 48.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                                .testTag("review_shuffle_toggle")
+                                .clickable {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    shuffled = !shuffled
+                                    shuffleSeed++
                                 }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Icon(
+                                    imageVector = KokoroIcons.Shuffle,
+                                    contentDescription = t("shuffle"),
+                                    tint = if (shuffled) colors.accent else colors.soft,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = "${activeQueue.size} ${t("remaining")}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (shuffled) colors.accent else colors.ink
+                                )
                             }
                         }
+                    }
+                }
 
-                        if (answerResult == null) {
-                            when (uiState.prefs.reviewMode) {
-                                ReviewMode.CHOICE -> {
+                // Mode chips & Direction toggle
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf(
+                        ReviewMode.SELF to "selfCheck",
+                        ReviewMode.CHOICE to "choice",
+                        ReviewMode.TYPE to "type"
+                    ).forEach { (mode, labelKey) ->
+                        val active = uiState.prefs.reviewMode == mode
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = if (active) colors.action else colors.card,
+                            border = BorderStroke(1.dp, if (active) colors.action else colors.line),
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                                .testTag("review_mode_${mode.key}")
+                                .clickable { onSetMode(mode) }
+                        ) {
+                            Box(
+                                modifier = Modifier.padding(horizontal = 14.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = t(labelKey),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (active) Color.White else colors.ink
+                                )
+                            }
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = if (uiState.prefs.reviewReverse) colors.tint else colors.card,
+                        border = BorderStroke(
+                            1.dp,
+                            if (uiState.prefs.reviewReverse) colors.accent else colors.line
+                        ),
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .testTag("review_direction_toggle")
+                            .clickable { onSetReverse(!uiState.prefs.reviewReverse) }
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(horizontal = 14.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = if (uiState.prefs.reviewReverse) t("reverse") else t("forward"),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (uiState.prefs.reviewReverse) colors.accent else colors.ink
+                            )
+                        }
+                    }
+                }
+
+                // Progress bar across batch
+                if (activeQueue.isNotEmpty() || sessionReviewed > 0) {
+                    val fraction = (sessionReviewed.toFloat() / totalBatch).coerceIn(0f, 1f)
+                    val animFrac by animateFloatAsState(
+                        targetValue = fraction,
+                        animationSpec = tween(if (reduceMotion) 0 else KokoroMotion.STANDARD_MS),
+                        label = "review_progress"
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(colors.paperSubtle)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(animFrac)
+                                .height(6.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(colors.action)
+                        )
+                    }
+                }
+            }
+        }
+
+        // Main Flashcard or Session Summary
+        item(key = "review_stage") {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 680.dp)
+            ) {
+                if (currentWord == null) {
+                    ReviewSessionSummaryCard(
+                        uiState = uiState,
+                        sessionReviewed = sessionReviewed,
+                        sessionGoodOrEasy = sessionGoodOrEasy,
+                        trickyWords = trickyWords,
+                        nextDueMs = SrsScheduler.nextDueTimestamp(
+                            words = scopeWords,
+                            cardsByKey = uiState.srsCardsByKey,
+                            reverse = uiState.prefs.reviewReverse,
+                            nowMs = nowMs
+                        ),
+                        nowMs = nowMs,
+                        onRetryTricky = {
+                            retryQueue.clear()
+                            retryQueue.addAll(trickyWords)
+                            retryMistakesOnly = true
+                        },
+                        onNavigateHome = onNavigateHome
+                    )
+                } else {
+                    val cardKey = SrsScheduler.cardKey(currentWord.id, uiState.prefs.reviewReverse)
+                    val existingCard = uiState.srsCardsByKey[cardKey]
+
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        // 3D Flippable Flashcard in Self-Check mode, or crisp Prompt Card in Choice/Type
+                        if (uiState.prefs.reviewMode == ReviewMode.SELF) {
+                            val targetRotation = if (revealed) 180f else 0f
+                            val rotation by animateFloatAsState(
+                                targetValue = targetRotation,
+                                animationSpec = tween(if (reduceMotion) 0 else KokoroMotion.FLIP_MS),
+                                label = "card_flip"
+                            )
+                            val showingBack = rotation >= 90f
+
+                            Surface(
+                                shape = RoundedCornerShape(26.dp),
+                                color = colors.card,
+                                border = BorderStroke(1.dp, if (showingBack) colors.accent else colors.line),
+                                shadowElevation = if (colors.isDark) 0.dp else 4.dp,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 246.dp)
+                                    .graphicsLayer {
+                                        rotationY = rotation
+                                        cameraDistance = 12f * density
+                                    }
+                                    .clip(RoundedCornerShape(26.dp))
+                                    .testTag("review_flashcard_flip")
+                                    .clickable {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        revealed = !revealed
+                                    }
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(22.dp)
+                                        .graphicsLayer {
+                                            if (showingBack) rotationY = 180f
+                                        },
+                                    contentAlignment = Alignment.Center
+                                ) {
                                     Column(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(14.dp)
                                     ) {
-                                        choiceOptions.forEachIndexed { idx, opt ->
+                                        if (uiState.prefs.friend != CompanionChoice.HIDE) {
+                                            ChibiSprite(
+                                                friend = uiState.prefs.friend,
+                                                mood = chibiMood,
+                                                charm = uiState.prefs.charm,
+                                                size = 64.dp
+                                            )
+                                        }
+                                        if (!showingBack) {
+                                            if (uiState.prefs.reviewReverse) {
+                                                Text(
+                                                    text = currentWord.meaning.forLocale(locale),
+                                                    style = MaterialTheme.typography.headlineMedium,
+                                                    color = colors.ink,
+                                                    textAlign = TextAlign.Center
+                                                )
+                                            } else {
+                                                JapaneseReadingText(
+                                                    text = currentWord.kanji,
+                                                    prefs = uiState.prefs,
+                                                    latinOverride = currentWord.romaji,
+                                                    fontSize = 34.sp,
+                                                    fontFamily = NotoSerifJpFamily,
+                                                    centered = true
+                                                )
+                                            }
+                                            Text(
+                                                text = t("showAnswer"),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = colors.accent
+                                            )
+                                        } else {
+                                            JapaneseReadingText(
+                                                text = currentWord.kanji,
+                                                prefs = uiState.prefs,
+                                                latinOverride = currentWord.romaji,
+                                                fontSize = 30.sp,
+                                                fontFamily = NotoSerifJpFamily,
+                                                centered = true
+                                            )
+                                            Text(
+                                                text = currentWord.meaning.forLocale(locale),
+                                                style = MaterialTheme.typography.titleLarge,
+                                                color = colors.accent,
+                                                textAlign = TextAlign.Center
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            // Choice or Type prompt card
+                            KokoroPanel {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        if (uiState.prefs.reviewReverse) {
+                                            Text(
+                                                text = currentWord.meaning.forLocale(locale),
+                                                style = MaterialTheme.typography.headlineMedium,
+                                                color = colors.ink
+                                            )
+                                        } else {
+                                            JapaneseReadingText(
+                                                text = currentWord.kanji,
+                                                prefs = uiState.prefs,
+                                                latinOverride = currentWord.romaji,
+                                                fontSize = 30.sp,
+                                                fontFamily = NotoSerifJpFamily
+                                            )
+                                        }
+                                    }
+                                    if (uiState.prefs.friend != CompanionChoice.HIDE) {
+                                        ChibiSprite(
+                                            friend = uiState.prefs.friend,
+                                            mood = chibiMood,
+                                            charm = uiState.prefs.charm,
+                                            size = 68.dp
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(14.dp))
+
+                                if (uiState.prefs.reviewMode == ReviewMode.CHOICE) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        choices.forEachIndexed { idx, opt ->
+                                            val isSelected = selectedChoiceIndex == idx
+                                            val isCorrect = opt.id == currentWord.id
+                                            val bg = when {
+                                                selectedChoiceIndex != null && isCorrect -> colors.feedbackRight.copy(alpha = 0.14f)
+                                                isSelected && !isCorrect -> colors.feedbackWrong.copy(alpha = 0.14f)
+                                                else -> colors.paperSubtle
+                                            }
+                                            val border = when {
+                                                selectedChoiceIndex != null && isCorrect -> colors.feedbackRight
+                                                isSelected && !isCorrect -> colors.feedbackWrong
+                                                else -> colors.line
+                                            }
                                             Surface(
-                                                shape = RoundedCornerShape(16.dp),
-                                                color = colors.paper,
-                                                border = BorderStroke(1.dp, colors.line),
+                                                shape = RoundedCornerShape(15.dp),
+                                                color = bg,
+                                                border = BorderStroke(1.dp, border),
                                                 modifier = Modifier
                                                     .fillMaxWidth()
-                                                    .heightIn(min = 56.dp)
+                                                    .heightIn(min = 52.dp)
+                                                    .clip(RoundedCornerShape(15.dp))
                                                     .testTag("review_choice_$idx")
-                                                    .clickable {
-                                                        val ok = opt.id == currentWord.id
-                                                        haptics.performHapticFeedback(
-                                                            if (ok) HapticFeedbackType.TextHandleMove else HapticFeedbackType.LongPress
-                                                        )
-                                                        answerResult = ok
+                                                    .clickable(enabled = selectedChoiceIndex == null) {
+                                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                        selectedChoiceIndex = idx
+                                                        revealed = true
                                                     }
                                             ) {
                                                 Box(
-                                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                                                    contentAlignment = Alignment.Center
+                                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                                    contentAlignment = Alignment.CenterStart
                                                 ) {
                                                     if (uiState.prefs.reviewReverse) {
                                                         JapaneseReadingText(
                                                             text = opt.kanji,
                                                             prefs = uiState.prefs,
                                                             latinOverride = opt.romaji,
-                                                            fontSize = 20.sp,
-                                                            centered = true
+                                                            fontSize = 18.sp
                                                         )
                                                     } else {
                                                         Text(
-                                                            text = opt.meaning.forLocale(uiState.prefs.locale),
-                                                            style = MaterialTheme.typography.titleMedium,
-                                                            color = colors.ink,
-                                                            textAlign = TextAlign.Center
+                                                            text = opt.meaning.forLocale(locale),
+                                                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                                                            color = colors.ink
                                                         )
                                                     }
                                                 }
                                             }
                                         }
                                     }
-                                }
-
-                                ReviewMode.TYPE -> {
+                                } else {
+                                    // Type mode
                                     OutlinedTextField(
-                                        value = typedAnswer,
-                                        onValueChange = { typedAnswer = it },
-                                        label = { Text(uiState.t("answer")) },
+                                        value = typedInput,
+                                        onValueChange = { typedInput = it },
                                         singleLine = true,
+                                        placeholder = { Text(t("typePlaceholder")) },
                                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                                        keyboardActions = KeyboardActions(
-                                            onDone = {
-                                                if (typedAnswer.isNotBlank()) {
-                                                    answerResult = SrsScheduler.matchesAnswer(
-                                                        word = currentWord,
-                                                        input = typedAnswer,
-                                                        reverse = uiState.prefs.reviewReverse,
-                                                        locale = uiState.prefs.locale
-                                                    )
-                                                }
+                                        keyboardActions = KeyboardActions(onDone = {
+                                            if (!revealed && typedInput.isNotBlank()) {
+                                                typedMatched = SrsScheduler.matchesAnswer(
+                                                    currentWord, typedInput, uiState.prefs.reviewReverse, locale
+                                                )
+                                                revealed = true
                                             }
-                                        ),
+                                        }),
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .testTag("review_type_input")
                                     )
-                                    KokoroPrimaryButton(
-                                        text = uiState.t("check"),
-                                        enabled = typedAnswer.isNotBlank(),
-                                        testTag = "review_type_check",
-                                        onClick = {
-                                            answerResult = SrsScheduler.matchesAnswer(
-                                                word = currentWord,
-                                                input = typedAnswer,
-                                                reverse = uiState.prefs.reviewReverse,
-                                                locale = uiState.prefs.locale
-                                            )
-                                        }
-                                    )
-                                }
-
-                                ReviewMode.SELF -> {
-                                    KokoroPrimaryButton(
-                                        text = uiState.t("flip"),
-                                        testTag = "review_reveal_button",
-                                        onClick = { answerResult = true }
-                                    )
-                                }
-                            }
-                        } else {
-                            // Feedback + Original Chibi Artwork + Again/Hard/Good/Easy Ratings
-                            val wasRight = answerResult == true
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                ChibiSprite(
-                                    friend = uiState.prefs.friend,
-                                    mood = if (wasRight) ChibiMood.HAPPY else ChibiMood.SUPPORT,
-                                    charm = uiState.prefs.charm,
-                                    size = 76.dp
-                                )
-                                Column(
-                                    modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    if (uiState.prefs.reviewMode != ReviewMode.SELF) {
+                                    Spacer(modifier = Modifier.height(10.dp))
+                                    if (!revealed) {
+                                        KokoroPrimaryButton(
+                                            text = t("check"),
+                                            onClick = {
+                                                typedMatched = SrsScheduler.matchesAnswer(
+                                                    currentWord, typedInput, uiState.prefs.reviewReverse, locale
+                                                )
+                                                revealed = true
+                                            },
+                                            testTag = "review_type_check"
+                                        )
+                                    } else {
                                         Text(
-                                            text = uiState.t(if (wasRight) "right" else "miss"),
-                                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
-                                            color = if (wasRight) colors.feedbackRight else colors.feedbackWrong
+                                            text = if (typedMatched == true) t("correct")
+                                            else "${currentWord.kanji} · ${currentWord.meaning.forLocale(locale)}",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = if (typedMatched == true) colors.feedbackRight else colors.feedbackWrong
                                         )
                                     }
-                                    JapaneseReadingText(
-                                        text = currentWord.kanji,
-                                        prefs = uiState.prefs,
-                                        latinOverride = currentWord.romaji,
-                                        fontSize = 22.sp
-                                    )
-                                    Text(
-                                        text = currentWord.meaning.forLocale(uiState.prefs.locale),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = colors.ink
-                                    )
                                 }
                             }
+                        }
 
-                            if (isFree) {
-                                KokoroPrimaryButton(
-                                    text = uiState.t("next"),
-                                    testTag = "review_free_next",
-                                    onClick = {
-                                        freePracticeQueue = freePracticeQueue?.drop(1)
-                                        sessionTick = System.currentTimeMillis()
+                        // Real-interval grading bar (Again / Hard / Good / Easy)
+                        if (revealed) {
+                            val gradeSpecs = listOf(
+                                Triple(1, "again", colors.feedbackWrong),
+                                Triple(2, "hard", colors.streakAmber),
+                                Triple(3, "good", colors.feedbackRight),
+                                Triple(4, "easy", colors.accent)
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                gradeSpecs.forEach { (score, labelKey, tint) ->
+                                    val previewCard = remember(existingCard, score, nowMs) {
+                                        SrsScheduler.grade(existingCard, currentWord.id, uiState.prefs.reviewReverse, score, nowMs)
                                     }
-                                )
-                            } else {
-                                Text(
-                                    text = uiState.t("grade"),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = colors.soft
-                                )
-                                val gradeItems = listOf(
-                                    1 to "again",
-                                    2 to "hard",
-                                    3 to "good",
-                                    4 to "easy"
-                                )
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    gradeItems.forEach { (score, key) ->
-                                        val enabled = wasRight || score == 1
-                                        Surface(
-                                            shape = RoundedCornerShape(14.dp),
-                                            color = if (score == 1 && !wasRight) colors.tint else colors.paper,
-                                            border = BorderStroke(
-                                                1.dp,
-                                                if (score == 1 && !wasRight) colors.accent else colors.line
-                                            ),
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .heightIn(min = 52.dp)
-                                                .testTag("review_grade_$key")
-                                                .clickable(enabled = enabled) {
-                                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                                    val now = System.currentTimeMillis()
-                                                    onCommitReview(currentWord.id, score)
-                                                    sessionTick = now
-                                                }
+                                    val intervalText = formatIntervalPreview(previewCard.dueAt - nowMs, locale)
+                                    Surface(
+                                        shape = RoundedCornerShape(16.dp),
+                                        color = tint.copy(alpha = 0.13f),
+                                        border = BorderStroke(1.dp, tint.copy(alpha = 0.55f)),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .heightIn(min = 60.dp)
+                                            .clip(RoundedCornerShape(16.dp))
+                                            .testTag("review_grade_$score")
+                                            .clickable { submitGrade(currentWord, score) }
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(2.dp)
                                         ) {
-                                            Box(
-                                                contentAlignment = Alignment.Center,
-                                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 10.dp)
-                                            ) {
-                                                Text(
-                                                    text = uiState.t(key),
-                                                    style = MaterialTheme.typography.labelMedium.copy(
-                                                        fontWeight = FontWeight.ExtraBold
-                                                    ),
-                                                    color = when {
-                                                        !enabled -> colors.soft.copy(alpha = 0.4f)
-                                                        score == 1 -> colors.feedbackWrong
-                                                        score == 3 || score == 4 -> colors.feedbackRight
-                                                        else -> colors.ink
-                                                    },
-                                                    textAlign = TextAlign.Center,
-                                                    maxLines = 1
-                                                )
-                                            }
+                                            Text(
+                                                text = t(labelKey),
+                                                style = MaterialTheme.typography.labelLarge,
+                                                color = tint,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Text(
+                                                text = intervalText,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = colors.soft,
+                                                maxLines = 1
+                                            )
                                         }
                                     }
                                 }
                             }
-                        }
-                    }
-                }
-            } else {
-                // Review queue finished state
-                KokoroPanel {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        ChibiSprite(
-                            friend = uiState.prefs.friend,
-                            mood = ChibiMood.WIN,
-                            charm = uiState.prefs.charm,
-                            size = 92.dp
-                        )
-                        Text(
-                            text = uiState.t("finished"),
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = colors.ink,
-                            textAlign = TextAlign.Center
-                        )
-                        if (nextDueAt != null) {
-                            val formatted = remember(nextDueAt) {
-                                DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
-                                    .format(Date(nextDueAt))
-                            }
-                            Text(
-                                text = "${uiState.t("later")} · $formatted",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = colors.soft,
-                                textAlign = TextAlign.Center
+                        } else if (uiState.prefs.reviewMode == ReviewMode.SELF) {
+                            KokoroPrimaryButton(
+                                text = t("showAnswer"),
+                                onClick = { revealed = true },
+                                testTag = "review_show_answer"
                             )
                         }
-                        KokoroPrimaryButton(
-                            text = uiState.t("home"),
-                            onClick = onNavigateHome,
-                            modifier = Modifier.widthIn(max = 260.dp)
-                        )
                     }
                 }
             }
+        }
 
-            // Free practice / Scheduled toggle
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = colors.card,
-                border = BorderStroke(1.dp, colors.line),
+        // Honest experimental scheduler notice
+        item(key = "review_notice") {
+            Text(
+                text = t("srsExperimentalNote"),
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.soft,
+                textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .testTag("review_toggle_free_mode")
-                    .clickable {
-                        freePracticeQueue = if (isFree) null else words
-                        sessionTick = System.currentTimeMillis()
-                    }
-            ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.padding(12.dp)
-                ) {
-                    Text(
-                        text = uiState.t(if (isFree) "schedule" else "free"),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = colors.accent
-                    )
-                }
-            }
-
-            // Expandable Review History
-            if (uiState.reviewEvents.isNotEmpty()) {
-                KokoroPanel(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)) {
-                    Column {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .clickable { showHistory = !showHistory },
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "${uiState.t("history")} · ${uiState.reviewEvents.size}",
-                                style = MaterialTheme.typography.titleSmall,
-                                color = colors.accent
-                            )
-                            Icon(
-                                imageVector = if (showHistory) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                                contentDescription = null,
-                                tint = colors.accent
-                            )
-                        }
-                        AnimatedVisibility(visible = showHistory) {
-                            val wordsById = remember(uiState.allWords) { uiState.allWords.associateBy { it.id } }
-                            val gradeKeys = listOf("again", "hard", "good", "easy")
-                            val fmt = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
-                            Column {
-                                uiState.reviewEvents.take(25).forEach { ev ->
-                                    HorizontalDivider(color = colors.line)
-                                    val w = wordsById[ev.wordId]
-                                    val dirKey = if (ev.cardKey.startsWith("r:")) "reverse" else "forward"
-                                    val gradeKey = gradeKeys.getOrElse(ev.grade - 1) { "good" }
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 8.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = "${w?.kanji ?: ev.wordId} · ${uiState.t(dirKey)}",
-                                                style = MaterialTheme.typography.titleSmall,
-                                                color = colors.ink
-                                            )
-                                            Text(
-                                                text = "${fmt.format(Date(ev.reviewedAt))} → ${fmt.format(Date(ev.nextDueAt))}",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = colors.soft
-                                            )
-                                        }
-                                        Text(
-                                            text = uiState.t(gradeKey),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = if (ev.grade == 1) colors.feedbackWrong else colors.feedbackRight
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
+                    .widthIn(max = 680.dp)
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+            )
         }
     }
 }
 
 @Composable
-private fun <T> SegmentedSwitchRow(
-    options: List<Pair<T, String>>,
-    selected: T,
-    onSelect: (T) -> Unit
+private fun ReviewSessionSummaryCard(
+    uiState: KokoroUiState,
+    sessionReviewed: Int,
+    sessionGoodOrEasy: Int,
+    trickyWords: List<VocabWord>,
+    nextDueMs: Long?,
+    nowMs: Long,
+    onRetryTricky: () -> Unit,
+    onNavigateHome: () -> Unit
 ) {
     val colors = KokoroThemeTokens.colors
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(colors.paper)
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        options.forEach { (value, label) ->
-            val active = value == selected
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = if (active) colors.action else Color.Transparent,
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp)
-                    .clickable { onSelect(value) }
-            ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp)
+    val t = uiState::t
+    val accuracy = if (sessionReviewed == 0) 100 else ((100f * sessionGoodOrEasy) / sessionReviewed).roundToInt()
+
+    KokoroPanel {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (uiState.prefs.friend != CompanionChoice.HIDE) {
+                ChibiSprite(
+                    friend = uiState.prefs.friend,
+                    mood = ChibiMood.WIN,
+                    charm = uiState.prefs.charm,
+                    size = 92.dp
+                )
+            }
+            Text(
+                text = if (sessionReviewed > 0) t("sessionSummary") else t("allCaughtUp"),
+                style = MaterialTheme.typography.headlineSmall,
+                color = colors.ink,
+                textAlign = TextAlign.Center
+            )
+
+            if (sessionReviewed > 0) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    SummaryStatPill(
+                        label = t("cardsReviewed"),
+                        value = "$sessionReviewed",
+                        modifier = Modifier.weight(1f)
+                    )
+                    SummaryStatPill(
+                        label = t("accuracy"),
+                        value = "$accuracy%",
+                        modifier = Modifier.weight(1f)
+                    )
+                    SummaryStatPill(
+                        label = t("hardWords"),
+                        value = "${trickyWords.size}",
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+
+            if (nextDueMs != null && nextDueMs > nowMs) {
+                Text(
+                    text = "${t("nextDue")}: ${formatIntervalPreview(nextDueMs - nowMs, uiState.prefs.locale)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.soft
+                )
+            }
+
+            if (trickyWords.isNotEmpty()) {
+                KokoroPrimaryButton(
+                    text = "${t("retryMistakes")} (${trickyWords.size})",
+                    icon = KokoroIcons.Refresh,
+                    onClick = onRetryTricky,
+                    testTag = "review_retry_mistakes"
+                )
+            }
+
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = colors.paperSubtle,
+                border = BorderStroke(1.dp, colors.line),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 50.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .testTag("review_back_home")
+                    .clickable(onClick = onNavigateHome)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
                     Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                        color = if (active) Color.White else colors.ink,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2
+                        text = t("home"),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.ink
                     )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SummaryStatPill(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    val colors = KokoroThemeTokens.colors
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = colors.paperSubtle,
+        border = BorderStroke(1.dp, colors.line),
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier.padding(vertical = 10.dp, horizontal = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleLarge,
+                color = colors.accent
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.soft,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+private fun formatIntervalPreview(deltaMs: Long, locale: KokoroLocale): String {
+    val minutes = (deltaMs / 60_000L).coerceAtLeast(1L)
+    if (minutes < 60L) {
+        return when (locale) {
+            KokoroLocale.RU -> "${minutes}м"
+            KokoroLocale.UZ -> "${minutes}d"
+            KokoroLocale.EN -> "${minutes}m"
+        }
+    }
+    val hours = minutes / 60L
+    if (hours < 24L) {
+        return when (locale) {
+            KokoroLocale.RU -> "${hours}ч"
+            KokoroLocale.UZ -> "${hours}s"
+            KokoroLocale.EN -> "${hours}h"
+        }
+    }
+    val days = (hours / 24L).coerceAtLeast(1L)
+    return when (locale) {
+        KokoroLocale.RU -> "${days}д"
+        KokoroLocale.UZ -> "${days}k"
+        KokoroLocale.EN -> "${days}d"
     }
 }

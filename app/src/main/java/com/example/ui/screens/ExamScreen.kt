@@ -17,17 +17,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Headphones
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,451 +31,554 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
+import com.example.data.AudioPlaybackState
+import com.example.data.CompanionChoice
 import com.example.data.ExamCatalog
 import com.example.ui.ExamAttemptState
 import com.example.ui.KokoroUiState
+import com.example.ui.components.ChibiMood
+import com.example.ui.components.ChibiSprite
+import com.example.ui.components.JapaneseReadingText
 import com.example.ui.components.KokoroBannerHeader
 import com.example.ui.components.KokoroPanel
 import com.example.ui.components.KokoroPrimaryButton
+import com.example.ui.components.RinAudioPlayerBar
+import com.example.ui.theme.KokoroIcons
 import com.example.ui.theme.KokoroThemeTokens
-import com.example.ui.theme.NotoSansJpFamily
+import com.example.ui.theme.NotoSerifJpFamily
 import kotlinx.coroutines.delay
-import kotlin.math.ceil
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ExamScreen(
     uiState: KokoroUiState,
     attempt: ExamAttemptState?,
+    audioState: AudioPlaybackState,
     onStart: () -> Unit,
-    onAnswer: (questionIndex: Int, choiceIndex: Int) -> Unit,
+    onAnswer: (Int, Int) -> Unit,
     onNavigateIndex: (Int) -> Unit,
     onSubmit: () -> Unit,
-    modifier: Modifier = Modifier
+    onToggleAudio: (String) -> Unit,
+    onReplayAudio: (String) -> Unit,
+    onSetAudioSpeed: (Float) -> Unit
 ) {
     val colors = KokoroThemeTokens.colors
-    val haptics = LocalHapticFeedback.current
+    val t = uiState::t
+    val locale = uiState.prefs.locale
+    val haptic = LocalHapticFeedback.current
+
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
-
-    val secondsLeft = if (attempt != null) {
-        maxOf(0, ceil((attempt.deadlineMs - nowMs) / 1000.0).toInt())
-    } else 0
-    val isRunning = attempt != null && !attempt.submitted && secondsLeft > 0
-
-    LaunchedEffect(isRunning) {
-        while (isRunning) {
-            delay(500L)
-            nowMs = System.currentTimeMillis()
-        }
-    }
-
-    val questions = ExamCatalog.questions
-    val sectionScores = remember(attempt?.answers) {
-        ExamCatalog.sections.map { section ->
-            val items = questions.mapIndexedNotNull { idx, q ->
-                if (q.section == section) (attempt?.answers?.getOrNull(idx) == q.answer) else null
+    LaunchedEffect(attempt?.deadlineMs, attempt?.submitted) {
+        if (attempt != null && !attempt.submitted) {
+            while (true) {
+                nowMs = System.currentTimeMillis()
+                if (nowMs >= attempt.deadlineMs) {
+                    onSubmit()
+                    break
+                }
+                delay(500L)
             }
-            Triple(section, items.count { it }, items.size)
         }
     }
-    val totalScore = sectionScores.sumOf { it.second }
-    val expandedDetails = remember(attempt) { mutableStateMapOf<Int, Boolean>() }
 
-    Column(
-        modifier = modifier
+    LazyColumn(
+        modifier = Modifier
             .fillMaxSize()
-            .background(colors.paper)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 18.dp, vertical = 14.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .background(colors.paper),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .widthIn(max = 780.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            KokoroBannerHeader(
-                eyebrow = uiState.t("unofficialBadge"),
-                trailingBadge = if (isRunning) formatTimer(secondsLeft) else "N5",
-                title = "${uiState.t("exam")} N5",
-                subtitle = uiState.t("examDuration")
-            )
+        if (attempt == null) {
+            // Landing screen + past exam history
+            item(key = "exam_landing") {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 680.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    KokoroBannerHeader(
+                        drawableRes = R.drawable.art_fuji,
+                        eyebrow = t("unofficialBadge"),
+                        title = t("exam"),
+                        subtitle = t("examIntro"),
+                        height = 162.dp
+                    )
 
-            KokoroPanel(shape = RoundedCornerShape(24.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    if (attempt == null || !isRunning) {
-                        // Start / Results Screen
-                        if (attempt != null) {
-                            val timePrefix = if (!attempt.submitted) "${uiState.t("examTime")} · " else ""
-                            Text(
-                                text = uiState.t("examDone"),
-                                style = MaterialTheme.typography.headlineMedium,
-                                color = colors.ink
-                            )
-                            Text(
-                                text = "$timePrefix$totalScore / ${questions.size}",
-                                style = MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp),
-                                color = colors.accent,
-                                modifier = Modifier.testTag("exam_final_score")
-                            )
-                        } else {
-                            Text(
-                                text = uiState.t("examInfo"),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = colors.ink
-                            )
-                        }
-
-                        // 4 Skill Section Breakdown
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            sectionScores.chunked(2).forEach { rowPair ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    KokoroPanel {
+                        Text(
+                            text = t("examIntro"),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.ink
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            ExamCatalog.sections.forEach { sec ->
+                                Surface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = colors.paperSubtle,
+                                    border = BorderStroke(1.dp, colors.line)
                                 ) {
-                                    rowPair.forEach { (section, score, total) ->
-                                        Surface(
-                                            shape = RoundedCornerShape(14.dp),
-                                            color = colors.paper,
-                                            border = BorderStroke(1.dp, colors.line),
-                                            modifier = Modifier.weight(1f)
-                                        ) {
-                                            Row(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                                                horizontalArrangement = Arrangement.SpaceBetween,
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Text(
-                                                    text = uiState.t(section),
-                                                    style = MaterialTheme.typography.titleSmall,
-                                                    color = colors.ink
-                                                )
-                                                Text(
-                                                    text = if (attempt != null) "$score / $total" else "$total",
-                                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
-                                                    color = colors.accent
-                                                )
-                                            }
-                                        }
-                                    }
+                                    Text(
+                                        text = "${t("sec_$sec")} · 3",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = colors.ink,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                                    )
                                 }
                             }
                         }
-
-                        Text(
-                            text = "${uiState.t("draft")} · Rin · elevenlabs.io",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.soft
-                        )
-
+                        Spacer(modifier = Modifier.height(14.dp))
                         KokoroPrimaryButton(
-                            text = uiState.t(if (attempt != null) "retry" else "examStart"),
-                            testTag = "exam_start_button",
-                            onClick = {
-                                nowMs = System.currentTimeMillis()
-                                onStart()
-                            }
+                            text = t("startExam"),
+                            icon = KokoroIcons.Play,
+                            onClick = onStart,
+                            testTag = "exam_start_button"
                         )
+                    }
 
-                        // Detailed review explanations after completion
-                        if (attempt != null) {
-                            Spacer(modifier = Modifier.height(4.dp))
-                            questions.forEachIndexed { idx, q ->
-                                val userChoice = attempt.answers.getOrElse(idx) { -1 }
-                                val ok = userChoice == q.answer
-                                val open = expandedDetails[idx] ?: !ok
-                                HorizontalDivider(color = colors.line)
-                                Column {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .heightIn(min = 48.dp)
-                                            .clickable { expandedDetails[idx] = !open }
-                                            .padding(vertical = 8.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
+                    if (uiState.examHistory.isNotEmpty()) {
+                        KokoroPanel {
+                            Text(
+                                text = t("examHistory"),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = colors.ink
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            val dateFmt = remember { SimpleDateFormat("dd MMM, HH:mm", Locale.getDefault()) }
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                uiState.examHistory.take(5).forEach { entry ->
+                                    Surface(
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = colors.paperSubtle,
+                                        border = BorderStroke(1.dp, colors.line),
+                                        modifier = Modifier.fillMaxWidth()
                                     ) {
-                                        Text(
-                                            text = "${idx + 1}. ${uiState.t(q.section)} · ${if (ok) "1/1" else "0/1"}",
-                                            style = MaterialTheme.typography.titleSmall,
-                                            color = if (ok) colors.feedbackRight else colors.feedbackWrong
-                                        )
-                                        Icon(
-                                            imageVector = if (open) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                                            contentDescription = null,
-                                            tint = colors.soft
-                                        )
-                                    }
-                                    AnimatedVisibility(visible = open) {
-                                        Column(
-                                            modifier = Modifier.padding(bottom = 12.dp),
-                                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text(
-                                                text = q.prompt,
-                                                fontFamily = NotoSansJpFamily,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 17.sp,
-                                                color = colors.ink
-                                            )
-                                            if (q.transcript != null) {
-                                                Text(
-                                                    text = "${uiState.t("transcript")}: ${q.transcript} (Rin · elevenlabs.io)",
-                                                    fontFamily = NotoSansJpFamily,
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = colors.soft
-                                                )
-                                            }
-                                            Text(
-                                                text = "${uiState.t("examYours")} · ${q.choices.getOrNull(userChoice) ?: "—"}",
-                                                style = MaterialTheme.typography.bodyMedium,
+                                                text = dateFmt.format(Date(entry.completedAt)),
+                                                style = MaterialTheme.typography.bodySmall,
                                                 color = colors.soft
                                             )
                                             Text(
-                                                text = "${uiState.t("examRight")} · ${q.choices[q.answer]}",
-                                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                                color = colors.feedbackRight
-                                            )
-                                            Text(
-                                                text = q.explanation(uiState.prefs.locale),
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = colors.ink
+                                                text = "${entry.score} / ${entry.total}",
+                                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                                color = if (entry.score * 2 >= entry.total) colors.feedbackRight else colors.accent
                                             )
                                         }
                                     }
                                 }
                             }
                         }
-                    } else {
-                        // Active Exam Question or Pre-Submit Review Grid
-                        val currentIdx = attempt.index
-                        val currentQ = questions.getOrNull(currentIdx)
+                    }
+                }
+            }
+        } else if (attempt.submitted) {
+            // Results & Full Breakdown
+            val total = ExamCatalog.questions.size
+            val correctCount = ExamCatalog.questions.indices.count { i ->
+                attempt.answers.getOrNull(i) == ExamCatalog.questions[i].answer
+            }
+            item(key = "exam_results") {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 680.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    KokoroPanel {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            if (uiState.prefs.friend != CompanionChoice.HIDE) {
+                                ChibiSprite(
+                                    friend = uiState.prefs.friend,
+                                    mood = if (correctCount >= 8) ChibiMood.WIN else ChibiMood.SUPPORT,
+                                    charm = uiState.prefs.charm,
+                                    size = 86.dp
+                                )
+                            }
+                            Text(
+                                text = "$correctCount / $total",
+                                fontFamily = NotoSerifJpFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 36.sp,
+                                color = colors.accent
+                            )
+                            Text(
+                                text = t("examResultSub"),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.soft,
+                                textAlign = TextAlign.Center
+                            )
 
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                ExamCatalog.sections.forEach { sec ->
+                                    val idxs = ExamCatalog.questions.indices.filter { ExamCatalog.questions[it].section == sec }
+                                    val secCorrect = idxs.count { attempt.answers.getOrNull(it) == ExamCatalog.questions[it].answer }
+                                    Surface(
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = colors.paperSubtle,
+                                        border = BorderStroke(1.dp, colors.line),
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally
+                                        ) {
+                                            Text(
+                                                text = "$secCorrect/${idxs.size}",
+                                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
+                                                color = if (secCorrect == idxs.size) colors.feedbackRight else colors.ink
+                                            )
+                                            Text(
+                                                text = t("sec_$sec"),
+                                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                                color = colors.soft,
+                                                maxLines = 1
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(4.dp))
+                            KokoroPrimaryButton(
+                                text = t("retakeExam"),
+                                icon = KokoroIcons.Refresh,
+                                onClick = onStart,
+                                testTag = "exam_retake_button"
+                            )
+                        }
+                    }
+
+                    // Detailed question-by-question review
+                    KokoroPanel {
+                        Text(
+                            text = t("explanation"),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = colors.ink
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            ExamCatalog.questions.forEachIndexed { idx, q ->
+                                val chosen = attempt.answers.getOrNull(idx) ?: -1
+                                val ok = chosen == q.answer
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(
+                                            text = "Q${idx + 1} · ${t("sec_${q.section}")}",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = colors.soft
+                                        )
+                                        Text(
+                                            text = if (ok) t("correct") else q.choices[q.answer],
+                                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                            color = if (ok) colors.feedbackRight else colors.feedbackWrong
+                                        )
+                                    }
+                                    Text(
+                                        text = q.prompt,
+                                        fontFamily = NotoSerifJpFamily,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 16.sp,
+                                        color = colors.ink
+                                    )
+                                    Text(
+                                        text = q.explanation(locale),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.soft
+                                    )
+                                    if (idx < ExamCatalog.questions.lastIndex) {
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        HorizontalDivider(color = colors.line)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            // Active Exam Session
+            val remainingMs = (attempt.deadlineMs - nowMs).coerceAtLeast(0L)
+            val mins = (remainingMs / 60_000L).toInt()
+            val secs = ((remainingMs / 1_000L) % 60L).toInt()
+            val qIndex = attempt.index.coerceIn(0, ExamCatalog.questions.lastIndex)
+            val question = ExamCatalog.questions[qIndex]
+            val selected = attempt.answers.getOrElse(qIndex) { -1 }
+
+            item(key = "exam_active") {
+                var showTranscript by remember(qIndex) { mutableStateOf(false) }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 680.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    if (attempt.restoredFromDisk) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = colors.tint,
+                            border = BorderStroke(1.dp, colors.accent.copy(alpha = 0.5f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = KokoroIcons.Info,
+                                    contentDescription = null,
+                                    tint = colors.accent,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = t("examRestored"),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = colors.accent
+                                )
+                            }
+                        }
+                    }
+
+                    // Timer + section pill + question dot jump strip
+                    KokoroPanel(padding = PaddingValues(14.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            Surface(
+                                shape = RoundedCornerShape(999.dp),
+                                color = colors.tint
+                            ) {
+                                Text(
+                                    text = "${t("sec_${question.section}")} · ${qIndex + 1}/${ExamCatalog.questions.size}",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                    color = colors.accent,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                )
+                            }
                             Text(
-                                text = if (currentQ != null) {
-                                    "${uiState.t(currentQ.section)} · ${currentIdx + 1}/${questions.size}"
-                                } else {
-                                    uiState.t("examSend")
-                                },
-                                style = MaterialTheme.typography.titleLarge,
-                                color = colors.ink
-                            )
-                            Text(
-                                text = formatTimer(secondsLeft),
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
-                                color = if (secondsLeft <= 60) colors.feedbackWrong else colors.accent,
-                                modifier = Modifier.testTag("exam_timer")
+                                text = "%02d:%02d".format(mins, secs),
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                color = if (remainingMs < 60_000L) colors.feedbackWrong else colors.ink
                             )
                         }
 
-                        LinearProgressIndicator(
-                            progress = { currentIdx.toFloat() / questions.size.toFloat() },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(7.dp)
-                                .clip(RoundedCornerShape(8.dp)),
-                            color = colors.accent,
-                            trackColor = colors.line,
-                            strokeCap = StrokeCap.Round
-                        )
+                        Spacer(modifier = Modifier.height(10.dp))
 
-                        if (currentQ != null) {
-                            Text(
-                                text = currentQ.prompt,
-                                fontFamily = NotoSansJpFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 21.sp,
-                                lineHeight = 32.sp,
-                                color = colors.ink,
-                                modifier = Modifier.testTag("exam_question_prompt")
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            ExamCatalog.questions.indices.forEach { idx ->
+                                val answered = attempt.answers.getOrElse(idx) { -1 } >= 0
+                                val isCur = idx == qIndex
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(8.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            when {
+                                                isCur -> colors.action
+                                                answered -> colors.feedbackRight
+                                                else -> colors.paperSubtle
+                                            }
+                                        )
+                                        .clickable { onNavigateIndex(idx) }
+                                )
+                            }
+                        }
+                    }
+
+                    // Question Card
+                    KokoroPanel {
+                        if (question.audioKey != null) {
+                            RinAudioPlayerBar(
+                                audioKey = question.audioKey,
+                                audioState = audioState,
+                                t = t,
+                                onTogglePlay = onToggleAudio,
+                                onReplay = onReplayAudio,
+                                onSetSpeed = onSetAudioSpeed
                             )
-
-                            if (currentQ.audioKey != null && currentQ.transcript != null) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            if (!question.transcript.isNullOrBlank()) {
                                 Surface(
-                                    shape = RoundedCornerShape(14.dp),
-                                    color = colors.tint,
-                                    modifier = Modifier.fillMaxWidth()
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = colors.paperSubtle,
+                                    border = BorderStroke(1.dp, colors.line),
+                                    modifier = Modifier
+                                        .heightIn(min = 48.dp)
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .testTag("exam_toggle_transcript")
+                                        .clickable { showTranscript = !showTranscript }
                                 ) {
-                                    Column(
-                                        modifier = Modifier.padding(14.dp),
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    Box(
+                                        modifier = Modifier.padding(horizontal = 14.dp),
+                                        contentAlignment = Alignment.Center
                                     ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.Headphones,
-                                                contentDescription = null,
-                                                tint = colors.accent
-                                            )
-                                            Text(
-                                                text = "Rin · elevenlabs.io · ${currentQ.audioKey}.mp3",
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = colors.accent
+                                        Text(
+                                            text = if (showTranscript) t("hideTranscript") else t("showTranscript"),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = colors.accent
+                                        )
+                                    }
+                                }
+                                AnimatedVisibility(visible = showTranscript) {
+                                    Surface(
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = colors.paperSubtle,
+                                        border = BorderStroke(1.dp, colors.line),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(top = 8.dp)
+                                    ) {
+                                        Box(modifier = Modifier.padding(12.dp)) {
+                                            JapaneseReadingText(
+                                                text = question.transcript,
+                                                prefs = uiState.prefs,
+                                                fontSize = 18.sp,
+                                                fontFamily = NotoSerifJpFamily
                                             )
                                         }
-                                        Text(
-                                            text = uiState.t("examListenDeferred"),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = colors.soft
+                                    }
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(12.dp))
+                        }
+
+                        JapaneseReadingText(
+                            text = question.prompt,
+                            prefs = uiState.prefs,
+                            fontSize = 21.sp,
+                            fontFamily = NotoSerifJpFamily
+                        )
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            question.choices.forEachIndexed { idx, choice ->
+                                val isPicked = selected == idx
+                                Surface(
+                                    shape = RoundedCornerShape(15.dp),
+                                    color = if (isPicked) colors.tint else colors.paperSubtle,
+                                    border = BorderStroke(
+                                        if (isPicked) 1.5.dp else 1.dp,
+                                        if (isPicked) colors.accent else colors.line
+                                    ),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 52.dp)
+                                        .clip(RoundedCornerShape(15.dp))
+                                        .testTag("exam_choice_$idx")
+                                        .clickable {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            onAnswer(qIndex, idx)
+                                        }
+                                ) {
+                                    Box(
+                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                        contentAlignment = Alignment.CenterStart
+                                    ) {
+                                        JapaneseReadingText(
+                                            text = choice,
+                                            prefs = uiState.prefs,
+                                            fontSize = 18.sp
                                         )
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            if (qIndex > 0) {
+                                Surface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = colors.paperSubtle,
+                                    border = BorderStroke(1.dp, colors.line),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 52.dp)
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .testTag("exam_prev_button")
+                                        .clickable { onNavigateIndex(qIndex - 1) }
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
                                         Text(
-                                            text = currentQ.transcript,
-                                            fontFamily = NotoSansJpFamily,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 18.sp,
+                                            text = t("prev"),
+                                            style = MaterialTheme.typography.labelLarge,
                                             color = colors.ink
                                         )
                                     }
                                 }
                             }
-
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                currentQ.choices.forEachIndexed { choiceIdx, choiceText ->
-                                    val selected = attempt.answers[currentIdx] == choiceIdx
-                                    Surface(
-                                        shape = RoundedCornerShape(14.dp),
-                                        color = if (selected) colors.tint else colors.paper,
-                                        border = BorderStroke(
-                                            if (selected) 2.dp else 1.dp,
-                                            if (selected) colors.accent else colors.line
-                                        ),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .heightIn(min = 54.dp)
-                                            .testTag("exam_choice_$choiceIdx")
-                                            .clickable {
-                                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                                onAnswer(currentIdx, choiceIdx)
-                                            }
-                                    ) {
-                                        Box(
-                                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
-                                        ) {
-                                            Text(
-                                                text = choiceText,
-                                                fontFamily = NotoSansJpFamily,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 19.sp,
-                                                color = colors.ink
-                                            )
-                                        }
-                                    }
-                                }
+                            if (qIndex < ExamCatalog.questions.lastIndex) {
+                                KokoroPrimaryButton(
+                                    text = t("next"),
+                                    icon = KokoroIcons.ArrowForward,
+                                    onClick = { onNavigateIndex(qIndex + 1) },
+                                    testTag = "exam_next_button",
+                                    modifier = Modifier.weight(1.3f)
+                                )
+                            } else {
+                                KokoroPrimaryButton(
+                                    text = t("submitExam"),
+                                    icon = KokoroIcons.Check,
+                                    onClick = onSubmit,
+                                    testTag = "exam_submit_button",
+                                    modifier = Modifier.weight(1.3f)
+                                )
                             }
-                        } else {
-                            // Review unanswered grid before final submit
-                            val missed = attempt.answers.count { it == -1 }
-                            Text(
-                                text = "${uiState.t("examLeft")} · $missed",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.ink
-                            )
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                attempt.answers.forEachIndexed { idx, ans ->
-                                    val answered = ans != -1
-                                    Surface(
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = if (answered) colors.tint else colors.paper,
-                                        border = BorderStroke(
-                                            1.dp,
-                                            if (answered) colors.accent else colors.line
-                                        ),
-                                        modifier = Modifier
-                                            .heightIn(min = 48.dp)
-                                            .widthIn(min = 66.dp)
-                                            .clickable { onNavigateIndex(idx) }
-                                    ) {
-                                        Box(
-                                            contentAlignment = Alignment.Center,
-                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
-                                        ) {
-                                            Text(
-                                                text = "${idx + 1} ${if (answered) "✓" else "—"}",
-                                                style = MaterialTheme.typography.labelLarge,
-                                                color = if (answered) colors.accent else colors.soft
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        // Previous / Next / Submit navigation row
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = colors.paper,
-                                border = BorderStroke(1.dp, colors.line),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = 50.dp)
-                                    .clickable(enabled = currentIdx > 0) {
-                                        onNavigateIndex(currentIdx - 1)
-                                    }
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Text(
-                                        text = uiState.t("examPrev"),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = if (currentIdx > 0) colors.ink else colors.soft.copy(alpha = 0.45f)
-                                    )
-                                }
-                            }
-
-                            KokoroPrimaryButton(
-                                text = when {
-                                    currentQ == null -> uiState.t("examSend")
-                                    currentIdx == questions.lastIndex -> uiState.t("examCheck")
-                                    else -> uiState.t("next")
-                                },
-                                testTag = "exam_next_or_submit",
-                                onClick = {
-                                    if (currentQ != null) onNavigateIndex(currentIdx + 1)
-                                    else onSubmit()
-                                },
-                                modifier = Modifier.weight(1.3f)
-                            )
                         }
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.height(12.dp))
         }
     }
-}
-
-private fun formatTimer(totalSeconds: Int): String {
-    val m = totalSeconds / 60
-    val s = totalSeconds % 60
-    return "${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}"
 }

@@ -4,29 +4,45 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.data.AttemptLogEntity
+import com.example.data.AudioPlaybackState
 import com.example.data.CompanionCharm
 import com.example.data.CompanionChoice
 import com.example.data.CourseData
 import com.example.data.ExamCatalog
+import com.example.data.ExamHistoryEntity
 import com.example.data.KokoroRepository
 import com.example.data.Lesson
+import com.example.data.MutationReward
 import com.example.data.QuestionCreditEntity
 import com.example.data.ReviewEventEntity
 import com.example.data.ReviewMode
+import com.example.data.RinAudioPlayer
 import com.example.data.SrsCardEntity
+import com.example.data.UnlockedAchievementEntity
 import com.example.data.UserPrefs
 import com.example.data.VocabWord
+import com.example.data.XpLedgerEntity
+import com.example.domain.CompanionDialogueEngine
+import com.example.domain.CompanionTrigger
+import com.example.domain.DayAtmosphere
+import com.example.domain.GamificationEngine
+import com.example.domain.KokoroAchievement
 import com.example.domain.LessonStats
+import com.example.domain.LevelInfo
 import com.example.domain.ProgressCalculator
 import com.example.domain.SrsScheduler
+import com.example.domain.StreakStats
 import com.example.i18n.KokoroLocale
 import com.example.i18n.KokoroStrings
+import com.example.ui.components.ChibiMood
 import com.example.ui.theme.KokoroAccent
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -35,7 +51,17 @@ data class ExamAttemptState(
     val deadlineMs: Long,
     val index: Int = 0,
     val answers: List<Int> = List(ExamCatalog.questions.size) { -1 },
-    val submitted: Boolean = false
+    val submitted: Boolean = false,
+    val restoredFromDisk: Boolean = false
+)
+
+data class CompanionInteractionState(
+    val trigger: CompanionTrigger = CompanionTrigger.TIME_OF_DAY,
+    val seed: Int = 0,
+    val lastVariantIndex: Int = -1,
+    val mood: ChibiMood = ChibiMood.HAPPY,
+    val rewardXpBanner: Int? = null,
+    val rewardAchievement: KokoroAchievement? = null
 )
 
 data class KokoroUiState(
@@ -47,6 +73,11 @@ data class KokoroUiState(
     val bookmarkedWordIds: Set<String> = emptySet(),
     val srsCardsByKey: Map<String, SrsCardEntity> = emptyMap(),
     val reviewEvents: List<ReviewEventEntity> = emptyList(),
+    val xpLedger: List<XpLedgerEntity> = emptyList(),
+    val unlockedAchievements: List<UnlockedAchievementEntity> = emptyList(),
+    val examHistory: List<ExamHistoryEntity> = emptyList(),
+    val atmosphere: DayAtmosphere = DayAtmosphere.current(),
+    val companionState: CompanionInteractionState = CompanionInteractionState(),
     val isLoaded: Boolean = false
 ) {
     val lessons: List<Lesson> get() = course.lessons
@@ -58,7 +89,36 @@ data class KokoroUiState(
         get() = srsCardsByKey.values.map { it.wordId }.toSet()
 
     val hasAnyProgress: Boolean
-        get() = creditsByQuestionId.isNotEmpty() || reviewEvents.isNotEmpty()
+        get() = creditsByQuestionId.isNotEmpty() || reviewEvents.isNotEmpty() || xpLedger.isNotEmpty()
+
+    val totalXp: Int
+        get() = xpLedger.sumOf { it.xp }
+
+    val levelInfo: LevelInfo
+        get() = GamificationEngine.levelForXp(totalXp)
+
+    val streak: StreakStats
+        get() = GamificationEngine.computeStreak(attempts, reviewEvents, xpLedger)
+
+    val unlockedAchievementIds: Set<String>
+        get() = unlockedAchievements.map { it.achievementId }.toSet()
+
+    val completedWritingKana: Set<String>
+        get() = xpLedger.asSequence()
+            .map { it.eventKey }
+            .filter { it.startsWith("writing:") }
+            .map { it.removePrefix("writing:") }
+            .toSet()
+
+    val companionBubbleText: String
+        get() = CompanionDialogueEngine.pick(
+            companion = prefs.friend,
+            trigger = companionState.trigger,
+            locale = prefs.locale,
+            seed = companionState.seed,
+            atmosphere = atmosphere,
+            lastIndex = companionState.lastVariantIndex
+        ).text
 
     fun statsFor(lesson: Lesson): LessonStats =
         ProgressCalculator.lessonStats(lesson, creditsByQuestionId, reviewedWordIds)
@@ -70,10 +130,13 @@ data class KokoroUiState(
 }
 
 class KokoroViewModel(
-    private val repository: KokoroRepository
+    private val repository: KokoroRepository,
+    private val audioPlayer: RinAudioPlayer? = null
 ) : ViewModel() {
 
     private val course: CourseData = repository.getCourse()
+    private val _atmosphere = MutableStateFlow(DayAtmosphere.current())
+    private val _companionState = MutableStateFlow(CompanionInteractionState())
 
     private val baseFlow = combine(
         repository.prefs,
@@ -91,9 +154,28 @@ class KokoroViewModel(
         Triple(bookmarks, cards, events)
     }
 
-    val uiState: StateFlow<KokoroUiState> = combine(baseFlow, studyFlow) { base, study ->
+    private val gamificationFlow = combine(
+        repository.xpLedger,
+        repository.unlockedAchievements,
+        repository.examHistory
+    ) { xp, achs, exams ->
+        Triple(xp, achs, exams)
+    }
+
+    private val liveFlow = combine(_atmosphere, _companionState) { atmo, comp ->
+        atmo to comp
+    }
+
+    val uiState: StateFlow<KokoroUiState> = combine(
+        baseFlow,
+        studyFlow,
+        gamificationFlow,
+        liveFlow
+    ) { base, study, gami, live ->
         val (prefs, credits, attempts) = base
         val (bookmarks, cards, events) = study
+        val (xp, achs, exams) = gami
+        val (atmo, comp) = live
         KokoroUiState(
             course = course,
             prefs = prefs,
@@ -103,6 +185,11 @@ class KokoroViewModel(
             bookmarkedWordIds = bookmarks.map { it.wordId }.toSet(),
             srsCardsByKey = cards.associateBy { it.cardKey },
             reviewEvents = events,
+            xpLedger = xp,
+            unlockedAchievements = achs,
+            examHistory = exams,
+            atmosphere = atmo,
+            companionState = comp,
             isLoaded = true
         )
     }.stateIn(
@@ -111,8 +198,126 @@ class KokoroViewModel(
         initialValue = KokoroUiState(course = course)
     )
 
+    val audioState: StateFlow<AudioPlaybackState> =
+        audioPlayer?.state ?: MutableStateFlow(AudioPlaybackState()).asStateFlow()
+
     private val _examAttempt = MutableStateFlow<ExamAttemptState?>(null)
     val examAttempt: StateFlow<ExamAttemptState?> = _examAttempt.asStateFlow()
+
+    private var tapCounter = 0
+
+    init {
+        viewModelScope.launch {
+            repository.backfillGamificationFromExisting()
+            val prefs = repository.prefs.first()
+            val draft = repository.examDraft.first()
+            if (draft != null && !draft.submitted && draft.deadlineMs > System.currentTimeMillis()) {
+                val parsedAnswers = draft.answersCsv
+                    .split(",")
+                    .mapNotNull { it.trim().toIntOrNull() }
+                    .let { list ->
+                        if (list.size == ExamCatalog.questions.size) list
+                        else List(ExamCatalog.questions.size) { i -> list.getOrElse(i) { -1 } }
+                    }
+                _examAttempt.value = ExamAttemptState(
+                    deadlineMs = draft.deadlineMs,
+                    index = draft.currentIndex.coerceIn(0, ExamCatalog.questions.size),
+                    answers = parsedAnswers,
+                    submitted = false,
+                    restoredFromDisk = true
+                )
+            }
+            val currentStreak = GamificationEngine.computeStreak(
+                attempts = repository.attempts.first(),
+                reviewEvents = repository.reviewEvents.first(),
+                xpLedger = repository.xpLedger.first()
+            )
+            val initialTrigger = when {
+                !prefs.hasLaunchedBefore -> CompanionTrigger.FIRST_LAUNCH
+                (currentStreak.daysSinceLastActive ?: 0) >= 3 -> CompanionTrigger.COMEBACK_AFTER_BREAK
+                else -> CompanionTrigger.RETURN_APP
+            }
+            triggerCompanion(initialTrigger, ChibiMood.HAPPY)
+            if (!prefs.hasLaunchedBefore) {
+                repository.updatePrefs { it.copy(hasLaunchedBefore = true) }
+            }
+        }
+    }
+
+    fun refreshAtmosphere() {
+        _atmosphere.value = DayAtmosphere.current()
+    }
+
+    fun onCompanionTap() {
+        tapCounter++
+        val nextMood = when (tapCounter % 3) {
+            1 -> ChibiMood.SUPPORT
+            2 -> ChibiMood.WIN
+            else -> ChibiMood.HAPPY
+        }
+        triggerCompanion(CompanionTrigger.TAP_INTERACTION, nextMood)
+    }
+
+    fun triggerCompanion(trigger: CompanionTrigger, mood: ChibiMood = ChibiMood.HAPPY) {
+        val state = uiState.value
+        val picked = CompanionDialogueEngine.pick(
+            companion = state.prefs.friend,
+            trigger = trigger,
+            locale = state.prefs.locale,
+            seed = ++tapCounter,
+            atmosphere = _atmosphere.value,
+            lastIndex = _companionState.value.lastVariantIndex
+        )
+        _companionState.update {
+            it.copy(
+                trigger = trigger,
+                seed = tapCounter,
+                lastVariantIndex = picked.variantIndex,
+                mood = mood
+            )
+        }
+    }
+
+    private fun handleMutationReward(reward: MutationReward, fallbackTrigger: CompanionTrigger? = null) {
+        when {
+            reward.newlyUnlockedAchievements.isNotEmpty() -> {
+                triggerCompanion(CompanionTrigger.ACHIEVEMENT_UNLOCKED, ChibiMood.WIN)
+                showRewardBanner(reward.xpGained, reward.newlyUnlockedAchievements.first())
+            }
+            reward.lessonJustCompleted -> {
+                triggerCompanion(CompanionTrigger.LESSON_COMPLETE, ChibiMood.WIN)
+                showRewardBanner(reward.xpGained, null)
+            }
+            reward.dailyGoalJustCompleted -> {
+                triggerCompanion(CompanionTrigger.DAILY_GOAL_COMPLETE, ChibiMood.WIN)
+                showRewardBanner(reward.xpGained, null)
+            }
+            else -> {
+                if (fallbackTrigger != null) {
+                    triggerCompanion(fallbackTrigger, ChibiMood.SUPPORT)
+                }
+                if (reward.xpGained > 0) {
+                    showRewardBanner(reward.xpGained, null)
+                }
+            }
+        }
+    }
+
+    private fun showRewardBanner(xp: Int, achievement: KokoroAchievement?) {
+        if (xp <= 0 && achievement == null) return
+        _companionState.update {
+            it.copy(
+                rewardXpBanner = xp.takeIf { v -> v > 0 },
+                rewardAchievement = achievement
+            )
+        }
+        viewModelScope.launch {
+            delay(3_200L)
+            _companionState.update {
+                it.copy(rewardXpBanner = null, rewardAchievement = null)
+            }
+        }
+    }
 
     fun selectLesson(slug: String) {
         viewModelScope.launch {
@@ -121,8 +326,19 @@ class KokoroViewModel(
     }
 
     fun recordAnswer(lessonId: String, questionId: String, correct: Boolean) {
+        val dailyTarget = uiState.value.prefs.dailyTarget
         viewModelScope.launch {
-            repository.recordAnswer(lessonId = lessonId, questionId = questionId, correct = correct)
+            val reward = repository.recordAnswer(
+                lessonId = lessonId,
+                questionId = questionId,
+                correct = correct,
+                dailyTarget = dailyTarget
+            )
+            if (correct) {
+                handleMutationReward(reward, CompanionTrigger.ANSWER_CORRECT)
+            } else {
+                triggerCompanion(CompanionTrigger.ANSWER_WRONG, ChibiMood.THINK)
+            }
         }
     }
 
@@ -139,14 +355,41 @@ class KokoroViewModel(
         val key = SrsScheduler.cardKey(wordId, reverse)
         val existing = state.srsCardsByKey[key]
         viewModelScope.launch {
-            repository.commitReview(
+            val reward = repository.commitReview(
                 existing = existing,
                 wordId = wordId,
                 reverse = reverse,
                 score = score,
+                dailyTarget = state.prefs.dailyTarget,
                 nowMs = nowMs
             )
+            val trigger = if (score <= 2) CompanionTrigger.HARD_WORD_REVIEW else CompanionTrigger.ANSWER_CORRECT
+            handleMutationReward(reward, trigger)
         }
+    }
+
+    fun recordWritingKana(romaji: String) {
+        viewModelScope.launch {
+            val reward = repository.recordWritingKana(romaji)
+            handleMutationReward(reward, CompanionTrigger.ANSWER_CORRECT)
+        }
+    }
+
+    // Offline Rin audio controls
+    fun toggleAudio(key: String) {
+        audioPlayer?.togglePlay(key)
+    }
+
+    fun replayAudio(key: String) {
+        audioPlayer?.replay(key)
+    }
+
+    fun setAudioSpeed(speed: Float) {
+        audioPlayer?.setSpeed(speed)
+    }
+
+    fun stopAudio() {
+        audioPlayer?.stop()
     }
 
     fun setLocale(locale: KokoroLocale) {
@@ -162,7 +405,12 @@ class KokoroViewModel(
     }
 
     fun setFriend(friend: CompanionChoice) {
-        viewModelScope.launch { repository.updatePrefs { it.copy(friend = friend) } }
+        viewModelScope.launch {
+            repository.updatePrefs { it.copy(friend = friend) }
+            if (friend != CompanionChoice.HIDE) {
+                triggerCompanion(CompanionTrigger.TAP_INTERACTION, ChibiMood.HAPPY)
+            }
+        }
     }
 
     fun setCharm(charm: CompanionCharm) {
@@ -207,45 +455,97 @@ class KokoroViewModel(
 
     fun resetAllProgress() {
         viewModelScope.launch {
+            audioPlayer?.stop()
+            _examAttempt.value = null
             repository.resetAllProgress()
             repository.updatePrefs { it.copy(charm = CompanionCharm.PLAIN) }
         }
     }
 
-    // Mock JLPT N5 session state (in-memory, timer continues across tab switches)
+    // Mock JLPT N5 session state (Room-persisted draft so process death / cold restart restores it)
     fun startExam(nowMs: Long = System.currentTimeMillis()) {
-        _examAttempt.value = ExamAttemptState(
+        audioPlayer?.stop()
+        val fresh = ExamAttemptState(
             deadlineMs = nowMs + ExamCatalog.DURATION_MS,
             index = 0,
             answers = List(ExamCatalog.questions.size) { -1 },
-            submitted = false
+            submitted = false,
+            restoredFromDisk = false
         )
+        _examAttempt.value = fresh
+        viewModelScope.launch {
+            repository.saveExamDraft(fresh.deadlineMs, fresh.index, fresh.answers, false)
+        }
     }
 
     fun answerExamQuestion(questionIndex: Int, choiceIndex: Int, nowMs: Long = System.currentTimeMillis()) {
+        var updated: ExamAttemptState? = null
         _examAttempt.update { current ->
             if (current == null || current.submitted || nowMs >= current.deadlineMs) current
             else current.copy(
-                answers = current.answers.mapIndexed { i, old -> if (i == questionIndex) choiceIndex else old }
-            )
+                answers = current.answers.mapIndexed { i, old -> if (i == questionIndex) choiceIndex else old },
+                restoredFromDisk = false
+            ).also { updated = it }
+        }
+        updated?.let { st ->
+            viewModelScope.launch {
+                repository.saveExamDraft(st.deadlineMs, st.index, st.answers, false)
+            }
         }
     }
 
     fun setExamIndex(newIndex: Int, nowMs: Long = System.currentTimeMillis()) {
+        audioPlayer?.stop()
+        var updated: ExamAttemptState? = null
         _examAttempt.update { current ->
             if (current == null || current.submitted || nowMs >= current.deadlineMs) current
-            else current.copy(index = newIndex.coerceIn(0, ExamCatalog.questions.size))
+            else current.copy(
+                index = newIndex.coerceIn(0, ExamCatalog.questions.size),
+                restoredFromDisk = false
+            ).also { updated = it }
+        }
+        updated?.let { st ->
+            viewModelScope.launch {
+                repository.saveExamDraft(st.deadlineMs, st.index, st.answers, false)
+            }
         }
     }
 
-    fun submitExam() {
-        _examAttempt.update { current -> current?.copy(submitted = true) }
+    fun submitExam(nowMs: Long = System.currentTimeMillis()) {
+        audioPlayer?.stop()
+        val current = _examAttempt.value ?: return
+        if (current.submitted) return
+        val finished = current.copy(submitted = true, restoredFromDisk = false)
+        _examAttempt.value = finished
+
+        val total = ExamCatalog.questions.size
+        val score = ExamCatalog.questions.indices.count { i ->
+            finished.answers.getOrNull(i) == ExamCatalog.questions[i].answer
+        }
+        val sectionSummary = ExamCatalog.sections.joinToString(",") { sec ->
+            val idxs = ExamCatalog.questions.indices.filter { ExamCatalog.questions[it].section == sec }
+            val secScore = idxs.count { finished.answers.getOrNull(it) == ExamCatalog.questions[it].answer }
+            "$sec:$secScore/${idxs.size}"
+        }
+        viewModelScope.launch {
+            repository.clearExamDraft()
+            val reward = repository.recordExamCompletion(score, total, sectionSummary, nowMs)
+            handleMutationReward(reward, CompanionTrigger.EXAM_COMPLETE)
+        }
     }
 
-    class Factory(private val repository: KokoroRepository) : ViewModelProvider.Factory {
+    override fun onCleared() {
+        super.onCleared()
+        audioPlayer?.release()
+    }
+
+    class Factory(
+        private val repository: KokoroRepository,
+        private val audioPlayer: RinAudioPlayer? = null
+    ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return KokoroViewModel(repository) as T
+            return KokoroViewModel(repository, audioPlayer) as T
         }
     }
 }
