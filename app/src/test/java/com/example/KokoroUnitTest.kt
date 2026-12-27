@@ -4,34 +4,89 @@ import com.example.data.AttemptLogEntity
 import com.example.data.CompanionChoice
 import com.example.data.ExamCatalog
 import com.example.data.ExamHistoryEntity
+import com.example.data.ExamSetKind
+import com.example.data.GrammarMasteryEntity
 import com.example.data.KanaStrokeMath
 import com.example.data.KanaWritingCatalog
 import com.example.data.Lesson
 import com.example.data.LocalizedText
+import com.example.data.PersonalDeckEntity
+import com.example.data.PersonalWordEntity
 import com.example.data.Question
 import com.example.data.QuestionCreditEntity
 import com.example.data.ReviewEventEntity
 import com.example.data.RinAudioCatalog
 import com.example.data.SrsCardEntity
+import com.example.data.UserNoteEntity
 import com.example.data.UserPrefs
 import com.example.data.VocabWord
+import com.example.data.WordTelemetryEntity
+import com.example.data.WritingCatalog
+import com.example.domain.CollectionsSerializer
 import com.example.domain.CompanionDialogueEngine
 import com.example.domain.CompanionTrigger
 import com.example.domain.DayAtmosphere
+import com.example.domain.DifficultWordsEngine
 import com.example.domain.GamificationEngine
 import com.example.domain.KokoroAchievement
+import com.example.domain.KokoroBackupPayload
+import com.example.domain.LessonStats
 import com.example.domain.ReadingsEngine
+import com.example.domain.ReviewAnalytics
 import com.example.domain.SrsScheduler
+import com.example.domain.StudyPlanEngine
+import com.example.domain.StudySessionMode
 import com.example.i18n.KokoroLocale
+import com.example.i18n.KokoroStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Calendar
 import java.util.TimeZone
 
 class KokoroUnitTest {
+
+    @Test
+    fun localizationCatalog_isCompleteSafeAndPluralizesCorrectly() {
+        val keys = KokoroStrings.allKeys()
+        assertTrue("Expected > 350 localization keys, got ${keys.size}", keys.size > 350)
+
+        for (key in keys) {
+            for (loc in KokoroLocale.entries) {
+                val value = KokoroStrings.get(key, loc)
+                assertTrue("Blank localization for '$key' in $loc", value.isNotBlank())
+                assertNotEquals("Raw key leaked for '$key' in $loc", key, value)
+            }
+        }
+
+        // Unknown keys must NEVER leak raw technical identifiers
+        for (loc in KokoroLocale.entries) {
+            val fallback = KokoroStrings.get("nonExistentTechnicalKey_404", loc)
+            assertNotEquals("nonExistentTechnicalKey_404", fallback)
+            assertTrue(fallback.isNotBlank())
+        }
+
+        // Russian grammatical pluralization
+        assertEquals("1 слово", KokoroStrings.pluralWords(1, KokoroLocale.RU))
+        assertEquals("2 слова", KokoroStrings.pluralWords(2, KokoroLocale.RU))
+        assertEquals("5 слов", KokoroStrings.pluralWords(5, KokoroLocale.RU))
+        assertEquals("11 слов", KokoroStrings.pluralWords(11, KokoroLocale.RU))
+        assertEquals("21 слово", KokoroStrings.pluralWords(21, KokoroLocale.RU))
+        assertEquals("1 день", KokoroStrings.pluralDays(1, KokoroLocale.RU))
+        assertEquals("3 дня", KokoroStrings.pluralDays(3, KokoroLocale.RU))
+        assertEquals("7 дней", KokoroStrings.pluralDays(7, KokoroLocale.RU))
+        assertEquals("1 минута", KokoroStrings.pluralMinutes(1, KokoroLocale.RU))
+        assertEquals("4 минуты", KokoroStrings.pluralMinutes(4, KokoroLocale.RU))
+        assertEquals("15 минут", KokoroStrings.pluralMinutes(15, KokoroLocale.RU))
+
+        // Uzbek & English pluralization
+        assertEquals("5 ta so‘z", KokoroStrings.pluralWords(5, KokoroLocale.UZ))
+        assertEquals("1 word", KokoroStrings.pluralWords(1, KokoroLocale.EN))
+        assertEquals("5 words", KokoroStrings.pluralWords(5, KokoroLocale.EN))
+    }
 
     @Test
     fun readingsEngine_producesExpectedFuriganaAndRomaji() {
@@ -106,14 +161,188 @@ class KokoroUnitTest {
     }
 
     @Test
-    fun examAndRinAndWritingCatalogs_haveCanonicalCounts() {
+    fun examAndRinAndWriting2Catalogs_haveCanonicalIntegrity() {
+        // Legacy canonical checks preserved
         assertEquals(12, ExamCatalog.questions.size)
         assertEquals(4, ExamCatalog.sections.size)
         assertEquals(20, RinAudioCatalog.clips.size)
         assertEquals(10, KanaWritingCatalog.items.size)
 
-        val firstGuide = KanaWritingCatalog.items.first().guides.first()
-        assertTrue(KanaStrokeMath.follows(firstGuide, firstGuide))
+        // KOKORO 4.7 JLPT Practice Center: 3 full mocks + 4 topic drills
+        val fullMocks = ExamCatalog.sets.filter { it.kind == ExamSetKind.FULL_MOCK }
+        val topicDrills = ExamCatalog.sets.filter { it.kind == ExamSetKind.TOPIC_DRILL }
+        assertEquals(3, fullMocks.size)
+        assertEquals(4, topicDrills.size)
+        for (set in ExamCatalog.sets) {
+            assertTrue("Empty set ${set.id}", set.questions.isNotEmpty())
+            assertTrue("Missing localized titleKey ${set.titleKey}", KokoroStrings.hasKey(set.titleKey))
+            for (q in set.questions) {
+                assertTrue("Invalid answer idx in ${set.id}", q.answer in q.choices.indices)
+                assertTrue("Blank prompt in ${set.id}", q.prompt.isNotBlank())
+                assertTrue("Blank whyRu in ${set.id}", q.whyRu.isNotBlank())
+                assertTrue("Blank whyUz in ${set.id}", q.whyUz.isNotBlank())
+                assertTrue("Blank whyEn in ${set.id}", q.whyEn.isNotBlank())
+                if (q.audioKey != null) {
+                    assertTrue(
+                        "Unknown Rin audio key ${q.audioKey}",
+                        RinAudioCatalog.clips.any { it.key == q.audioKey }
+                    )
+                }
+            }
+        }
+
+        // KOKORO 4.7 Writing Studio 2.0: 46 Hiragana + 46 Katakana + 20 Dakuten/Yoon + 30 Kanji = 142
+        assertEquals(46, WritingCatalog.hiragana46.size)
+        assertEquals(46, WritingCatalog.katakana46.size)
+        assertEquals(20, WritingCatalog.dakutenAndYoon.size)
+        assertEquals(30, WritingCatalog.starterKanji30.size)
+        assertEquals(142, WritingCatalog.allCharacters.size)
+
+        for (ch in WritingCatalog.allCharacters) {
+            assertTrue("Character ${ch.glyph} has no strokes", ch.strokePaths.isNotEmpty())
+            for (guide in ch.guides) {
+                assertTrue("Sampled guide too short for ${ch.glyph}", guide.size >= 10)
+                assertTrue("Self-trace failed for ${ch.glyph}", KanaStrokeMath.follows(guide, guide))
+            }
+        }
+    }
+
+    @Test
+    fun studyIntelligence_detectsDifficultWordsComputesForecastAndBuildsLocalizedPlans() {
+        val now = 1_700_000_000_000L
+        val words = listOf(
+            VocabWord("w1", "私", "わたし", "watashi", LocalizedText("Я", "Men", "I")),
+            VocabWord("w2", "図書館", "としょかん", "toshokan", LocalizedText("Библиотека", "Kutubxona", "Library"))
+        )
+        val telemetry = mapOf(
+            "w2" to WordTelemetryEntity(
+                wordId = "w2",
+                wrongCount = 3,
+                consecutiveWrong = 2,
+                againHardCount = 2,
+                avgResponseMs = 9_500L,
+                lastWrongAt = now,
+                difficultyScore = 16.0
+            )
+        )
+        val difficult = DifficultWordsEngine.difficultWords(words, telemetry, emptyList(), emptyList())
+        assertEquals(listOf("w2"), difficult.map { it.first.id })
+
+        val cards = listOf(
+            SrsCardEntity("f:w1", "w1", false, 7.0, 2.5, 4, 0, now + 2 * 86_400_000L, now),
+            SrsCardEntity("f:w2", "w2", false, 1.0, 2.0, 0, 2, now - 60_000L, now - 120_000L)
+        )
+        val events = listOf(
+            ReviewEventEntity(cardKey = "f:w1", wordId = "w1", grade = 3, reviewedAt = now, nextDueAt = now + 86_400_000L),
+            ReviewEventEntity(cardKey = "f:w1", wordId = "w1", grade = 4, reviewedAt = now, nextDueAt = now + 172_800_000L),
+            ReviewEventEntity(cardKey = "f:w2", wordId = "w2", grade = 1, reviewedAt = now, nextDueAt = now + 120_000L)
+        )
+        val snapshot = ReviewAnalytics.compute(cards, events, nowMs = now)
+        assertEquals(67, snapshot.retentionPercent)
+        assertEquals(1, snapshot.dueTodayCount)
+        assertEquals(1, snapshot.masteredCardsCount)
+        assertEquals(7, snapshot.forecast7Days.size)
+        assertTrue(snapshot.forecast7Days[0].dueCount >= 1)
+
+        val dummyLesson = Lesson(
+            id = "n5-01",
+            slug = "introductions",
+            order = 1,
+            status = "ready",
+            title = LocalizedText("Знакомство", "Tanishish", "Introductions"),
+            objective = LocalizedText("O", "O", "O"),
+            vocabulary = words,
+            grammar = emptyList(),
+            examples = emptyList(),
+            checks = emptyList(),
+            exercises = emptyList(),
+            quiz = emptyList(),
+            completion = "ok"
+        )
+        for (loc in KokoroLocale.entries) {
+            for (mode in StudySessionMode.entries) {
+                val steps = StudyPlanEngine.buildPlan(
+                    mode = mode,
+                    currentLesson = dummyLesson,
+                    currentLessonStats = LessonStats(
+                        count = 0,
+                        total = 2,
+                        percent = 0,
+                        done = false,
+                        exercisesDone = false,
+                        quizDone = false,
+                        knownWords = 0
+                    ),
+                    dueCount = 4,
+                    difficultCount = 1,
+                    grammarMastery = emptyMap(),
+                    writingMasteredCount = 3,
+                    prefs = UserPrefs(locale = loc)
+                )
+                assertTrue("Empty plan for $mode / $loc", steps.isNotEmpty())
+                for (step in steps) {
+                    assertTrue("Missing titleKey ${step.titleKey}", KokoroStrings.hasKey(step.titleKey))
+                    assertTrue("Blank detail in $step", step.detail.isNotBlank())
+                }
+            }
+        }
+    }
+
+    @Test
+    fun collectionsSerializer_roundTripsCsvAndJsonAndRejectsCorruptedPayloads() {
+        val sampleWords = listOf(
+            PersonalWordEntity(
+                id = "pw1",
+                deckId = "deck1",
+                kanji = "猫",
+                kana = "ねこ",
+                romaji = "neko",
+                meaningRu = "Кошка, кот",
+                meaningUz = "Mushuk",
+                meaningEn = "Cat \"pet\"",
+                note = "=SUM(A1:A2)",
+                createdAt = 1000L
+            )
+        )
+        val csv = CollectionsSerializer.exportWordsToCsv(sampleWords)
+        assertTrue("Formula prefix should be neutralized", csv.contains("'=SUM(A1:A2)"))
+        val imported = CollectionsSerializer.importWordsFromCsv(csv, "deck2")
+        assertTrue(imported.isSuccess)
+        val list = imported.getOrThrow()
+        assertEquals(1, list.size)
+        assertEquals("猫", list[0].kanji)
+        assertEquals("Кошка, кот", list[0].meaningRu)
+        assertEquals("Cat \"pet\"", list[0].meaningEn)
+
+        val payload = KokoroBackupPayload(
+            formatVersion = 1,
+            exportedAt = 1_700_000_000_000L,
+            personalDecks = listOf(PersonalDeckEntity("deck1", "Cafe", "Drinks", 1000L)),
+            personalWords = sampleWords,
+            userNotes = listOf(UserNoteEntity("word:n5-01-w1", "Remember kanji!", 1000L)),
+            grammarMastery = listOf(
+                GrammarMasteryEntity(
+                    grammarId = "g1",
+                    favorite = true,
+                    attempts = 2,
+                    correctCount = 2,
+                    mastered = true,
+                    lastPracticedAt = 1000L
+                )
+            )
+        )
+        val json = CollectionsSerializer.exportBackupJson(payload)
+        val parsed = CollectionsSerializer.parseBackupJson(json)
+        assertTrue(parsed.isSuccess)
+        assertEquals(1, parsed.getOrThrow().personalDecks.size)
+        assertEquals(1, parsed.getOrThrow().personalWords.size)
+        assertEquals(1, parsed.getOrThrow().userNotes.size)
+        assertEquals(1, parsed.getOrThrow().grammarMastery.size)
+
+        // Malformed / corrupted payloads must fail cleanly
+        assertTrue(CollectionsSerializer.parseBackupJson("{not valid json").isFailure)
+        assertTrue(CollectionsSerializer.parseBackupJson("""{"formatVersion":99}""").isFailure)
+        assertTrue(CollectionsSerializer.importWordsFromCsv("", "deck1").isFailure)
     }
 
     @Test
@@ -136,7 +365,6 @@ class KokoroUnitTest {
                 }
             }
         }
-        // Distinct personalities for same trigger
         val sLine = CompanionDialogueEngine.pick(CompanionChoice.SAKURA, CompanionTrigger.FIRST_LAUNCH, KokoroLocale.EN, seed = 0)
         val aLine = CompanionDialogueEngine.pick(CompanionChoice.AOI, CompanionTrigger.FIRST_LAUNCH, KokoroLocale.EN, seed = 0)
         val yLine = CompanionDialogueEngine.pick(CompanionChoice.YUZU, CompanionTrigger.FIRST_LAUNCH, KokoroLocale.EN, seed = 0)
@@ -144,7 +372,6 @@ class KokoroUnitTest {
         assertNotEquals(sLine.text, yLine.text)
         assertNotEquals(aLine.text, yLine.text)
 
-        // Anti-repeat shifts index when seed collides with lastIndex
         val firstTap = CompanionDialogueEngine.pick(CompanionChoice.SAKURA, CompanionTrigger.TAP_INTERACTION, KokoroLocale.RU, seed = 0)
         val secondTap = CompanionDialogueEngine.pick(
             CompanionChoice.SAKURA,
@@ -155,7 +382,6 @@ class KokoroUnitTest {
         )
         assertNotEquals(firstTap.variantIndex, secondTap.variantIndex)
 
-        // Time-of-day atmosphere boundaries
         assertEquals(DayAtmosphere.MORNING, DayAtmosphere.fromHour(7))
         assertEquals(DayAtmosphere.DAY, DayAtmosphere.fromHour(14))
         assertEquals(DayAtmosphere.EVENING, DayAtmosphere.fromHour(19))
@@ -176,7 +402,6 @@ class KokoroUnitTest {
         val lvl12 = GamificationEngine.levelForXp(4500)
         assertEquals(12, lvl12.level)
 
-        // Build 3 consecutive local days ending today
         val tz = TimeZone.getTimeZone("Asia/Tashkent")
         val cal = Calendar.getInstance(tz).apply {
             set(2026, Calendar.MAY, 15, 14, 0, 0)
@@ -199,7 +424,6 @@ class KokoroUnitTest {
         assertEquals(28, streak.calendar28.size)
         assertTrue(streak.calendar28.last().isToday)
 
-        // Achievement evaluation
         val dummyLesson = Lesson(
             id = "n5-01",
             slug = "introductions",
@@ -231,7 +455,8 @@ class KokoroUnitTest {
             srsCards = cards,
             reviewEvents = reviews,
             examHistory = exams,
-            streak = streak
+            streak = streak,
+            masteredGrammarCount = 10
         )
         assertTrue(KokoroAchievement.FIRST_LESSON in earned)
         assertTrue(KokoroAchievement.ALL_LESSONS in earned)
@@ -239,6 +464,7 @@ class KokoroUnitTest {
         assertTrue(KokoroAchievement.STREAK_3 in earned)
         assertTrue(KokoroAchievement.FIRST_REVIEW in earned)
         assertTrue(KokoroAchievement.FIRST_EXAM in earned)
+        assertTrue(KokoroAchievement.GRAMMAR_10 in earned)
         assertFalse(KokoroAchievement.STREAK_30 in earned)
     }
 }

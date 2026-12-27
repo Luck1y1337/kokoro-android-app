@@ -1,48 +1,66 @@
-# KOKORO 4.6 — ALIVE · Developer Handoff (Android Studio & Codex)
+# KOKORO 4.7 AWAKENING — Developer Handoff
 
-## 1. Контекст и неизменяемые инварианты
-При дальнейшей разработке в Android Studio или Codex **запрещено** нарушать следующие инварианты:
-1. `applicationId = "com.aistudio.kokoro.jpn5kx"` и `namespace = "com.example"` — не менять, иначе сломается обновление поверх установленного APK на смартфоне владельца.
-2. `debug.keystore*` и `signingConfigs` в `app/build.gradle.kts` — не изменять и не удалять.
-3. `app/src/main/assets/n5.json` — канонический учебный контент KOKORO 4.5 (`10` уроков, `85` слов, `46` блоков грамматики, `20` упражнений, `20` тестов, `28` проверок). Не менять стабильные `id` и `slug`.
-4. `KokoroDatabase` находится на **schema version 2** с недеструктивной миграцией `MIGRATION_1_2`. При любых будущих изменениях схемы добавлять `MIGRATION_2_3` и не включать `fallbackToDestructiveMigration()`.
-5. Оригинальные иллюстрации (`art_sakura`, `art_aoi`, `art_yuzu`, `art_chibi`, `art_cast`, `art_gate`, `art_fuji`, `art_logo` в `drawable-nodpi/*.webp`) — не перегенерировать и не искажать пропорции.
-6. Аудио `res/raw/voice_*.mp3` — записи `Rin · elevenlabs.io` с некоммерческой лицензией free-plan. Перед коммерческой публикацией в Google Play их необходимо перегенерировать на коммерческом тарифе или переозвучить.
-7. Скриншоты `KOKORO-REF-*.png` являются только визуальными референсами и не входят в runtime APK.
+Документ для бесшовного продолжения разработки в Android Studio / Codex / CI без потери контекста, совместимости БД и бренд-идентичности.
 
-## 2. Реализовано vs Отложено (4.6 ALIVE)
-### Реализовано полностью и работает офлайн
-- Atmospheric Home 2.0 (4 времени суток, мягкие частицы с автопаузой, живые Сакура/Аой/Юдзу с реакцией на касание, контекстный диалоговый движок `RU/UZ/EN`).
-- Learning Journey 2.0 (10 станций N5 + вехи Тории / Сакура / Фудзи, без блокировок).
-- Immersive Lesson (7 секций с верхней навигацией, раскрывающиеся карточки слов, подсветка грамматики в примерах, встроенные кнопки аудио Rin).
-- Flashcards & Review 2.0 (3D flip, реальные превью интервалов на `Again/Hard/Good/Easy`, shuffle, retry mistakes, session summary, режимы Self/Choice/Type и Forward/Reverse).
-- Practice & Quiz 2.0 (анимация вопросов, комбо, пояснения, retry mistakes).
-- Offline Listening 2.0 (20 MP3 Rin, play/pause/replay, `0.85×/1.0×`, прогресс, сворачиваемый текст).
-- Mock JLPT N5 с сохранением/восстановлением черновика в Room, реальным аудио Rin на Q10–Q12 и историей попыток.
-- Writing Studio 2.0 (10 знаков хираганы, анимированная демонстрация порядка черт, сохранение прогресса + XP).
-- Gamification (дедуплицированный XP без накрутки, 12 уровней пути, серия дней с учётом локального TZ, 28-дневный календарь, 9 достижений, 7 значков спутницы).
-- Шрифты с полной поддержкой CJK/каны/кириллицы/узбекской латиницы (`Manrope` 5 весов, `Noto Sans JP`, `Noto Serif JP`).
-- Оптимизация APK: удаление `material-icons-extended` (`KokoroIcons.kt`) + lossless WebP (`-7.51 MiB` vs 4.5).
+---
 
-### Осознанно отложено (не имитируется фейками)
-- `Речь` (распознавание произношения) — требует отдельного модуля SpeechRecognizer / оценки фонетики.
-- `ИИ-сенсей` — облачный LLM намеренно не подключался в офлайн-версии.
-- `Облако` / аккаунты / синхронизация — отложено до этапа бэкенда.
-- Release-сборка с продакшен-ключом (в репозитории только debug signing config).
-- Тестирование на физическом Xiaomi 17 и визуальная проверка скриншотов на живом эмуляторе (недоступны в контейнерной среде).
+## 1. Статус репозитория и сборки
 
-## 3. Технический долг для следующих итераций
-1. Несколько UI-файлов по-прежнему >500 строк (`HomeScreen.kt` 869, `KokoroApp.kt` 866, `ReviewScreen.kt` 836, `LessonScreen.kt` 732, `CompanionWidgets.kt` 609, `ExamScreen.kt` 584) — при добавлении новых фич выносить секции в подпакеты `screens/home/`, `screens/lesson/`, `screens/review/`.
-2. В `ExampleRobolectricTest.kt` используется `createComposeRule()` (в Compose 1.10+ помечено deprecated в пользу `v2.createComposeRule` с явной синхронизацией `StandardTestDispatcher`).
-3. `:app:lintDebug` сообщает `0 errors, 55 warnings` (в основном предложения обновления зависимостей в каталоге и мелкие lint-подсказки) — можно почистить при плановом обновлении AGP/Compose.
-4. `ExamCatalog` и `RinAudioCatalog` можно в будущем перенести из Kotlin-объектов в JSON в `assets/` для унификации с `n5.json`.
+- **Целевой репозиторий:** `https://github.com/Luck1y1337/kokoro-android-app`
+- **Базовый коммит 4.6:** `fee06a925e0e40d2ea507fb75fc95289d8aeaf83`
+- **Статус Git в облачном контейнере AI Studio:** `.git` не инициализирован в рабочей среде контейнера, поэтому локальный git-коммит/пуш не выполнялся автоматически. Для синхронизации с GitHub используйте кнопку GitHub в AI Studio или экспорт ZIP.
+- **Собранный APK:** `app/build/outputs/apk/debug/app-debug.apk` (`24,423,976` B / `23.29 MiB`, `versionCode = 3`, `versionName = "4.7"`).
+- **Signing & Package Compatibility:** `applicationId = "com.aistudio.kokoro.jpn5kx"`, `namespace = "com.example"`, `signingConfigs` и `debug.keystore*` сохранены без изменений — установка поверх 4.5/4.6 проходит как обычное обновление без потери данных.
 
-## 4. Как открыть в Android Studio / Codex и собрать APK
-1. Экспортируйте проект из AI Studio в ZIP (или подключите GitHub) и распакуйте локально.
-2. Откройте корневую папку в **Android Studio (Meerkat / Narwhal+)** с JDK 17+.
-3. Не создавайте вручную `local.properties` с секретами — Android Studio сгенерирует `sdk.dir` автоматически.
-4. Команды проверки из терминала (включая Codex CLI):
-   - Юнит- и Robolectric-тесты: `./gradlew :app:testDebugUnitTest`
-   - Android Lint: `./gradlew :app:lintDebug`
-   - Сборка Debug APK: `./gradlew :app:assembleDebug` → файл `app/build/outputs/apk/debug/app-debug.apk`
-   - Установка на Xiaomi 17 (поверх KOKORO 4.5 без потери данных): `adb install -r app/build/outputs/apk/debug/app-debug.apk`
+---
+
+## 2. Неприкосновенные инварианты
+
+1. **Бренд и графика:** все оригинальные иллюстрации (`res/drawable-nodpi/art_*.webp`) не перерисовываются и сохраняют пропорции/альфу.
+2. **Уроки 1–10 (`app/src/main/assets/n5.json`):** канонические ID (`n5-01`..`n5-10`) и slug'и (`introductions`, `things`, `cafe`, `hours`, `travel`, `meals`, `gifts`, `town`, `hobbies`, `location`) не изменяются. Все расширения 4.7 лежат в `app/src/main/assets/n5_extended.json` и сливаются в `CourseRepository.kt`.
+3. **Неразрушающие миграции Room:** `KokoroDatabase` (версия 3) использует `MIGRATION_1_2` и `MIGRATION_2_3`. Никогда не включать `fallbackToDestructiveMigration()` в production-сборке.
+4. **Аудио Rin (`res/raw/rin_*.mp3`):** 20 реальных MP3-файлов с некоммерческой атрибуцией `Rin · elevenlabs.io`. Не публиковать коммерчески без замены/лицензирования аудио и не подкладывать фиктивное аудио.
+5. **Безопасность локализации:** `KokoroStrings.get()` никогда не возвращает сырой ключ; полнота словарей RU/UZ/EN проверяется в `KokoroUnitTest.localizationCatalog_isCompleteSafeAndPluralizesCorrectly`.
+6. **Robolectric SDK:** `Robolectric 4.16.1` не поддерживает API 37 — во всех тестах сохраняйте `@Config(sdk = [36])`.
+
+---
+
+## 3. Карта ключевых файлов 4.7
+
+### Data & Persistence
+- `app/src/main/assets/n5.json` — канонические уроки 1–10.
+- `app/src/main/assets/n5_extended.json` — обогащения уроков 1–10 + уроки 11–25.
+- `app/src/main/java/com/example/data/CourseModels.kt`, `CourseRepository.kt` — модели и слияние контента.
+- `app/src/main/java/com/example/data/KokoroDatabase.kt` — Room Schema v3 (`MIGRATION_1_2`, `MIGRATION_2_3`), DAO.
+- `app/src/main/java/com/example/data/KokoroRepository.kt` — единый репозиторий, анти-фарминг XP, исправленная логика 4/4 дневных целей, v3 CRUD и backup/restore.
+- `app/src/main/java/com/example/data/PrefsRepository.kt` — DataStore настройки (включая `reminderEnabled/Hour/Minute`, `studyBatchSize`).
+- `app/src/main/java/com/example/data/RinAudioPlayer.kt` — оффлайн MediaPlayer с `AudioManager` focus.
+- `app/src/main/java/com/example/data/StudyReminderScheduler.kt` — локальные напоминания (`AlarmManager.setInexactRepeating`, `StudyReminderReceiver`, runtime `POST_NOTIFICATIONS`).
+- `app/src/main/java/com/example/data/WritingCatalog.kt` — 142 знака (46 хирагана, 46 катакана, 20 дакутэн/ёон, 30 кандзи N5).
+- `app/src/main/java/com/example/data/ExamAndWritingData.kt` — 3 полных пробных теста N5 + 4 тематических блица.
+
+### Domain & Intelligence
+- `app/src/main/java/com/example/i18n/KokoroStrings.kt` — 449 ключей RU/UZ/EN + плюрализация.
+- `app/src/main/java/com/example/domain/StudyIntelligence.kt` — `DifficultWordsEngine`, `ReviewAnalytics`, `StudyPlanEngine`.
+- `app/src/main/java/com/example/domain/CollectionsSerializer.kt` — CSV/JSON сериализация с валидацией и защитой от CSV formula injection.
+- `app/src/main/java/com/example/domain/GamificationEngine.kt` — XP, уровни, серия, 10 достижений (включая `GRAMMAR_10`).
+- `app/src/main/java/com/example/domain/CompanionDialogueEngine.kt` — реплики Sakura/Aoi/Yuzu (Living Companions 3.0).
+- `app/src/main/java/com/example/domain/ReadingsEngine.kt` — словарь фуриганы/ромадзи на 25 уроков.
+
+### UI, Theme & Motion
+- `app/src/main/java/com/example/ui/theme/Theme.kt` — темы + учёт системного `ANIMATOR_DURATION_SCALE` + плавные цветовые переходы.
+- `app/src/main/java/com/example/ui/theme/KokoroMotionEngine.kt` — направленные переходы `NavHost`, анимации вопросов, `kokoroPressScale`, `kokoroStaggerReveal`.
+- `app/src/main/java/com/example/ui/navigation/KokoroChrome.kt` — TopBar (без «Локальное демо»), BottomBar, MoreSheet, Sidebar.
+- `app/src/main/java/com/example/ui/KokoroApp.kt`, `KokoroViewModel.kt` — маршрутизация всех 19 роутов и состояние.
+- Новые/обновлённые экраны: `HomeScreen.kt`, `CoursesScreen.kt`, `LessonScreen.kt`, `ActivityScreen.kt`, `VocabularyScreen.kt`, `GrammarStudioScreen.kt`, `ReviewScreen.kt`, `WritingScreen.kt`, `ExamScreen.kt`, `StudyPlanScreen.kt`, `CollectionsScreen.kt`, `ProgressScreen.kt`, `SettingsScreen.kt`.
+
+---
+
+## 4. Что проверить на физическом устройстве (Xiaomi 17 / HyperOS)
+
+Поскольку в облачном контейнере отсутствуют физическое устройство и ADB, на реальном смартфоне рекомендуется проверить:
+1. Обновление поверх установленного APK `4.6` — убедиться в сохранности всех прошлых данных и миграции `v2 -> v3`.
+2. Скролл, клавиатуру (`adjustResize`), SAF-диалоги экспорта/импорта CSV и JSON.
+3. Системный запрос `POST_NOTIFICATIONS` и доставку локального напоминания в HyperOS (при агрессивном энергосбережении HyperOS может задерживать `setInexactRepeating`).
+4. 60/120 Hz плавность переходов и отключение анимаций при системном `Animator duration scale = 0`.
+5. Оффлайн-воспроизведение 20 MP3 Rin и перехват аудиофокуса при входящем звонке / стороннем плеере.

@@ -3,8 +3,6 @@ package com.example.ui.screens
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -58,15 +56,16 @@ import com.example.ui.components.KokoroPrimaryButton
 import com.example.ui.components.LessonPickerBar
 import com.example.ui.theme.KokoroIcons
 import com.example.ui.theme.KokoroMotion
+import com.example.ui.theme.KokoroMotionEngine
 import com.example.ui.theme.KokoroThemeTokens
 import com.example.ui.theme.NotoSerifJpFamily
 
 /**
- * Practice & Quiz 2.0:
- * - Animated question transitions (respecting Reduce Motion)
- * - Live Combo streak badge + Chibi companion reactions
- * - Contextual grammar note on feedback
- * - Retry Mistakes pass for missed questions + expressive completion summary
+ * Practice & Quiz 2.1 (KOKORO 4.7):
+ * - Phase 0 fix: binds each question's feedback explanation to its exact `explanation` / `grammarId`
+ *   instead of hardcoding `lesson.grammar.firstOrNull()`.
+ * - Motion Engine 2.0 slide+fade question transitions (respecting Reduce Motion).
+ * - Live Combo streak badge + Chibi companion reactions + Retry Mistakes pass.
  */
 @Composable
 fun ActivityScreen(
@@ -141,7 +140,6 @@ fun ActivityScreen(
                     .widthIn(max = 680.dp)
             ) {
                 if (finished || currentQuestion == null) {
-                    // Expressive Completion Card
                     val total = activeQuestions.size.coerceAtLeast(1)
                     val nextLesson = uiState.lessons.firstOrNull { it.order == lesson.order + 1 }
 
@@ -229,7 +227,6 @@ fun ActivityScreen(
                     }
                 } else {
                     KokoroPanel {
-                        // Top header: title + combo badge + chibi companion
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -282,7 +279,6 @@ fun ActivityScreen(
 
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        // Progress line
                         val progress = ((currentIndex + if (answeredCorrect == true) 1 else 0).toFloat() / activeQuestions.size).coerceIn(0f, 1f)
                         val animProgress by animateFloatAsState(
                             targetValue = progress,
@@ -307,12 +303,11 @@ fun ActivityScreen(
 
                         Spacer(modifier = Modifier.height(14.dp))
 
-                        // Question prompt & options with AnimatedContent
                         AnimatedContent(
                             targetState = currentQuestion,
                             transitionSpec = {
-                                if (reduceMotion) fadeIn(tween(1)) togetherWith fadeOut(tween(1))
-                                else fadeIn(tween(KokoroMotion.STANDARD_MS)) togetherWith fadeOut(tween(KokoroMotion.QUICK_MS))
+                                KokoroMotionEngine.questionEnter(reduceMotion) togetherWith
+                                    KokoroMotionEngine.questionExit(reduceMotion)
                             },
                             label = "activity_question"
                         ) { q ->
@@ -387,39 +382,51 @@ fun ActivityScreen(
 
                         Spacer(modifier = Modifier.height(14.dp))
 
-                        // Feedback + Grammar note + Next / Retry CTA
+                        // Phase 0 fix: exact question-bound grammar & explanation feedback
                         if (answeredCorrect != null) {
                             val ok = answeredCorrect == true
-                            val grammarNote = lesson.grammar.firstOrNull()
+                            val matchedGrammar = currentQuestion.grammarId?.let { gid ->
+                                lesson.grammar.firstOrNull { it.id == gid }
+                            }
+                            val explanationText = currentQuestion.explanation?.forLocale(locale)
+                                ?.takeIf { it.isNotBlank() }
+                                ?: matchedGrammar?.text?.forLocale(locale)
+
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text(
                                     text = if (ok) t("correct") else t("tryAgain"),
                                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
                                     color = if (ok) colors.feedbackRight else colors.feedbackWrong
                                 )
-                                if (grammarNote != null) {
+                                if (matchedGrammar != null || !explanationText.isNullOrBlank()) {
                                     Surface(
                                         shape = RoundedCornerShape(14.dp),
                                         color = colors.paperSubtle,
                                         border = BorderStroke(1.dp, colors.line),
-                                        modifier = Modifier.fillMaxWidth()
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .testTag("activity_feedback_explanation")
                                     ) {
                                         Column(
                                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                                            verticalArrangement = Arrangement.spacedBy(4.dp)
                                         ) {
-                                            Text(
-                                                text = grammarNote.pattern,
-                                                fontFamily = NotoSerifJpFamily,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 14.sp,
-                                                color = colors.accent
-                                            )
-                                            Text(
-                                                text = grammarNote.text.forLocale(locale),
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = colors.soft
-                                            )
+                                            if (matchedGrammar != null) {
+                                                Text(
+                                                    text = matchedGrammar.pattern,
+                                                    fontFamily = NotoSerifJpFamily,
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 14.sp,
+                                                    color = colors.accent
+                                                )
+                                            }
+                                            if (!explanationText.isNullOrBlank()) {
+                                                Text(
+                                                    text = explanationText,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = colors.soft
+                                                )
+                                            }
                                         }
                                     }
                                 }

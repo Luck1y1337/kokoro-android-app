@@ -1,6 +1,9 @@
 package com.example.data
 
 import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.PlaybackParams
 import android.os.Build
@@ -26,16 +29,40 @@ data class AudioPlaybackState(
 )
 
 /**
- * Offline MediaPlayer wrapper for the 20 bundled Rin MP3 speech clips (Rin · elevenlabs.io,
- * noncommercial free-plan demo license). Supports play/pause/replay and 0.85x / 1.0x speeds.
+ * Offline MediaPlayer wrapper for all 20 bundled Rin MP3 speech clips (Rin · elevenlabs.io,
+ * noncommercial free-plan demo license).
+ * Includes proper Android AudioManager focus negotiation (API 26+ AudioFocusRequest & API 24-25 fallback),
+ * play/pause/replay, 0.85x / 1.0x playback speeds, and lifecycle-safe resource release.
  */
 class RinAudioPlayer(private val context: Context) {
+    private val appContext = context.applicationContext
+    private val audioManager: AudioManager? =
+        appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var mediaPlayer: MediaPlayer? = null
     private var progressJob: Job? = null
+    private var focusRequest: AudioFocusRequest? = null
 
     private val _state = MutableStateFlow(AudioPlaybackState())
     val state: StateFlow<AudioPlaybackState> = _state.asStateFlow()
+
+    private val focusChangeListener = AudioManager.OnAudioFocusChangeListener { change ->
+        val mp = mediaPlayer ?: return@OnAudioFocusChangeListener
+        when (change) {
+            AudioManager.AUDIOFOCUS_LOSS,
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                runCatching { if (mp.isPlaying) mp.pause() }
+                progressJob?.cancel()
+                _state.value = _state.value.copy(isPlaying = false)
+            }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                runCatching { mp.setVolume(0.3f, 0.3f) }
+            }
+            AudioManager.AUDIOFOCUS_GAIN -> {
+                runCatching { mp.setVolume(1.0f, 1.0f) }
+            }
+        }
+    }
 
     @RawRes
     fun rawResForKey(key: String): Int? = RAW_BY_KEY[key]
@@ -56,10 +83,15 @@ class RinAudioPlayer(private val context: Context) {
             if (current.isPlaying) {
                 runCatching { mp.pause() }
                 progressJob?.cancel()
+                abandonAudioFocus()
                 _state.value = current.copy(isPlaying = false)
             } else {
+                requestAudioFocus()
                 applySpeed(mp, current.speed)
-                runCatching { mp.start() }
+                runCatching {
+                    mp.setVolume(1.0f, 1.0f)
+                    mp.start()
+                }
                 _state.value = current.copy(isPlaying = true)
                 startProgressLoop()
             }
@@ -77,17 +109,21 @@ class RinAudioPlayer(private val context: Context) {
         stopInternal(resetKey = false)
         val speed = _state.value.speed
         try {
-            val mp = MediaPlayer.create(context.applicationContext, resId)
+            requestAudioFocus()
+            val mp = MediaPlayer.create(appContext, resId)
             if (mp == null) {
+                abandonAudioFocus()
                 _state.value = _state.value.copy(activeKey = key, isPlaying = false, error = true)
                 return
             }
             mediaPlayer = mp
             mp.setOnCompletionListener {
                 progressJob?.cancel()
+                abandonAudioFocus()
                 _state.value = _state.value.copy(isPlaying = false, progress = 1f)
             }
             applySpeed(mp, speed)
+            mp.setVolume(1.0f, 1.0f)
             mp.start()
             _state.value = AudioPlaybackState(
                 activeKey = key,
@@ -100,6 +136,44 @@ class RinAudioPlayer(private val context: Context) {
         } catch (_: Throwable) {
             stopInternal(resetKey = false)
             _state.value = _state.value.copy(activeKey = key, isPlaying = false, error = true)
+        }
+    }
+
+    private fun requestAudioFocus() {
+        val am = audioManager ?: return
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val attrs = AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build()
+                val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                    .setAudioAttributes(attrs)
+                    .setOnAudioFocusChangeListener(focusChangeListener)
+                    .build()
+                focusRequest = req
+                am.requestAudioFocus(req)
+            } else {
+                @Suppress("DEPRECATION")
+                am.requestAudioFocus(
+                    focusChangeListener,
+                    AudioManager.STREAM_MUSIC,
+                    AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+                )
+            }
+        }
+    }
+
+    private fun abandonAudioFocus() {
+        val am = audioManager ?: return
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                focusRequest?.let { am.abandonAudioFocusRequest(it) }
+                focusRequest = null
+            } else {
+                @Suppress("DEPRECATION")
+                am.abandonAudioFocus(focusChangeListener)
+            }
         }
     }
 
@@ -138,12 +212,11 @@ class RinAudioPlayer(private val context: Context) {
         progressJob?.cancel()
         progressJob = null
         mediaPlayer?.let { mp ->
-            runCatching {
-                if (mp.isPlaying) mp.stop()
-            }
+            runCatching { if (mp.isPlaying) mp.stop() }
             runCatching { mp.release() }
         }
         mediaPlayer = null
+        abandonAudioFocus()
         _state.value = _state.value.copy(
             activeKey = if (resetKey) null else _state.value.activeKey,
             isPlaying = false,

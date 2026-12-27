@@ -1,0 +1,1710 @@
+{
+  "questionBindings": {
+    "particle": {
+      "grammarId": "job-title",
+      "explanation": {
+        "ru": "Конструкция «私は [профессия] です» называет род занятий. 医者 (いしゃ) — врач.",
+        "uz-Latn": "«私は [kasb] です» tuzilmasi kasbni bildiradi. 医者 (いしゃ) — shifokor.",
+        "en": "The pattern 私は [noun] です states your profession. 医者 (isha) means doctor."
+      }
+    },
+    "ask": {
+      "grammarId": "nationality",
+      "explanation": {
+        "ru": "Частица か в конце превращает утверждение в вежливый вопрос. 先生 — учитель.",
+        "uz-Latn": "Gap oxiridagi か tasdiqni muloyim savolga aylantiradi. 先生 — o‘qituvchi.",
+        "en": "Adding か at the end turns a statement into a polite question. 先生 means teacher."
+      }
+    },
+    "work": {
+      "grammarId": "job-title",
+      "explanation": {
+        "ru": "«私は学生です» — «Я студент». Частица は выделяет тему (я).",
+        "uz-Latn": "«私は学生です» — «Men talabaman». は yuklamasi mavzuni ajratadi.",
+        "en": "私は学生です means 'I am a student.' は marks the topic."
+      }
+    },
+    "job": {
+      "grammarId": "nationality",
+      "explanation": {
+        "ru": "Вопрос «森さんは医者ですか» строится через тему + は + существительное + ですか.",
+        "uz-Latn": "«森さんは医者ですか» savoli mavzu + は + ot + ですか orqali tuziladi.",
+        "en": "森さんは医者ですか follows Topic + は + Noun + ですか."
+      }
+    },
+    "also-check": {
+      "grammarId": "also",
+      "explanation": {
+        "ru": "Частица も («тоже») заменяет は: 私も医者です — «Я тоже врач».",
+        "uz-Latn": "も («ham») yuklamasi は o‘rniga qo‘yiladi: 私も医者です.",
+        "en": "The particle も ('also') replaces は: 私も医者です."
+      }
+    },
+    "neg-check": {
+      "grammarId": "negative",
+      "explanation": {
+        "ru": "Вежливое отрицание существительного — じゃありません.",
+        "uz-Latn": "Otning muloyim inkori じゃありません bilan yasaladi.",
+        "en": "Polite noun negation uses じゃありません."
+      }
+    },
+    "things0": {
+      "grammarId": "things-g",
+      "explanation": {
+        "ru": "Частица の связывает владельца и предмет: 私の本 — «моя книга».",
+        "uz-Latn": "の yuklamasi egasi va narsani bog‘laydi: 私の本 — «mening kitobim».",
+        "en": "The particle の links owner and item: 私の本 means 'my book'."
+      }
+    },
+    "things1": {
+      "grammarId": "things-g",
+      "explanation": {
+        "ru": "誰の (даре но) — «чей?». 誰のかばん — «чья сумка?».",
+        "uz-Latn": "誰の — «kimning?». 誰のかばん — «kimning sumkasi?».",
+        "en": "誰の means 'whose'. 誰のかばん asks 'whose bag?'."
+      }
+    },
+    "things2": {
+      "grammarId": "modifier",
+      "explanation": {
+        "ru": "これ указывает на предмет рядом с говорящим: これは私のかばんです.",
+        "uz-Latn": "これ gapiruvchi yonidagi narsani bildiradi: これは私のかばんです.",
+        "en": "これ points to an object near the speaker: これは私のかばんです."
+      }
+    },
+    "things3": {
+      "grammarId": "things-g",
+      "explanation": {
+        "ru": "Полный вопрос о владельце: これは誰の本ですか — «Чья это книга?».",
+        "uz-Latn": "Egalik haqidagi to‘liq savol: これは誰の本ですか.",
+        "en": "Full ownership question: これは誰の本ですか ('Whose book is this?')."
+      }
+    },
+    "far-check": {
+      "grammarId": "pointer",
+      "explanation": {
+        "ru": "あれ обозначает предмет вдалеке от обоих собеседников.",
+        "uz-Latn": "あれ ikkala suhbatdoshdan uzoqdagi narsani ko‘rsatadi.",
+        "en": "あれ refers to something far from both speaker and listener."
+      }
+    },
+    "near-check": {
+      "grammarId": "modifier",
+      "explanation": {
+        "ru": "この ставится перед существительным, а 私の заменяет повтор слова «книга».",
+        "uz-Latn": "この ot oldidan keladi, 私の esa «kitob» so‘zini takrorlamaydi.",
+        "en": "この precedes a noun, and 私の means 'mine' without repeating 'book'."
+      }
+    },
+    "cafe0": {
+      "grammarId": "cafe-g",
+      "explanation": {
+        "ru": "[Предмет] をください — вежливый заказ: «Воды, пожалуйста».",
+        "uz-Latn": "[Narsa] をください — muloyim buyurtma: «Suv bering, iltimos».",
+        "en": "[Item] をください is a polite request: 'Water, please.'"
+      }
+    },
+    "cafe1": {
+      "grammarId": "cafe-g",
+      "explanation": {
+        "ru": "パン (хлеб) + をください — «Хлеба, пожалуйста».",
+        "uz-Latn": "パン (non) + をください — «Non bering, iltimos».",
+        "en": "パン (bread) + をください asks for bread politely."
+      }
+    },
+    "cafe2": {
+      "grammarId": "cafe-g",
+      "explanation": {
+        "ru": "Частица と соединяет два существительных: お茶とパンをください.",
+        "uz-Latn": "と yuklamasi ikki otni bog‘laydi: お茶とパンをください.",
+        "en": "The particle と joins two nouns: お茶とパンをください ('Tea and bread, please')."
+      }
+    },
+    "cafe3": {
+      "grammarId": "cafe-g",
+      "explanation": {
+        "ru": "お茶をください — «Чаю, пожалуйста».",
+        "uz-Latn": "お茶をください — «Choy bering, iltimos».",
+        "en": "お茶をください means 'Tea, please.'"
+      }
+    },
+    "where-check": {
+      "grammarId": "site",
+      "explanation": {
+        "ru": "Вопрос о местоположении: [место] はどこですか.",
+        "uz-Latn": "Joylashuv savoli: [joy] はどこですか.",
+        "en": "Ask where something is with [place] はどこですか."
+      }
+    },
+    "floor-check": {
+      "grammarId": "level",
+      "explanation": {
+        "ru": "Этаж обозначается счётным суффиксом 階 (かい): 二階 — второй этаж.",
+        "uz-Latn": "Qavat 階 (かい) qo‘shimchasi bilan aytiladi: 二階 — ikkinchi qavat.",
+        "en": "Floors use the counter 階 (kai): 二階 is the second floor."
+      }
+    },
+    "price-check": {
+      "grammarId": "pay",
+      "explanation": {
+        "ru": "Цена называется числом + 円 (эн): 三百円 — 300 иен.",
+        "uz-Latn": "Narx son + 円 (yen) bilan aytiladi: 三百円 — 300 yen.",
+        "en": "Prices use number + 円 (en): 三百円 is 300 yen."
+      }
+    },
+    "hours-v0": {
+      "grammarId": "hours-g0",
+      "explanation": {
+        "ru": "七時 (しちじ) — семь часов.",
+        "uz-Latn": "七時 (しちじ) — soat yetti.",
+        "en": "七時 (shichiji) means seven o'clock."
+      }
+    },
+    "hours-v1": {
+      "grammarId": "hours-g1",
+      "explanation": {
+        "ru": "十時 (じゅうじ) — десять часов.",
+        "uz-Latn": "十時 (じゅうじ) — soat o‘n.",
+        "en": "十時 (jūji) means ten o'clock."
+      }
+    },
+    "hours-q0": {
+      "grammarId": "hours-g0",
+      "explanation": {
+        "ru": "Частица に ставится после точного времени: 七時に起きます.",
+        "uz-Latn": "Aniq vaqtdan keyin に qo‘yiladi: 七時に起きます.",
+        "en": "Use に after a specific clock time: 七時に起きます."
+      }
+    },
+    "hours-q1": {
+      "grammarId": "hours-g1",
+      "explanation": {
+        "ru": "十時に寝ます — «Ложусь спать в десять часов».",
+        "uz-Latn": "十時に寝ます — «Soat o‘nda uxlayman».",
+        "en": "十時に寝ます means 'I go to bed at ten o'clock.'"
+      }
+    },
+    "travel-v0": {
+      "grammarId": "travel-g0",
+      "explanation": {
+        "ru": "学校 (がっこう) — школа.",
+        "uz-Latn": "学校 (がっこう) — maktab.",
+        "en": "学校 (gakkō) means school."
+      }
+    },
+    "travel-v1": {
+      "grammarId": "travel-g1",
+      "explanation": {
+        "ru": "駅 (えき) — станция.",
+        "uz-Latn": "駅 (えき) — bekat.",
+        "en": "駅 (eki) means train station."
+      }
+    },
+    "travel-q0": {
+      "grammarId": "travel-g0",
+      "explanation": {
+        "ru": "Частица направления へ (читается e) используется с 行きます: 学校へ行きます.",
+        "uz-Latn": "Yo‘nalish yuklamasi へ (e deb o‘qiladi) 行きます bilan ishlatiladi: 学校へ行きます.",
+        "en": "The direction particle へ (pronounced e) marks destination: 学校へ行きます."
+      }
+    },
+    "travel-q1": {
+      "grammarId": "travel-g1",
+      "explanation": {
+        "ru": "Частица で указывает транспорт: 電車で学校へ行きます.",
+        "uz-Latn": "で yuklamasi transportni bildiradi: 電車で学校へ行きます.",
+        "en": "The particle で marks means of transport: 電車で学校へ行きます."
+      }
+    },
+    "meals-v0": {
+      "grammarId": "meals-g1",
+      "explanation": {
+        "ru": "朝ご飯 (あさごはん) — завтрак.",
+        "uz-Latn": "朝ご飯 (あさごはん) — nonushta.",
+        "en": "朝ご飯 (asagohan) means breakfast."
+      }
+    },
+    "meals-v1": {
+      "grammarId": "meals-g0",
+      "explanation": {
+        "ru": "牛乳 (ぎゅうにゅう) — молоко.",
+        "uz-Latn": "牛乳 (ぎゅうにゅう) — sut.",
+        "en": "牛乳 (gyūnyū) means milk."
+      }
+    },
+    "meals-q0": {
+      "grammarId": "meals-g0",
+      "explanation": {
+        "ru": "Частица を обозначает прямой объект действия: 牛乳を飲みます.",
+        "uz-Latn": "を yuklamasi harakat ob’ektini bildiradi: 牛乳を飲みます.",
+        "en": "The particle を marks the direct object: 牛乳を飲みます."
+      }
+    },
+    "meals-q1": {
+      "grammarId": "meals-g1",
+      "explanation": {
+        "ru": "Частица で отмечает место действия: 学校で朝ご飯を食べます.",
+        "uz-Latn": "で yuklamasi harakat joyini bildiradi: 学校で朝ご飯を食べます.",
+        "en": "で marks where an action takes place: 学校で朝ご飯を食べます."
+      }
+    },
+    "gifts-v0": {
+      "grammarId": "gifts-g0",
+      "explanation": {
+        "ru": "友達 (ともだち) — друг.",
+        "uz-Latn": "友達 (ともだち) — do‘st.",
+        "en": "友達 (tomodachi) means friend."
+      }
+    },
+    "gifts-v1": {
+      "grammarId": "gifts-g0",
+      "explanation": {
+        "ru": "花 (はな) — цветы.",
+        "uz-Latn": "花 (はな) — gullar.",
+        "en": "花 (hana) means flowers."
+      }
+    },
+    "gifts-q0": {
+      "grammarId": "gifts-g0",
+      "explanation": {
+        "ru": "あげます — дарить; получатель отмечается частицей に: 友達に花をあげます.",
+        "uz-Latn": "あげます — sovg‘a qilish; qabul qiluvchi に bilan belgilanadi: 友達に花をあげます.",
+        "en": "あげます means 'to give', with に marking the recipient: 友達に花をあげます."
+      }
+    },
+    "gifts-q1": {
+      "grammarId": "gifts-g1",
+      "explanation": {
+        "ru": "もらいます — получать; даритель отмечается частицей に: 友達に本をもらいます.",
+        "uz-Latn": "もらいます — olish; beruvchi に bilan belgilanadi: 友達に本をもらいます.",
+        "en": "もらいます means 'to receive', with に marking the giver: 友達に本をもらいます."
+      }
+    },
+    "town-v0": {
+      "grammarId": "town-g0",
+      "explanation": {
+        "ru": "町 (まち) — город, квартал.",
+        "uz-Latn": "町 (まち) — shahar, mahalla.",
+        "en": "町 (machi) means town."
+      }
+    },
+    "town-v1": {
+      "grammarId": "town-g1",
+      "explanation": {
+        "ru": "公園 (こうえん) — парк.",
+        "uz-Latn": "公園 (こうえん) — bog‘.",
+        "en": "公園 (kōen) means park."
+      }
+    },
+    "town-q0": {
+      "grammarId": "town-g0",
+      "explanation": {
+        "ru": "静か — な-прилагательное, перед существительным обязательно ставится な: 静かな町です.",
+        "uz-Latn": "静か — na-sifat, ot oldidan な qo‘yiladi: 静かな町です.",
+        "en": "静か is a na-adjective, so it connects to nouns with な: 静かな町です."
+      }
+    },
+    "town-q1": {
+      "grammarId": "town-g1",
+      "explanation": {
+        "ru": "広い — い-прилагательное, присоединяется напрямую без な: 広い公園です.",
+        "uz-Latn": "広い — i-sifat, ot oldidan な siz bog‘lanadi: 広い公園です.",
+        "en": "広い is an i-adjective and connects directly before a noun: 広い公園です."
+      }
+    },
+    "hobbies-v0": {
+      "grammarId": "hobbies-g0",
+      "explanation": {
+        "ru": "音楽 (おんがく) — музыка.",
+        "uz-Latn": "音楽 (おんがく) — musiqa.",
+        "en": "音楽 (ongaku) means music."
+      }
+    },
+    "hobbies-v1": {
+      "grammarId": "hobbies-g1",
+      "explanation": {
+        "ru": "料理 (りょうり) — готовка, кулинария.",
+        "uz-Latn": "料理 (りょうり) — ovqat pishirish.",
+        "en": "料理 (ryōri) means cooking."
+      }
+    },
+    "hobbies-q0": {
+      "grammarId": "hobbies-g0",
+      "explanation": {
+        "ru": "С 好き (нравиться) объект выделяется частицей が: 音楽が好きです.",
+        "uz-Latn": "好き bilan ob’ekt が yuklamasi bilan belgilanadi: 音楽が好きです.",
+        "en": "With 好き ('like'), the liked thing takes が: 音楽が好きです."
+      }
+    },
+    "hobbies-q1": {
+      "grammarId": "hobbies-g1",
+      "explanation": {
+        "ru": "С 上手 (умелый) навык также берёт частицу が: 友達は料理が上手です.",
+        "uz-Latn": "上手 (mohir) bilan mahorat が yuklamasini oladi: 友達は料理が上手です.",
+        "en": "With 上手 ('skillful'), the skill takes が: 友達は料理が上手です."
+      }
+    },
+    "location-v0": {
+      "grammarId": "location-g0",
+      "explanation": {
+        "ru": "猫 (ねこ) — кошка.",
+        "uz-Latn": "猫 (ねこ) — mushuk.",
+        "en": "猫 (neko) means cat."
+      }
+    },
+    "location-v1": {
+      "grammarId": "location-g1",
+      "explanation": {
+        "ru": "机 (つくえ) — письменный стол.",
+        "uz-Latn": "机 (つくえ) — stol.",
+        "en": "机 (tsukue) means desk."
+      }
+    },
+    "location-q0": {
+      "grammarId": "location-g0",
+      "explanation": {
+        "ru": "Для живых существ (кошка) используется глагол います: 公園に猫がいます.",
+        "uz-Latn": "Tirik mavjudotlar (mushuk) uchun います ishlatiladi: 公園に猫がいます.",
+        "en": "Use います for living creatures (cats): 公園に猫がいます."
+      }
+    },
+    "location-q1": {
+      "grammarId": "location-g1",
+      "explanation": {
+        "ru": "Для неодушевлённых предметов (стол) используется あります: 学校に机があります.",
+        "uz-Latn": "Jonsiz narsalar (stol) uchun あります ishlatiladi: 学校に机があります.",
+        "en": "Use あります for inanimate objects (desk): 学校に机があります."
+      }
+    }
+  },
+  "wordEnrichments": {
+    "me": {
+      "partOfSpeech": { "ru": "Местоимение", "uz-Latn": "Olmosh", "en": "Pronoun" },
+      "category": { "ru": "Знакомство", "uz-Latn": "Tanishuv", "en": "Introductions" },
+      "difficulty": 1,
+      "association": { "ru": "«Ватаси» — мягкое вежливое «я», подходит и в разговоре с учителем, и с коллегами.", "uz-Latn": "«Watashi» — muloyim «men», ustoz va hamkasblar bilan bemalol ishlatiladi.", "en": "Watashi is the safe, polite 'I' used in everyday and formal speech." }
+    },
+    "student": {
+      "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" },
+      "category": { "ru": "Профессии и учёба", "uz-Latn": "Kasb va o‘qish", "en": "Study & roles" },
+      "difficulty": 1,
+      "association": { "ru": "学 (учёба) + 生 (жизнь/ученик) = «живущий учёбой» — студент.", "uz-Latn": "学 (o‘qish) + 生 (o‘quvchi) = talaba.", "en": "学 (study) + 生 (life/student) = student (gakusei)." }
+    },
+    "teacher": {
+      "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" },
+      "category": { "ru": "Профессии и учёба", "uz-Latn": "Kasb va o‘qish", "en": "Study & roles" },
+      "difficulty": 1,
+      "association": { "ru": "先 (раньше) + 生 (рождённый) — тот, кто прошёл путь раньше и ведёт учеников.", "uz-Latn": "先 (oldin) + 生 (tug‘ilgan) — yo‘lni oldinroq bosib o‘tgan ustoz.", "en": "先 (before) + 生 (born) = someone born earlier in experience: teacher (sensei)." }
+    },
+    "doctor": {
+      "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" },
+      "category": { "ru": "Профессии и учёба", "uz-Latn": "Kasb va o‘qish", "en": "Study & roles" },
+      "difficulty": 2,
+      "association": { "ru": "医 (медицина) + 者 (человек дела) = 医者 (ися) — врач.", "uz-Latn": "医 (tibbiyot) + 者 (mutaxassis) = 医者 — shifokor.", "en": "医 (medicine) + 者 (person) = doctor (isha)." }
+    },
+    "water": {
+      "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" },
+      "category": { "ru": "Еда и напитки", "uz-Latn": "Taom va ichimlik", "en": "Food & drink" },
+      "difficulty": 1,
+      "association": { "ru": "Кандзи 水 напоминает струящийся поток с брызгами по бокам — вода (мидзу).", "uz-Latn": "水 kanjisi oqib turgan suv oqimini eslatadi (mizu).", "en": "The kanji 水 visually resembles a flowing stream with splashes: mizu." }
+    },
+    "tea": {
+      "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" },
+      "category": { "ru": "Еда и напитки", "uz-Latn": "Taom va ichimlik", "en": "Food & drink" },
+      "difficulty": 1,
+      "association": { "ru": "Вежливая приставка お + 茶 («ча», созвучно с «чай») = お茶.", "uz-Latn": "Muloyim お + 茶 («choy»ga o‘xshash) = お茶.", "en": "Polite prefix お + 茶 (cha, related to 'chai') = green tea (ocha)." }
+    },
+    "travel-w2": {
+      "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" },
+      "category": { "ru": "Транспорт", "uz-Latn": "Transport", "en": "Transport" },
+      "difficulty": 2,
+      "association": { "ru": "電 (электричество) + 車 (повозка/машина) = электричка/поезд (дэнся).", "uz-Latn": "電 (elektr) + 車 (arava/mashina) = poyezd (densha).", "en": "電 (electricity) + 車 (vehicle) = electric train (densha)." }
+    },
+    "town-w2": {
+      "partOfSpeech": { "ru": "な-прилагательное", "uz-Latn": "Na-sifat", "en": "Na-adjective" },
+      "category": { "ru": "Город", "uz-Latn": "Shahar", "en": "Town" },
+      "difficulty": 2,
+      "association": { "ru": "Запомни «сидзука» как тихий шёпот ветра в храмовом саду. Перед существительным требует な.", "uz-Latn": "«Shizuka» — sokin shabada. Ot oldidan doim な qo‘shiladi.", "en": "Shizuka is a na-adjective — always add な before a noun (静かな町)." }
+    },
+    "hobbies-w2": {
+      "partOfSpeech": { "ru": "な-прилагательное", "uz-Latn": "Na-sifat", "en": "Na-adjective" },
+      "category": { "ru": "Увлечения", "uz-Latn": "Qiziqishlar", "en": "Hobbies" },
+      "difficulty": 1,
+      "association": { "ru": "好き (суки) ведёт себя как прилагательное, поэтому предмет любви берёт частицу が, а не を.", "uz-Latn": "好き sifat bo‘lgani uchun yoqtirilgan narsa を emas, が oladi.", "en": "好き is an adjective, so the thing you like takes が rather than を." }
+    },
+    "location-w2": {
+      "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" },
+      "category": { "ru": "Расположение", "uz-Latn": "Joylashuv", "en": "Location" },
+      "difficulty": 2,
+      "association": { "ru": "います — только для тех, кто сам двигается (люди и животные). Для вещей — あります.", "uz-Latn": "います — faqat odamlar va hayvonlar uchun. Narsalar uchun — あります.", "en": "います is exclusively for living beings (people & animals); use あります for objects." }
+    }
+  },
+  "grammarEnrichments": {
+    "job-title": {
+      "structure": "A は B です",
+      "commonMistake": {
+        "ru": "Частица темы пишется хираганой は (ха), но всегда читается как «ва» (wa).",
+        "uz-Latn": "Mavzu yuklamasi は (ha) deb yoziladi, lekin doim «wa» deb o‘qiladi.",
+        "en": "The topic particle is written は (ha) but always pronounced 'wa'."
+      },
+      "drills": [
+        {
+          "id": "drill-l1-particle",
+          "type": "particle",
+          "prompt": { "ru": "Выберите частицу темы", "uz-Latn": "Mavzu yuklamasini tanlang", "en": "Choose the topic particle" },
+          "sentence": "私（　）学生です。",
+          "options": ["は", "を", "へ", "で"],
+          "answer": 0,
+          "explanation": { "ru": "は выделяет тему предложения: «Что касается меня — я студент».", "uz-Latn": "は gap mavzusini ajratadi: «Men talabaman».", "en": "は marks the sentence topic: 'As for me, I am a student.'" }
+        },
+        {
+          "id": "drill-l1-builder",
+          "type": "builder",
+          "prompt": { "ru": "Соберите: «Я учитель»", "uz-Latn": "Yig‘ing: «Men o‘qituvchiman»", "en": "Build: 'I am a teacher'" },
+          "tokens": ["です。", "私", "先生", "は"],
+          "expectedOrder": ["私", "は", "先生", "です。"],
+          "explanation": { "ru": "Японский порядок слов: Тема (私は) + Существительное (先生) + Связка (です).", "uz-Latn": "Yaponcha tartib: Mavzu (私は) + Ot (先生) + Bog‘lama (です).", "en": "Japanese order: Topic (私は) + Noun (先生) + Copula (です)." }
+        }
+      ]
+    },
+    "things-g": {
+      "structure": "N1 の N2",
+      "commonMistake": {
+        "ru": "Не путайте порядок: владелец всегда стоит ДО の, а предмет — ПОСЛЕ (私の本 = моя книга).",
+        "uz-Latn": "Tartibni adashtirmang: egasi の dan oldin, narsa esa keyin keladi (私の本).",
+        "en": "Keep the order right: owner comes BEFORE の, item AFTER (私の本 = my book)."
+      },
+      "drills": [
+        {
+          "id": "drill-l2-particle",
+          "type": "particle",
+          "prompt": { "ru": "Свяжите владельца и книгу", "uz-Latn": "Egasi va kitobni bog‘lang", "en": "Link owner and book" },
+          "sentence": "これは誰（　）本ですか。",
+          "options": ["の", "に", "を", "と"],
+          "answer": 0,
+          "explanation": { "ru": "誰の本 означает «чья книга» — принадлежность всегда выражается через の.", "uz-Latn": "誰の本 — «kimning kitobi», egalik の bilan ifodalanadi.", "en": "誰の本 means 'whose book'; possession is marked with の." }
+        }
+      ]
+    },
+    "travel-g1": {
+      "structure": "[Транспорт] で [Место] へ 行きます",
+      "commonMistake": {
+        "ru": "Для транспорта используется で (電車で), а не に. Частица へ показывает направление.",
+        "uz-Latn": "Transport uchun に emas, で (電車で) ishlatiladi. へ yo‘nalishni bildiradi.",
+        "en": "Use で (not に) for means of transport: 電車で. へ marks the destination."
+      },
+      "drills": [
+        {
+          "id": "drill-l5-particle",
+          "type": "particle",
+          "prompt": { "ru": "Выберите частицу транспорта", "uz-Latn": "Transport yuklamasini tanlang", "en": "Choose the transport particle" },
+          "sentence": "電車（　）学校へ行きます。",
+          "options": ["で", "を", "が", "の"],
+          "answer": 0,
+          "explanation": { "ru": "電車で означает «на поезде / поездом».", "uz-Latn": "電車で — «poyezdda».", "en": "電車で means 'by train'." }
+        }
+      ]
+    },
+    "town-g0": {
+      "structure": "[な-прил.] な [Сущ.]",
+      "commonMistake": {
+        "ru": "静か и きれい заканчиваются звуком/слогом, но это な-прилагательные — перед существительным нужно な!",
+        "uz-Latn": "静か — na-sifat, shuning uchun ot oldidan albatta な kerak!",
+        "en": "静か is a na-adjective, so don't forget な before a noun (静かな町)."
+      },
+      "drills": [
+        {
+          "id": "drill-l8-fill",
+          "type": "fill",
+          "prompt": { "ru": "Дополните фразу «тихий город»", "uz-Latn": "«Sokin shahar» iborasini to‘ldiring", "en": "Complete 'a quiet town'" },
+          "sentence": "静か（　）町です。",
+          "options": ["な", "の", "い", "に"],
+          "answer": 0,
+          "explanation": { "ru": "静か — な-прилагательное, поэтому 静かな町です.", "uz-Latn": "静か — na-sifat: 静かな町です.", "en": "静か takes な before nouns: 静かな町です." }
+        }
+      ]
+    },
+    "location-g0": {
+      "structure": "[Место] に [Кто] が います",
+      "commonMistake": {
+        "ru": "Не используйте あります для людей и животных! С кошкой и собакой всегда います.",
+        "uz-Latn": "Odam va hayvonlar uchun あります ishlatmang! Mushuk va it bilan doim います.",
+        "en": "Never use あります for people or animals — cats and dogs always use います."
+      },
+      "drills": [
+        {
+          "id": "drill-l10-fill",
+          "type": "fill",
+          "prompt": { "ru": "Выберите верный глагол существования", "uz-Latn": "To‘g‘ri mavjudlik fe’lini tanlang", "en": "Choose the right existence verb" },
+          "sentence": "公園に猫が（　）。",
+          "options": ["います", "あります", "です", "します"],
+          "answer": 0,
+          "explanation": { "ru": "Кошка — живое существо, поэтому います.", "uz-Latn": "Mushuk tirik mavjudot, shuning uchun います.", "en": "A cat is alive, so use います." }
+        }
+      ]
+    }
+  },
+  "extraLessons": [
+    {
+      "id": "n5-11",
+      "slug": "counting",
+      "order": 11,
+      "status": "ready",
+      "title": { "ru": "Счёт и семья", "uz-Latn": "Sanash va oila", "en": "Counters & Family" },
+      "objective": {
+        "ru": "Считайте предметы от 1 до 5, называйте членов семьи и длительность времени.",
+        "uz-Latn": "1 dan 5 gacha narsalarni sanang, oila a’zolari va vaqt davomiyligini ayting.",
+        "en": "Count items from 1 to 5, talk about family members, and express duration."
+      },
+      "vocabulary": [
+        {
+          "id": "cnt-w0", "kanji": "一つ", "kana": "ひとつ", "romaji": "hitotsu",
+          "meaning": { "ru": "Одна штука", "uz-Latn": "Bitta", "en": "One (item)" },
+          "partOfSpeech": { "ru": "Числительное", "uz-Latn": "Son", "en": "Counter" },
+          "category": { "ru": "Счёт", "uz-Latn": "Sanash", "en": "Counters" },
+          "difficulty": 2,
+          "association": { "ru": "Универсальный японский счёт: ひとつ (1), ふたつ (2), みっつ (3).", "uz-Latn": "Umumiy yaponcha sanash: ひとつ (1), ふたつ (2), みっつ (3).", "en": "Native universal counter: hitotsu (1), futatsu (2), mittsu (3)." }
+        },
+        {
+          "id": "cnt-w1", "kanji": "二つ", "kana": "ふたつ", "romaji": "futatsu",
+          "meaning": { "ru": "Две штуки", "uz-Latn": "Ikkita", "en": "Two (items)" },
+          "partOfSpeech": { "ru": "Числительное", "uz-Latn": "Son", "en": "Counter" },
+          "category": { "ru": "Счёт", "uz-Latn": "Sanash", "en": "Counters" },
+          "difficulty": 2
+        },
+        {
+          "id": "cnt-w2", "kanji": "三つ", "kana": "みっつ", "romaji": "mittsu",
+          "meaning": { "ru": "Три штуки", "uz-Latn": "Uchta", "en": "Three (items)" },
+          "partOfSpeech": { "ru": "Числительное", "uz-Latn": "Son", "en": "Counter" },
+          "category": { "ru": "Счёт", "uz-Latn": "Sanash", "en": "Counters" },
+          "difficulty": 2
+        },
+        {
+          "id": "cnt-w3", "kanji": "一人", "kana": "ひとり", "romaji": "hitori",
+          "meaning": { "ru": "Один человек", "uz-Latn": "Bir kishi", "en": "One person" },
+          "partOfSpeech": { "ru": "Числительное", "uz-Latn": "Son", "en": "Counter" },
+          "category": { "ru": "Люди", "uz-Latn": "Odamlar", "en": "People" },
+          "difficulty": 2,
+          "association": { "ru": "Исключения для людей: 一人 (хитори), 二人 (футари), с трёх — 三人 (саннин).", "uz-Latn": "Odamlar uchun istisnolar: 一人 (hitori), 二人 (futari), uchdan boshlab 三人 (sannin).", "en": "Irregular people counters: hitori (1), futari (2), then sannin (3)." }
+        },
+        {
+          "id": "cnt-w4", "kanji": "二人", "kana": "ふたり", "romaji": "futari",
+          "meaning": { "ru": "Два человека", "uz-Latn": "Ikki kishi", "en": "Two people" },
+          "partOfSpeech": { "ru": "Числительное", "uz-Latn": "Son", "en": "Counter" },
+          "category": { "ru": "Люди", "uz-Latn": "Odamlar", "en": "People" },
+          "difficulty": 2
+        },
+        {
+          "id": "cnt-w5", "kanji": "家族", "kana": "かぞく", "romaji": "kazoku",
+          "meaning": { "ru": "Семья", "uz-Latn": "Oila", "en": "Family" },
+          "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" },
+          "category": { "ru": "Семья", "uz-Latn": "Oila", "en": "Family" },
+          "difficulty": 1
+        },
+        {
+          "id": "cnt-w6", "kanji": "兄", "kana": "あに", "romaji": "ani",
+          "meaning": { "ru": "Старший брат (мой)", "uz-Latn": "Akam", "en": "My older brother" },
+          "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" },
+          "category": { "ru": "Семья", "uz-Latn": "Oila", "en": "Family" },
+          "difficulty": 2
+        },
+        {
+          "id": "cnt-w7", "kanji": "切手", "kana": "きって", "romaji": "kitte",
+          "meaning": { "ru": "Почтовая марка", "uz-Latn": "Pochta markasi", "en": "Postage stamp" },
+          "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" },
+          "category": { "ru": "Повседневное", "uz-Latn": "Kundalik", "en": "Daily life" },
+          "difficulty": 2
+        },
+        {
+          "id": "cnt-w8", "kanji": "一時間", "kana": "いちじかん", "romaji": "ichijikan",
+          "meaning": { "ru": "Один час (длительность)", "uz-Latn": "Bir soat", "en": "One hour (duration)" },
+          "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" },
+          "category": { "ru": "Время", "uz-Latn": "Vaqt", "en": "Time" },
+          "difficulty": 2
+        }
+      ],
+      "grammar": [
+        {
+          "id": "cnt-g0",
+          "pattern": "りんごを三つ買います。",
+          "structure": "[Предмет] を [Количество] [Глагол]",
+          "text": {
+            "ru": "Счётное слово обычно ставится прямо перед глаголом без частицы の.",
+            "uz-Latn": "Hisob so‘zi odatda fe’ldan oldin の siz qo‘yiladi.",
+            "en": "Counters typically appear directly before the verb without の."
+          },
+          "commonMistake": {
+            "ru": "Не ставьте を после счётного слова: правильно «りんごを三つ買います», а не «りんご三つを買います».",
+            "uz-Latn": "Hisob so‘zidan keyin を qo‘ymang: «りんごを三つ買います» to‘g‘ri.",
+            "en": "Place the counter after を, not before: りんごを三つ買います."
+          },
+          "drills": [
+            {
+              "id": "drill-l11-fill",
+              "type": "fill",
+              "prompt": { "ru": "Выберите «два человека»", "uz-Latn": "«Ikki kishi»ni tanlang", "en": "Choose 'two people'" },
+              "sentence": "家族は（　）います。",
+              "options": ["二人", "二つ", "二階", "二円"],
+              "answer": 0,
+              "explanation": { "ru": "Для людей используется 二人 (ふたり).", "uz-Latn": "Odamlar uchun 二人 (ふたり) ishlatiladi.", "en": "Use 二人 (futari) when counting two people." }
+            }
+          ]
+        },
+        {
+          "id": "cnt-g1",
+          "pattern": "毎日一時間勉強します。",
+          "structure": "[Длительность] [Глагол]",
+          "text": {
+            "ru": "Длительность времени (一時間 — «один час») употребляется без частицы に.",
+            "uz-Latn": "Vaqt davomiyligi (一時間 — «bir soat») に yuklamasisiz ishlatiladi.",
+            "en": "Duration words like 一時間 ('for one hour') do not take に."
+          },
+          "commonMistake": {
+            "ru": "Не путайте 一時に (в час дня) и 一時間 (в течение часа, без に).",
+            "uz-Latn": "一時に (soat birda) va 一時間 (bir soat davomida, に siz) ni adashtirmang.",
+            "en": "Don't confuse 一時に (at 1 o'clock) with 一時間 (for 1 hour, no に)."
+          }
+        }
+      ],
+      "examples": [
+        { "kanji": "切手を二つください。", "kana": "きってをふたつください。", "romaji": "Kitte o futatsu kudasai.", "meaning": { "ru": "Дайте, пожалуйста, две марки.", "uz-Latn": "Iltimos, ikkita pochta markasi bering.", "en": "Two postage stamps, please." } },
+        { "kanji": "毎日一時間日本語を勉強します。", "kana": "まいにちいちじかんにほんごをべんきょうします。", "romaji": "Mainichi ichijikan nihongo o benkyō shimasu.", "meaning": { "ru": "Каждый день я учу японский один час.", "uz-Latn": "Har kuni bir soat yapon tilini o‘rganaman.", "en": "I study Japanese for one hour every day." } }
+      ],
+      "checks": [
+        {
+          "id": "cnt-c0",
+          "prompt": { "ru": "Один человек", "uz-Latn": "Bir kishi", "en": "One person" },
+          "options": ["一人", "一つ", "一時間"],
+          "answer": 0,
+          "grammarId": "cnt-g0",
+          "explanation": { "ru": "一人 (ひとり) — счёт для одного человека.", "uz-Latn": "一人 (ひとり) — bir kishi.", "en": "一人 (hitori) means one person." }
+        }
+      ],
+      "exercises": [
+        {
+          "id": "cnt-ex0",
+          "prompt": { "ru": "Две штуки", "uz-Latn": "Ikkita", "en": "Two items" },
+          "options": ["一つ", "二つ", "三つ"],
+          "answer": 1,
+          "grammarId": "cnt-g0",
+          "explanation": { "ru": "二つ (ふたつ) — две штуки.", "uz-Latn": "二つ (ふたつ) — ikkita.", "en": "二つ (futatsu) means two items." }
+        },
+        {
+          "id": "cnt-ex1",
+          "prompt": { "ru": "Один час (длительность)", "uz-Latn": "Bir soat (davomiylik)", "en": "One hour (duration)" },
+          "options": ["七時", "一時間", "一人"],
+          "answer": 1,
+          "grammarId": "cnt-g1",
+          "explanation": { "ru": "時間 добавляется к часу, чтобы показать продолжительность.", "uz-Latn": "時間 soat davomiyligini bildiradi.", "en": "Adding 間 (kan) turns clock time into duration." }
+        }
+      ],
+      "quiz": [
+        {
+          "id": "cnt-q0",
+          "prompt": { "ru": "Дайте две марки, пожалуйста.", "uz-Latn": "Ikkita marka bering, iltimos.", "en": "Two stamps, please." },
+          "options": ["切手を二つください。", "切手を二人ください。", "切手を二階ください。"],
+          "answer": 0,
+          "grammarId": "cnt-g0",
+          "explanation": { "ru": "Для плоских/общих предметов подходит универсальное 二つ.", "uz-Latn": "Narsalar uchun umumiy 二つ mos keladi.", "en": "Use universal counter 二つ for two items." }
+        },
+        {
+          "id": "cnt-q1",
+          "prompt": { "ru": "Каждый день учусь один час.", "uz-Latn": "Har kuni bir soat o‘qiyman.", "en": "I study for one hour every day." },
+          "options": ["毎日一時間勉強します。", "毎日一時間に勉強します。", "毎日一人勉強します。"],
+          "answer": 0,
+          "grammarId": "cnt-g1",
+          "explanation": { "ru": "После длительности 一時間 частица に не ставится.", "uz-Latn": "一時間 davomiyligidan keyin に qo‘yilmaydi.", "en": "Duration 一時間 does not take に." }
+        }
+      ],
+      "completion": "exercise-and-quiz"
+    },
+    {
+      "id": "n5-12",
+      "slug": "weather-past",
+      "order": 12,
+      "status": "ready",
+      "title": { "ru": "Погода и сравнения", "uz-Latn": "Ob-havo va taqqoslash", "en": "Weather & Comparisons" },
+      "objective": {
+        "ru": "Расскажите о вчерашней погоде, сравните сезоны и назовите любимое время года.",
+        "uz-Latn": "Kechagi ob-havo haqida gapiring, fasllarni taqqoslang va sevimli faslingizni ayting.",
+        "en": "Describe past weather, compare two things with より, and state favorites with 一番."
+      },
+      "vocabulary": [
+        { "id": "wth-w0", "kanji": "天気", "kana": "てんき", "romaji": "tenki", "meaning": { "ru": "Погода", "uz-Latn": "Ob-havo", "en": "Weather" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Природа", "uz-Latn": "Tabiat", "en": "Nature" }, "difficulty": 1 },
+        { "id": "wth-w1", "kanji": "暑い", "kana": "あつい", "romaji": "atsui", "meaning": { "ru": "Жаркий", "uz-Latn": "Issiq", "en": "Hot (weather)" }, "partOfSpeech": { "ru": "い-прилагательное", "uz-Latn": "I-sifat", "en": "I-adjective" }, "category": { "ru": "Погода", "uz-Latn": "Ob-havo", "en": "Weather" }, "difficulty": 1 },
+        { "id": "wth-w2", "kanji": "寒い", "kana": "さむい", "romaji": "samui", "meaning": { "ru": "Холодный", "uz-Latn": "Sovuq", "en": "Cold (weather)" }, "partOfSpeech": { "ru": "い-прилагательное", "uz-Latn": "I-sifat", "en": "I-adjective" }, "category": { "ru": "Погода", "uz-Latn": "Ob-havo", "en": "Weather" }, "difficulty": 1 },
+        { "id": "wth-w3", "kanji": "楽しい", "kana": "たのしい", "romaji": "tanoshii", "meaning": { "ru": "Весёлый, приятный", "uz-Latn": "Qiziqarli, quvnoq", "en": "Fun, enjoyable" }, "partOfSpeech": { "ru": "い-прилагательное", "uz-Latn": "I-sifat", "en": "I-adjective" }, "category": { "ru": "Чувства", "uz-Latn": "His-tuyg‘ular", "en": "Feelings" }, "difficulty": 1 },
+        { "id": "wth-w4", "kanji": "春", "kana": "はる", "romaji": "haru", "meaning": { "ru": "Весна", "uz-Latn": "Bahor", "en": "Spring" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Сезоны", "uz-Latn": "Fasllar", "en": "Seasons" }, "difficulty": 1 },
+        { "id": "wth-w5", "kanji": "夏", "kana": "なつ", "romaji": "natsu", "meaning": { "ru": "Лето", "uz-Latn": "Yoz", "en": "Summer" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Сезоны", "uz-Latn": "Fasllar", "en": "Seasons" }, "difficulty": 1 },
+        { "id": "wth-w6", "kanji": "秋", "kana": "あき", "romaji": "aki", "meaning": { "ru": "Осень", "uz-Latn": "Kuz", "en": "Autumn" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Сезоны", "uz-Latn": "Fasllar", "en": "Seasons" }, "difficulty": 1 },
+        { "id": "wth-w7", "kanji": "冬", "kana": "ふゆ", "romaji": "fuyu", "meaning": { "ru": "Зима", "uz-Latn": "Qish", "en": "Winter" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Сезоны", "uz-Latn": "Fasllar", "en": "Seasons" }, "difficulty": 1 },
+        { "id": "wth-w8", "kanji": "一番", "kana": "いちばん", "romaji": "ichiban", "meaning": { "ru": "Самый, номер один", "uz-Latn": "Eng", "en": "Most, number one" }, "partOfSpeech": { "ru": "Наречие", "uz-Latn": "Ravish", "en": "Adverb" }, "category": { "ru": "Сравнение", "uz-Latn": "Taqqoslash", "en": "Comparison" }, "difficulty": 2 }
+      ],
+      "grammar": [
+        {
+          "id": "wth-g0",
+          "pattern": "昨日は寒かったです。",
+          "structure": "[い-прил. без い] + かったです",
+          "text": {
+            "ru": "Прошедшее время い-прилагательных: убираем い и добавляем かったです (寒い → 寒かったです).",
+            "uz-Latn": "I-sifatlarning o‘tgan zamoni: い olib tashlanadi va かったです qo‘shiladi.",
+            "en": "Past tense of i-adjectives replaces final い with かったです (寒い → 寒かったです)."
+          },
+          "commonMistake": {
+            "ru": "Никогда не говорите «寒いでした»! Правильно только «寒かったです».",
+            "uz-Latn": "Hech qachon «寒いでした» demang! Faqat «寒かったです» to‘g‘ri.",
+            "en": "Never say 寒いでした — always use 寒かったです."
+          },
+          "drills": [
+            {
+              "id": "drill-l12-past",
+              "type": "fill",
+              "prompt": { "ru": "Поставьте 寒い в прошедшее время", "uz-Latn": "寒い ni o‘tgan zamonga qo‘ying", "en": "Put 寒い in past tense" },
+              "sentence": "昨日は（　）。",
+              "options": ["寒かったです", "寒いでした", "寒くです", "寒いです"],
+              "answer": 0,
+              "explanation": { "ru": "寒い → 寒かったです («было холодно»).", "uz-Latn": "寒い → 寒かったです («sovuq edi»).", "en": "寒い becomes 寒かったです ('was cold')." }
+            }
+          ]
+        },
+        {
+          "id": "wth-g1",
+          "pattern": "春が一番好きです。",
+          "structure": "A より B のほうが… / C が一番…",
+          "text": {
+            "ru": "より значит «чем» при сравнении двух объектов, а 一番 — превосходная степень «самый».",
+            "uz-Latn": "より — «dan ko‘ra», 一番 esa «eng» darajasini bildiradi.",
+            "en": "より means 'than' for two items; 一番 marks the superlative ('the most')."
+          }
+        }
+      ],
+      "examples": [
+        { "kanji": "昨日は寒かったです。", "kana": "きのうはさむかったです。", "romaji": "Kinō wa samukatta desu.", "meaning": { "ru": "Вчера было холодно.", "uz-Latn": "Kecha sovuq edi.", "en": "It was cold yesterday." } },
+        { "kanji": "季節で春が一番好きです。", "kana": "きせつではるがいちばんすきです。", "romaji": "Kisetsu de haru ga ichiban suki desu.", "meaning": { "ru": "Из времён года мне больше всего нравится весна.", "uz-Latn": "Fasllar orasida bahorni eng ko‘p yoqtiraman.", "en": "Among seasons, I like spring the most." } }
+      ],
+      "checks": [
+        {
+          "id": "wth-c0",
+          "prompt": { "ru": "Вчера было весело.", "uz-Latn": "Kecha qiziqarli edi.", "en": "Yesterday was fun." },
+          "options": ["昨日は楽しかったです。", "昨日は楽しいでした。", "昨日は楽しいです。"],
+          "answer": 0,
+          "grammarId": "wth-g0",
+          "explanation": { "ru": "楽しい → 楽しかったです.", "uz-Latn": "楽しい → 楽しかったです.", "en": "楽しい changes to 楽しかったです in the past." }
+        }
+      ],
+      "exercises": [
+        {
+          "id": "wth-ex0",
+          "prompt": { "ru": "Весна", "uz-Latn": "Bahor", "en": "Spring" },
+          "options": ["春", "夏", "冬"],
+          "answer": 0,
+          "grammarId": "wth-g1",
+          "explanation": { "ru": "春 (はる) — весна.", "uz-Latn": "春 (はる) — bahor.", "en": "春 (haru) means spring." }
+        },
+        {
+          "id": "wth-ex1",
+          "prompt": { "ru": "Вчера было холодно.", "uz-Latn": "Kecha sovuq edi.", "en": "It was cold yesterday." },
+          "options": ["昨日は寒かったです。", "昨日は寒いでした。", "昨日は暑いです。"],
+          "answer": 0,
+          "grammarId": "wth-g0",
+          "explanation": { "ru": "Прошедшая форма от 寒い — 寒かったです.", "uz-Latn": "寒い ning o‘tgan zamoni — 寒かったです.", "en": "Past tense of 寒い is 寒かったです." }
+        }
+      ],
+      "quiz": [
+        {
+          "id": "wth-q0",
+          "prompt": { "ru": "Больше всего люблю весну.", "uz-Latn": "Bahorni eng ko‘p yoqtiraman.", "en": "I like spring the most." },
+          "options": ["春が一番好きです。", "春を一番好きです。", "春は一番です。"],
+          "answer": 0,
+          "grammarId": "wth-g1",
+          "explanation": { "ru": "一番 ставится перед 好き, а любимый сезон берёт частицу が.", "uz-Latn": "一番 好き dan oldin keladi, fasl が oladi.", "en": "一番 precedes 好き and the favorite takes が." }
+        },
+        {
+          "id": "wth-q1",
+          "prompt": { "ru": "Лето жарче, чем весна.", "uz-Latn": "Yoz bahordan issiqroq.", "en": "Summer is hotter than spring." },
+          "options": ["夏は春より暑いです。", "夏は春に暑いです。", "夏は春を暑いです。"],
+          "answer": 0,
+          "grammarId": "wth-g1",
+          "explanation": { "ru": "Частица より означает «по сравнению с / чем».", "uz-Latn": "より yuklamasi taqqoslashni («dan») bildiradi.", "en": "より means 'than' in comparisons." }
+        }
+      ],
+      "completion": "exercise-and-quiz"
+    },
+    {
+      "id": "n5-13",
+      "slug": "wants",
+      "order": 13,
+      "status": "ready",
+      "title": { "ru": "Желания и планы", "uz-Latn": "Istaklar va rejalar", "en": "Wants & Plans" },
+      "objective": {
+        "ru": "Выразите желание иметь вещь (ほしい) или совершить действие (たいです).",
+        "uz-Latn": "Narsaga egalik istagini (ほしい) va harakat istagini (たいです) ayting.",
+        "en": "Express wanting an object (ほしい) and wanting to do an action (～たいです)."
+      },
+      "vocabulary": [
+        { "id": "wnt-w0", "kanji": "旅行", "kana": "りょこう", "romaji": "ryokō", "meaning": { "ru": "Путешествие", "uz-Latn": "Sayohat", "en": "Travel, trip" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Путешествия", "uz-Latn": "Sayohat", "en": "Travel" }, "difficulty": 2 },
+        { "id": "wnt-w1", "kanji": "山", "kana": "やま", "romaji": "yama", "meaning": { "ru": "Гора", "uz-Latn": "Tog‘", "en": "Mountain" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Природа", "uz-Latn": "Tabiat", "en": "Nature" }, "difficulty": 1 },
+        { "id": "wnt-w2", "kanji": "海", "kana": "うみ", "romaji": "umi", "meaning": { "ru": "Море", "uz-Latn": "Dengiz", "en": "Sea" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Природа", "uz-Latn": "Tabiat", "en": "Nature" }, "difficulty": 1 },
+        { "id": "wnt-w3", "kanji": "京都", "kana": "きょうと", "romaji": "Kyōto", "meaning": { "ru": "Киото", "uz-Latn": "Kioto", "en": "Kyoto" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "География", "uz-Latn": "Geografiya", "en": "Places" }, "difficulty": 1 },
+        { "id": "wnt-w4", "kanji": "東京", "kana": "とうきょう", "romaji": "Tōkyō", "meaning": { "ru": "Токио", "uz-Latn": "Tokio", "en": "Tokyo" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "География", "uz-Latn": "Geografiya", "en": "Places" }, "difficulty": 1 },
+        { "id": "wnt-w5", "kanji": "写真", "kana": "しゃしん", "romaji": "shashin", "meaning": { "ru": "Фотография", "uz-Latn": "Fotosurat", "en": "Photo" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Увлечения", "uz-Latn": "Qiziqishlar", "en": "Hobbies" }, "difficulty": 2 },
+        { "id": "wnt-w6", "kanji": "撮ります", "kana": "とります", "romaji": "torimasu", "meaning": { "ru": "Фотографировать", "uz-Latn": "Suratga olmoq", "en": "Take (a photo)" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Действия", "uz-Latn": "Harakatlar", "en": "Actions" }, "difficulty": 2 },
+        { "id": "wnt-w7", "kanji": "カメラ", "kana": "かめら", "romaji": "kamera", "meaning": { "ru": "Камера", "uz-Latn": "Kamera", "en": "Camera" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Техника", "uz-Latn": "Texnika", "en": "Objects" }, "difficulty": 1 }
+      ],
+      "grammar": [
+        {
+          "id": "wnt-g0",
+          "pattern": "京都へ行きたいです。",
+          "structure": "[Основа ます] + たいです",
+          "text": {
+            "ru": "Замените ます на たいです, чтобы сказать «хочу сделать…» (行きます → 行きたいです).",
+            "uz-Latn": "ます o‘rniga たいです qo‘yilsa «qilmoqchiman» ma’nosini beradi.",
+            "en": "Replace ます with たいです to express wanting to do an action (行きます → 行きたいです)."
+          },
+          "commonMistake": {
+            "ru": "Не добавляйте たい к полному ます: «行きますたい» — ошибка. Правильно: 行きたいです.",
+            "uz-Latn": "ます dan keyin たい qo‘shmang: «行きますたい» xato, 行きたいです to‘g‘ri.",
+            "en": "Drop ます before adding たい: 行きたいです, never 行きますたい."
+          },
+          "drills": [
+            {
+              "id": "drill-l13-want",
+              "type": "fill",
+              "prompt": { "ru": "«Хочу поехать в Киото»", "uz-Latn": "«Kiotoga bormoqchiman»", "en": "'I want to go to Kyoto'" },
+              "sentence": "京都へ（　）。",
+              "options": ["行きたいです", "行きますたいです", "行くほしいです", "行きますです"],
+              "answer": 0,
+              "explanation": { "ru": "行きます → 行き + たいです = 行きたいです.", "uz-Latn": "行きます → 行き + たいです = 行きたいです.", "en": "Drop ます and attach たいです: 行きたいです." }
+            }
+          ]
+        },
+        {
+          "id": "wnt-g1",
+          "pattern": "カメラがほしいです。",
+          "structure": "[Предмет] が ほしいです",
+          "text": {
+            "ru": "Для желания обладать предметом используется «[сущ.] が ほしいです».",
+            "uz-Latn": "Narsani xohlash uchun «[ot] が ほしいです» ishlatiladi.",
+            "en": "Use [noun] が ほしいです to say you want an object."
+          }
+        }
+      ],
+      "examples": [
+        { "kanji": "京都へ行きたいです。", "kana": "きょうとへいきたいです。", "romaji": "Kyōto e ikitai desu.", "meaning": { "ru": "Я хочу поехать в Киото.", "uz-Latn": "Men Kiotoga bormoqchiman.", "en": "I want to go to Kyoto." } },
+        { "kanji": "新しいカメラがほしいです。", "kana": "あたらしいかめらがほしいです。", "romaji": "Atarashii kamera ga hoshii desu.", "meaning": { "ru": "Я хочу новую камеру.", "uz-Latn": "Men yangi kamera xohlayman.", "en": "I want a new camera." } }
+      ],
+      "checks": [
+        {
+          "id": "wnt-c0",
+          "prompt": { "ru": "Хочу посмотреть фильм.", "uz-Latn": "Film ko‘rmoqchiman.", "en": "I want to watch a movie." },
+          "options": ["映画が見たいです。", "映画がほしいです。", "映画を見ますたいです。"],
+          "answer": 0,
+          "grammarId": "wnt-g0",
+          "explanation": { "ru": "見ます → 見たいです («хочу посмотреть»).", "uz-Latn": "見ます → 見たいです («ko‘rmoqchiman»).", "en": "見ます becomes 見たいです ('want to watch')." }
+        }
+      ],
+      "exercises": [
+        { "id": "wnt-ex0", "prompt": { "ru": "Хочу поехать в Киото.", "uz-Latn": "Kiotoga bormoqchiman.", "en": "I want to go to Kyoto." }, "options": ["京都へ行きたいです。", "京都へほしいです。", "京都へ行きますです。"], "answer": 0, "grammarId": "wnt-g0", "explanation": { "ru": "Желание действия выражается через основу ます + たいです.", "uz-Latn": "Harakat istagi ます asosi + たいです bilan beriladi.", "en": "Action wants use ます-stem + たいです." } },
+        { "id": "wnt-ex1", "prompt": { "ru": "Хочу камеру.", "uz-Latn": "Kamera xohlayman.", "en": "I want a camera." }, "options": ["カメラがほしいです。", "カメラがたいです。", "カメラをほしいです。"], "answer": 0, "grammarId": "wnt-g1", "explanation": { "ru": "Желаемый предмет берёт частицу が + ほしいです.", "uz-Latn": "Istalgan narsa が + ほしいです bilan ishlatiladi.", "en": "Desired objects take が + ほしいです." } }
+      ],
+      "quiz": [
+        { "id": "wnt-q0", "prompt": { "ru": "Хочу сфотографировать горы.", "uz-Latn": "Tog‘ni suratga olmoqchiman.", "en": "I want to take a photo of the mountain." }, "options": ["山の写真を撮りたいです。", "山の写真を撮りますたいです。", "山の写真がほしいです。"], "answer": 0, "grammarId": "wnt-g0", "explanation": { "ru": "撮ります → 撮りたいです.", "uz-Latn": "撮ります → 撮りたいです.", "en": "撮ります → 撮りたいです." } },
+        { "id": "wnt-q1", "prompt": { "ru": "Хочу новую камеру.", "uz-Latn": "Yangi kamera xohlayman.", "en": "I want a new camera." }, "options": ["新しいカメラがほしいです。", "新しいカメラをたいです。", "新しいカメラにほしいです。"], "answer": 0, "grammarId": "wnt-g1", "explanation": { "ru": "С ほしいです используется частица が.", "uz-Latn": "ほしいです bilan が yuklamasi qo‘yiladi.", "en": "ほしいです pairs with が." } }
+      ],
+      "completion": "exercise-and-quiz"
+    },
+    {
+      "id": "n5-14",
+      "slug": "te-requests",
+      "order": 14,
+      "status": "ready",
+      "title": { "ru": "Просьбы на て-форме", "uz-Latn": "Te-shaklida iltimos", "en": "Polite Requests (～てください)" },
+      "objective": {
+        "ru": "Научитесь вежливо просить о действии и описывать происходящее прямо сейчас.",
+        "uz-Latn": "Harakatni muloyim so‘rash va hozir bo‘layotgan ishni aytishni o‘rganing.",
+        "en": "Make polite requests with ～てください and describe ongoing actions with ～ています."
+      },
+      "vocabulary": [
+        { "id": "ter-w0", "kanji": "窓", "kana": "まど", "romaji": "mado", "meaning": { "ru": "Окно", "uz-Latn": "Deraza", "en": "Window" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Дом", "uz-Latn": "Uy", "en": "Home" }, "difficulty": 1 },
+        { "id": "ter-w1", "kanji": "開けます", "kana": "あけます", "romaji": "akemasu", "meaning": { "ru": "Открывать", "uz-Latn": "Ochmoq", "en": "Open" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Действия", "uz-Latn": "Harakatlar", "en": "Actions" }, "difficulty": 2 },
+        { "id": "ter-w2", "kanji": "閉めます", "kana": "しめます", "romaji": "shimemasu", "meaning": { "ru": "Закрывать", "uz-Latn": "Yopmoq", "en": "Close" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Действия", "uz-Latn": "Harakatlar", "en": "Actions" }, "difficulty": 2 },
+        { "id": "ter-w3", "kanji": "電気", "kana": "でんき", "romaji": "denki", "meaning": { "ru": "Свет, электричество", "uz-Latn": "Chiroq, elektr", "en": "Light, electricity" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Дом", "uz-Latn": "Uy", "en": "Home" }, "difficulty": 2 },
+        { "id": "ter-w4", "kanji": "待ちます", "kana": "まちます", "romaji": "machimasu", "meaning": { "ru": "Ждать", "uz-Latn": "Kutmoq", "en": "Wait" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Действия", "uz-Latn": "Harakatlar", "en": "Actions" }, "difficulty": 2 },
+        { "id": "ter-w5", "kanji": "名前", "kana": "なまえ", "romaji": "namae", "meaning": { "ru": "Имя", "uz-Latn": "Ism", "en": "Name" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Общение", "uz-Latn": "Muloqot", "en": "Communication" }, "difficulty": 1 },
+        { "id": "ter-w6", "kanji": "地図", "kana": "ちず", "romaji": "chizu", "meaning": { "ru": "Карта", "uz-Latn": "Xarita", "en": "Map" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Путешествия", "uz-Latn": "Sayohat", "en": "Travel" }, "difficulty": 2 },
+        { "id": "ter-w7", "kanji": "雨", "kana": "あめ", "romaji": "ame", "meaning": { "ru": "Дождь", "uz-Latn": "Yomg‘ir", "en": "Rain" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Погода", "uz-Latn": "Ob-havo", "en": "Weather" }, "difficulty": 1 }
+      ],
+      "grammar": [
+        {
+          "id": "ter-g0",
+          "pattern": "窓を開けてください。",
+          "structure": "[Глагол в て-форме] + ください",
+          "text": {
+            "ru": "て-форма + ください выражает вежливую просьбу «пожалуйста, сделайте…».",
+            "uz-Latn": "Te-shakl + ください muloyim iltimosni bildiradi («iltimos, qiling»).",
+            "en": "Te-form + ください makes a polite request ('please do...')."
+          },
+          "drills": [
+            {
+              "id": "drill-l14-req",
+              "type": "fill",
+              "prompt": { "ru": "«Откройте окно, пожалуйста»", "uz-Latn": "«Iltimos, derazani oching»", "en": "'Please open the window'" },
+              "sentence": "窓を（　）ください。",
+              "options": ["開けて", "開けます", "開けた", "開けない"],
+              "answer": 0,
+              "explanation": { "ru": "開けます → て-форма 開けて + ください.", "uz-Latn": "開けます → te-shakl 開けて + ください.", "en": "The te-form of 開けます is 開けて." }
+            }
+          ]
+        },
+        {
+          "id": "ter-g1",
+          "pattern": "今、雨が降っています。",
+          "structure": "[Глагол в て-форме] + います",
+          "text": {
+            "ru": "て-форма + います показывает действие, происходящее прямо сейчас.",
+            "uz-Latn": "Te-shakl + います ayni paytda davom etayotgan harakatni bildiradi.",
+            "en": "Te-form + います describes an action happening right now."
+          }
+        }
+      ],
+      "examples": [
+        { "kanji": "窓を開けてください。", "kana": "まどをあけてください。", "romaji": "Mado o akete kudasai.", "meaning": { "ru": "Откройте, пожалуйста, окно.", "uz-Latn": "Iltimos, derazani oching.", "en": "Please open the window." } },
+        { "kanji": "ちょっと待ってください。", "kana": "ちょっとまってください。", "romaji": "Chotto matte kudasai.", "meaning": { "ru": "Подождите, пожалуйста, немного.", "uz-Latn": "Iltimos, biroz kuting.", "en": "Please wait a moment." } }
+      ],
+      "checks": [
+        { "id": "ter-c0", "prompt": { "ru": "Подождите, пожалуйста.", "uz-Latn": "Iltimos, kuting.", "en": "Please wait." }, "options": ["待ってください。", "待ちますください。", "待ったください。"], "answer": 0, "grammarId": "ter-g0", "explanation": { "ru": "待ちます → 待って + ください.", "uz-Latn": "待ちます → 待って + ください.", "en": "待ちます becomes 待って before ください." } }
+      ],
+      "exercises": [
+        { "id": "ter-ex0", "prompt": { "ru": "Откройте окно, пожалуйста.", "uz-Latn": "Derazani oching, iltimos.", "en": "Please open the window." }, "options": ["窓を開けてください。", "窓を閉めてください。", "窓を開けます。"], "answer": 0, "grammarId": "ter-g0", "explanation": { "ru": "開けてください — вежливая просьба открыть.", "uz-Latn": "開けてください — ochishni muloyim so‘rash.", "en": "開けてください politely asks to open." } },
+        { "id": "ter-ex1", "prompt": { "ru": "Закройте окно, пожалуйста.", "uz-Latn": "Derazani yoping, iltimos.", "en": "Please close the window." }, "options": ["窓を閉めてください。", "窓を開けてください。", "窓を待ってください。"], "answer": 0, "grammarId": "ter-g0", "explanation": { "ru": "閉めます → 閉めてください.", "uz-Latn": "閉めます → 閉めてください.", "en": "閉めます becomes 閉めてください." } }
+      ],
+      "quiz": [
+        { "id": "ter-q0", "prompt": { "ru": "Подождите немного, пожалуйста.", "uz-Latn": "Biroz kuting, iltimos.", "en": "Please wait a little." }, "options": ["ちょっと待ってください。", "ちょっと待ちますください。", "ちょっと待っています。"], "answer": 0, "grammarId": "ter-g0", "explanation": { "ru": "Просьба «подождите» — 待ってください.", "uz-Latn": "«Kuting» iltimosi — 待ってください.", "en": "Polite request 'please wait' is 待ってください." } },
+        { "id": "ter-q1", "prompt": { "ru": "Сейчас я читаю книгу.", "uz-Latn": "Hozir kitob o‘qiyapman.", "en": "I am reading a book right now." }, "options": ["今、本を読んでいます。", "今、本を読んでください。", "今、本を読みました。"], "answer": 0, "grammarId": "ter-g1", "explanation": { "ru": "Текущее действие передаётся конструкцией 読んでいます.", "uz-Latn": "Hozirgi davomiy harakat 読んでいます bilan aytiladi.", "en": "Ongoing action uses ～ています (読んでいます)." } }
+      ],
+      "completion": "exercise-and-quiz"
+    },
+    {
+      "id": "n5-15",
+      "slug": "permissions",
+      "order": 15,
+      "status": "ready",
+      "title": { "ru": "Разрешение и запрет", "uz-Latn": "Ruxsat va taqiq", "en": "Permission & Prohibition" },
+      "objective": {
+        "ru": "Спрашивайте разрешение (てもいいですか), выражайте запрет и рассказывайте о месте жительства.",
+        "uz-Latn": "Ruxsat so‘rash (てもいいですか), taqiqlash va yashash joyini aytishni o‘rganing.",
+        "en": "Ask permission with ～てもいいですか, state prohibitions, and express states with ～ています."
+      },
+      "vocabulary": [
+        { "id": "prm-w0", "kanji": "知っています", "kana": "しっています", "romaji": "shitte imasu", "meaning": { "ru": "Знать", "uz-Latn": "Bilmoq", "en": "Know" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Состояния", "uz-Latn": "Holatlar", "en": "States" }, "difficulty": 2 },
+        { "id": "prm-w1", "kanji": "住んでいます", "kana": "すんでいます", "romaji": "sunde imasu", "meaning": { "ru": "Проживать", "uz-Latn": "Yashamoq", "en": "Live, reside" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Состояния", "uz-Latn": "Holatlar", "en": "States" }, "difficulty": 2 },
+        { "id": "prm-w2", "kanji": "仕事", "kana": "しごと", "romaji": "shigoto", "meaning": { "ru": "Работа", "uz-Latn": "Ish", "en": "Work, job" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Повседневное", "uz-Latn": "Kundalik", "en": "Daily life" }, "difficulty": 1 },
+        { "id": "prm-w3", "kanji": "住所", "kana": "じゅうしょ", "romaji": "jūsho", "meaning": { "ru": "Адрес", "uz-Latn": "Manzil", "en": "Address" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Повседневное", "uz-Latn": "Kundalik", "en": "Daily life" }, "difficulty": 2 },
+        { "id": "prm-w4", "kanji": "辞書", "kana": "じしょ", "romaji": "jisho", "meaning": { "ru": "Словарь", "uz-Latn": "Lug‘at", "en": "Dictionary" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Учёба", "uz-Latn": "O‘qish", "en": "Study" }, "difficulty": 2 },
+        { "id": "prm-w5", "kanji": "部屋", "kana": "へや", "romaji": "heya", "meaning": { "ru": "Комната", "uz-Latn": "Xona", "en": "Room" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Дом", "uz-Latn": "Uy", "en": "Home" }, "difficulty": 1 },
+        { "id": "prm-w6", "kanji": "入ります", "kana": "はいります", "romaji": "hairimasu", "meaning": { "ru": "Входить", "uz-Latn": "Kirmoq", "en": "Enter" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Движение", "uz-Latn": "Harakat", "en": "Motion" }, "difficulty": 2 },
+        { "id": "prm-w7", "kanji": "結婚", "kana": "けっこん", "romaji": "kekkon", "meaning": { "ru": "Брак, свадьба", "uz-Latn": "Nikoh", "en": "Marriage" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Семья", "uz-Latn": "Oila", "en": "Family" }, "difficulty": 2 }
+      ],
+      "grammar": [
+        {
+          "id": "prm-g0",
+          "pattern": "ここで写真を撮ってもいいですか。",
+          "structure": "[て-форма] + もいいですか",
+          "text": {
+            "ru": "Конструкция ～てもいいですか вежливо спрашивает разрешение: «Можно ли…?».",
+            "uz-Latn": "～てもいいですか muloyim ruxsat so‘raydi: «...mumkinmi?».",
+            "en": "～てもいいですか politely asks permission: 'May I...?'."
+          },
+          "drills": [
+            {
+              "id": "drill-l15-perm",
+              "type": "fill",
+              "prompt": { "ru": "«Можно здесь фотографировать?»", "uz-Latn": "«Bu yerda suratga olsam maylimi?»", "en": "'May I take photos here?'" },
+              "sentence": "ここで写真を（　）もいいですか。",
+              "options": ["撮って", "撮ります", "撮った", "撮らない"],
+              "answer": 0,
+              "explanation": { "ru": "撮ります → て-форма 撮って + もいいですか.", "uz-Latn": "撮ります → te-shakl 撮って + もいいですか.", "en": "撮ります takes te-form 撮って before もいいですか." }
+            }
+          ]
+        },
+        {
+          "id": "prm-g1",
+          "pattern": "東京に住んでいます。",
+          "structure": "[Место] に 住んでいます",
+          "text": {
+            "ru": "Постоянное состояние (проживание, знание, брак) выражается через ～ています.",
+            "uz-Latn": "Doimiy holat (yashash, bilish) ～ています bilan beriladi.",
+            "en": "Resulting states like living somewhere or knowing use ～ています."
+          }
+        }
+      ],
+      "examples": [
+        { "kanji": "ここで写真を撮ってもいいですか。", "kana": "ここでしゃしんをとってもいいですか。", "romaji": "Koko de shashin o totte mo ii desu ka.", "meaning": { "ru": "Можно здесь сделать фото?", "uz-Latn": "Bu yerda suratga tushsam bo‘ladimi?", "en": "May I take a photo here?" } },
+        { "kanji": "私は東京に住んでいます。", "kana": "わたしはとうきょうにすんでいます。", "romaji": "Watashi wa Tōkyō ni sunde imasu.", "meaning": { "ru": "Я живу в Токио.", "uz-Latn": "Men Tokioda yashayman.", "en": "I live in Tokyo." } }
+      ],
+      "checks": [
+        { "id": "prm-c0", "prompt": { "ru": "Можно войти?", "uz-Latn": "Kirsam maylimi?", "en": "May I enter?" }, "options": ["入ってもいいですか。", "入りますもいいですか。", "入っていけません。"], "answer": 0, "grammarId": "prm-g0", "explanation": { "ru": "入ります → 入って + もいいですか.", "uz-Latn": "入ります → 入って + もいいですか.", "en": "入ります → 入ってもいいですか." } }
+      ],
+      "exercises": [
+        { "id": "prm-ex0", "prompt": { "ru": "Можно здесь фотографировать?", "uz-Latn": "Bu yerda suratga olsam maylimi?", "en": "May I take photos here?" }, "options": ["ここで写真を撮ってもいいですか。", "ここで写真を撮ってください。", "ここで写真を撮ります。"], "answer": 0, "grammarId": "prm-g0", "explanation": { "ru": "てもいいですか используется для просьбы о разрешении.", "uz-Latn": "てもいいですか ruxsat so‘rash uchun ishlatiladi.", "en": "てもいいですか asks for permission." } },
+        { "id": "prm-ex1", "prompt": { "ru": "Я живу в Токио.", "uz-Latn": "Men Tokioda yashayman.", "en": "I live in Tokyo." }, "options": ["東京に住んでいます。", "東京で住みます。", "東京に住んでください。"], "answer": 0, "grammarId": "prm-g1", "explanation": { "ru": "Место проживания отмечается частицей に + 住んでいます.", "uz-Latn": "Yashash joyi に + 住んでいます bilan aytiladi.", "en": "Residence uses [place] に 住んでいます." } }
+      ],
+      "quiz": [
+        { "id": "prm-q0", "prompt": { "ru": "Здесь нельзя фотографировать.", "uz-Latn": "Bu yerda suratga olish mumkin emas.", "en": "You must not take photos here." }, "options": ["ここで写真を撮ってはいけません。", "ここで写真を撮ってもいいです。", "ここで写真を撮ってください。"], "answer": 0, "grammarId": "prm-g0", "explanation": { "ru": "Запрет выражается конструкцией ～てはいけません.", "uz-Latn": "Taqiq ～てはいけません bilan ifodalanadi.", "en": "Prohibition uses ～てはいけません." } },
+        { "id": "prm-q1", "prompt": { "ru": "Я знаю этот адрес.", "uz-Latn": "Bu manzilni bilaman.", "en": "I know this address." }, "options": ["この住所を知っています。", "この住所を知ります。", "この住所に住んでいます。"], "answer": 0, "grammarId": "prm-g1", "explanation": { "ru": "«Знаю» в японском — состояние 知っています.", "uz-Latn": "«Bilaman» holati 知っています deb aytiladi.", "en": "'I know' is expressed as the state 知っています." } }
+      ],
+      "completion": "exercise-and-quiz"
+    },
+    {
+      "id": "n5-16",
+      "slug": "te-sequence",
+      "order": 16,
+      "status": "ready",
+      "title": { "ru": "Последовательность действий", "uz-Latn": "Harakatlar ketma-ketligi", "en": "Chaining Actions (て-form)" },
+      "objective": {
+        "ru": "Соединяйте несколько действий в одном предложении и объясняйте маршрут по городу.",
+        "uz-Latn": "Bir gapda bir nechta harakatni bog‘lang va yo‘nalishni tushuntiring.",
+        "en": "Chain actions chronologically using the て-form and describe city transit."
+      },
+      "vocabulary": [
+        { "id": "seq-w0", "kanji": "乗ります", "kana": "のります", "romaji": "norimasu", "meaning": { "ru": "Садиться (в транспорт)", "uz-Latn": "Minmoq (transportga)", "en": "Get on, ride" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Транспорт", "uz-Latn": "Transport", "en": "Transport" }, "difficulty": 2 },
+        { "id": "seq-w1", "kanji": "降ります", "kana": "おります", "romaji": "orimasu", "meaning": { "ru": "Выходить (из транспорта)", "uz-Latn": "Tushmoq (transportdan)", "en": "Get off" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Транспорт", "uz-Latn": "Transport", "en": "Transport" }, "difficulty": 2 },
+        { "id": "seq-w2", "kanji": "歩きます", "kana": "あるきます", "romaji": "arukimasu", "meaning": { "ru": "Идти пешком", "uz-Latn": "Piyoda yurmoq", "en": "Walk" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Движение", "uz-Latn": "Harakat", "en": "Motion" }, "difficulty": 2 },
+        { "id": "seq-w3", "kanji": "お寺", "kana": "おてら", "romaji": "otera", "meaning": { "ru": "Буддийский храм", "uz-Latn": "Ibodatxona", "en": "Temple" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Город", "uz-Latn": "Shahar", "en": "Places" }, "difficulty": 2 },
+        { "id": "seq-w4", "kanji": "神社", "kana": "じんじゃ", "romaji": "jinja", "meaning": { "ru": "Синтоистское святилище", "uz-Latn": "Sinto ibodatxonasi", "en": "Shrine" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Город", "uz-Latn": "Shahar", "en": "Places" }, "difficulty": 2 },
+        { "id": "seq-w5", "kanji": "銀行", "kana": "ぎんこう", "romaji": "ginkō", "meaning": { "ru": "Банк", "uz-Latn": "Bank", "en": "Bank" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Город", "uz-Latn": "Shahar", "en": "Places" }, "difficulty": 2 },
+        { "id": "seq-w6", "kanji": "郵便局", "kana": "ゆうびんきょく", "romaji": "yūbinkyoku", "meaning": { "ru": "Почта", "uz-Latn": "Pochta", "en": "Post office" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Город", "uz-Latn": "Shahar", "en": "Places" }, "difficulty": 3 },
+        { "id": "seq-w7", "kanji": "出ます", "kana": "でます", "romaji": "demasu", "meaning": { "ru": "Выходить (из здания)", "uz-Latn": "Chiqmoq", "en": "Exit, leave" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Движение", "uz-Latn": "Harakat", "en": "Motion" }, "difficulty": 2 }
+      ],
+      "grammar": [
+        {
+          "id": "seq-g0",
+          "pattern": "電車に乗って、駅で降ります。",
+          "structure": "V1(て)、V2(ます)",
+          "text": {
+            "ru": "て-форма связывает последовательные действия в хронологическом порядке.",
+            "uz-Latn": "Te-shakl ketma-ket bajariladigan harakatlarni bog‘laydi.",
+            "en": "The te-form links consecutive actions in chronological order."
+          },
+          "commonMistake": {
+            "ru": "С 乗ります транспорт берёт частицу に (電車に乗ります), а с 降ります — を (電車を降ります).",
+            "uz-Latn": "乗ります bilan に (電車に乗ります), 降ります bilan を (電車を降ります) ishlatiladi.",
+            "en": "Use に with 乗ります (get on) and を with 降ります (get off)."
+          }
+        },
+        {
+          "id": "seq-g1",
+          "pattern": "朝ご飯を食べてから、学校へ行きます。",
+          "structure": "V1(て) から、V2",
+          "text": {
+            "ru": "～てから подчёркивает: «сначала завершив V1, затем делаю V2».",
+            "uz-Latn": "～てから «V1 ni tugatgandan keyin V2 qilaman» ma’nosini beradi.",
+            "en": "～てから emphasizes 'after finishing V1, I do V2'."
+          }
+        }
+      ],
+      "examples": [
+        { "kanji": "電車に乗って、京都へ行きます。", "kana": "でんしゃにのって、きょうとへいきます。", "romaji": "Densha ni notte, Kyōto e ikimasu.", "meaning": { "ru": "Сажусь на поезд и еду в Киото.", "uz-Latn": "Poyezdga minib, Kiotoga boraman.", "en": "I get on the train and go to Kyoto." } },
+        { "kanji": "朝ご飯を食べてから、学校へ行きます。", "kana": "あさごはんをたべてから、がっこうへいきます。", "romaji": "Asagohan o tabete kara, gakkō e ikimasu.", "meaning": { "ru": "Позавтракав, иду в школу.", "uz-Latn": "Nonushta qilgach, maktabga boraman.", "en": "After eating breakfast, I go to school." } }
+      ],
+      "checks": [
+        { "id": "seq-c0", "prompt": { "ru": "Сесть в поезд", "uz-Latn": "Poyezdga minmoq", "en": "Get on the train" }, "options": ["電車に乗ります。", "電車を乗ります。", "電車へ乗ります。"], "answer": 0, "grammarId": "seq-g0", "explanation": { "ru": "乗ります всегда требует частицу に.", "uz-Latn": "乗ります doim に yuklamasini oladi.", "en": "乗ります takes the particle に." } }
+      ],
+      "exercises": [
+        { "id": "seq-ex0", "prompt": { "ru": "Сажусь на поезд и еду в Киото.", "uz-Latn": "Poyezdga minib, Kiotoga boraman.", "en": "I take the train and go to Kyoto." }, "options": ["電車に乗って、京都へ行きます。", "電車に乗ります、京都へ行きます。", "電車を降りて、京都へ行きます。"], "answer": 0, "grammarId": "seq-g0", "explanation": { "ru": "Для связи двух действий первый глагол ставится в て-форму: 乗って.", "uz-Latn": "Ikki harakatni bog‘lashda birinchi fe’l te-shaklga o‘tadi: 乗って.", "en": "Put the first verb in te-form to chain actions: 乗って." } },
+        { "id": "seq-ex1", "prompt": { "ru": "После завтрака иду в школу.", "uz-Latn": "Nonushtadan so‘ng maktabga boraman.", "en": "After eating breakfast, I go to school." }, "options": ["朝ご飯を食べてから、学校へ行きます。", "朝ご飯を食べますから、学校へ行きます。", "朝ご飯を食べたから、学校へ行きます。"], "answer": 0, "grammarId": "seq-g1", "explanation": { "ru": "てから означает «после того как».", "uz-Latn": "てから — «qilgandan keyin».", "en": "てから means 'after doing'." } }
+      ],
+      "quiz": [
+        { "id": "seq-q0", "prompt": { "ru": "Выхожу из поезда и иду пешком.", "uz-Latn": "Poyezddan tushib, piyoda yuraman.", "en": "I get off the train and walk." }, "options": ["電車を降りて、歩きます。", "電車に降りて、歩きます。", "電車を降ります、歩きます。"], "answer": 0, "grammarId": "seq-g0", "explanation": { "ru": "С 降ります используется を, а связка — 降りて.", "uz-Latn": "降ります bilan を, bog‘lash uchun 降りて ishlatiladi.", "en": "降ります takes を and chains with 降りて." } },
+        { "id": "seq-q1", "prompt": { "ru": "После работы возвращаюсь домой.", "uz-Latn": "Ishdan so‘ng uyga qaytaman.", "en": "After working, I return home." }, "options": ["働いてから、家へ帰ります。", "働きますから、家へ帰ります。", "働かないから、家へ帰ります。"], "answer": 0, "grammarId": "seq-g1", "explanation": { "ru": "働きます → 働いてから («поработав»).", "uz-Latn": "働きます → 働いてから («ishlagandan so‘ng»).", "en": "働きます → 働いてから ('after working')." } }
+      ],
+      "completion": "exercise-and-quiz"
+    },
+    {
+      "id": "n5-17",
+      "slug": "nai-form",
+      "order": 17,
+      "status": "ready",
+      "title": { "ru": "Форма ない и здоровье", "uz-Latn": "Nai-shakli va sog‘liq", "en": "Nai-form & Health" },
+      "objective": {
+        "ru": "Просите чего-то не делать (ないでください) и выражайте обязанность (なければなりません).",
+        "uz-Latn": "Biror ishni qilmaslikni so‘rang (ないでください) va majburiyatni ayting.",
+        "en": "Ask someone not to do something (～ないでください) and express obligation (～なければなりません)."
+      },
+      "vocabulary": [
+        { "id": "nai-w0", "kanji": "忘れます", "kana": "わすれます", "romaji": "wasuremasu", "meaning": { "ru": "Забывать", "uz-Latn": "Unutmoq", "en": "Forget" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Учёба", "uz-Latn": "O‘qish", "en": "Study" }, "difficulty": 2 },
+        { "id": "nai-w1", "kanji": "覚えます", "kana": "おぼえます", "romaji": "oboemasu", "meaning": { "ru": "Запоминать", "uz-Latn": "Eslab qolmoq", "en": "Memorize, remember" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Учёба", "uz-Latn": "O‘qish", "en": "Study" }, "difficulty": 2 },
+        { "id": "nai-w2", "kanji": "薬", "kana": "くすり", "romaji": "kusuri", "meaning": { "ru": "Лекарство", "uz-Latn": "Dori", "en": "Medicine" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Здоровье", "uz-Latn": "Sog‘liq", "en": "Health" }, "difficulty": 2 },
+        { "id": "nai-w3", "kanji": "体", "kana": "からだ", "romaji": "karada", "meaning": { "ru": "Тело, здоровье", "uz-Latn": "Tana", "en": "Body" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Здоровье", "uz-Latn": "Sog‘liq", "en": "Health" }, "difficulty": 1 },
+        { "id": "nai-w4", "kanji": "頭", "kana": "あたま", "romaji": "atama", "meaning": { "ru": "Голова", "uz-Latn": "Bosh", "en": "Head" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Здоровье", "uz-Latn": "Sog‘liq", "en": "Health" }, "difficulty": 2 },
+        { "id": "nai-w5", "kanji": "痛い", "kana": "いたい", "romaji": "itai", "meaning": { "ru": "Больной, болит", "uz-Latn": "Og‘riqli", "en": "Painful, hurts" }, "partOfSpeech": { "ru": "い-прилагательное", "uz-Latn": "I-sifat", "en": "I-adjective" }, "category": { "ru": "Здоровье", "uz-Latn": "Sog‘liq", "en": "Health" }, "difficulty": 2 },
+        { "id": "nai-w6", "kanji": "大切", "kana": "たいせつ", "romaji": "taisetsu", "meaning": { "ru": "Важный, ценный", "uz-Latn": "Muhim, qadrli", "en": "Important, precious" }, "partOfSpeech": { "ru": "な-прилагательное", "uz-Latn": "Na-sifat", "en": "Na-adjective" }, "category": { "ru": "Описание", "uz-Latn": "Tasvir", "en": "Qualities" }, "difficulty": 2 },
+        { "id": "nai-w7", "kanji": "休みます", "kana": "やすみます", "romaji": "yasumimasu", "meaning": { "ru": "Отдыхать, пропускать", "uz-Latn": "Dam olmoq", "en": "Rest, take a break" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Здоровье", "uz-Latn": "Sog‘liq", "en": "Health" }, "difficulty": 1 }
+      ],
+      "grammar": [
+        {
+          "id": "nai-g0",
+          "pattern": "忘れないでください。",
+          "structure": "[ない-форма] + でください",
+          "text": {
+            "ru": "～ないでください означает вежливую просьбу «пожалуйста, не делайте…».",
+            "uz-Latn": "～ないでください — «iltimos, qilmang» ma’nosidagi muloyim iltimos.",
+            "en": "～ないでください politely asks someone NOT to do something."
+          },
+          "drills": [
+            {
+              "id": "drill-l17-nai",
+              "type": "fill",
+              "prompt": { "ru": "«Пожалуйста, не забывайте»", "uz-Latn": "«Iltimos, unutmang»", "en": "'Please don't forget'" },
+              "sentence": "（　）ください。",
+              "options": ["忘れないで", "忘れて", "忘れますで", "忘れたで"],
+              "answer": 0,
+              "explanation": { "ru": "忘れます → 忘れない + でください.", "uz-Latn": "忘れます → 忘れない + でください.", "en": "Nai-form 忘れない + でください." }
+            }
+          ]
+        },
+        {
+          "id": "nai-g1",
+          "pattern": "薬を飲まなければなりません。",
+          "structure": "[ない-форма без い] + ければなりません",
+          "text": {
+            "ru": "Конструкция ～なければなりません выражает необходимость «нужно / обязан сделать».",
+            "uz-Latn": "～なければなりません zaruratni bildiradi («qilish kerak»).",
+            "en": "～なければなりません expresses obligation ('must do')."
+          }
+        }
+      ],
+      "examples": [
+        { "kanji": "鍵を忘れないでください。", "kana": "かぎをわすれないでください。", "romaji": "Kagi o wasurenaide kudasai.", "meaning": { "ru": "Пожалуйста, не забудьте ключ.", "uz-Latn": "Iltimos, kalitni unutmang.", "en": "Please don't forget the key." } },
+        { "kanji": "薬を飲まなければなりません。", "kana": "くすりをのまなければなりません。", "romaji": "Kusuri o nomanakereba narimasen.", "meaning": { "ru": "Нужно принять лекарство.", "uz-Latn": "Dori ichishim kerak.", "en": "I must take medicine." } }
+      ],
+      "checks": [
+        { "id": "nai-c0", "prompt": { "ru": "Не забывайте!", "uz-Latn": "Unutmang!", "en": "Please don't forget!" }, "options": ["忘れないでください。", "忘れてください。", "忘れます。"], "answer": 0, "grammarId": "nai-g0", "explanation": { "ru": "Отрицательная просьба — 忘れないでください.", "uz-Latn": "Inkor iltimos — 忘れないでください.", "en": "Negative request uses 忘れないでください." } }
+      ],
+      "exercises": [
+        { "id": "nai-ex0", "prompt": { "ru": "Пожалуйста, не забудьте ключ.", "uz-Latn": "Iltimos, kalitni unutmang.", "en": "Please don't forget the key." }, "options": ["鍵を忘れないでください。", "鍵を忘れてください。", "鍵を覚えます。"], "answer": 0, "grammarId": "nai-g0", "explanation": { "ru": "忘れないでください просит не забывать.", "uz-Latn": "忘れないでください — «unutmang».", "en": "忘れないでください means 'please don't forget'." } },
+        { "id": "nai-ex1", "prompt": { "ru": "Болит голова.", "uz-Latn": "Boshim og‘riyapti.", "en": "My head hurts." }, "options": ["頭が痛いです。", "頭を痛いです。", "頭が大切です。"], "answer": 0, "grammarId": "nai-g1", "explanation": { "ru": "Часть тела, которая болит, отмечается частицей が: 頭が痛いです.", "uz-Latn": "Og‘riyotgan tana a’zosi が bilan belgilanadi: 頭が痛いです.", "en": "The hurting body part takes が: 頭が痛いです." } }
+      ],
+      "quiz": [
+        { "id": "nai-q0", "prompt": { "ru": "Нужно принять лекарство.", "uz-Latn": "Dori ichish kerak.", "en": "I have to take medicine." }, "options": ["薬を飲まなければなりません。", "薬を飲まないでください。", "薬を飲みたいです。"], "answer": 0, "grammarId": "nai-g1", "explanation": { "ru": "Обязанность выражается через 飲まなければなりません.", "uz-Latn": "Majburiyat 飲まなければなりません orqali aytiladi.", "en": "Must do = 飲まなければなりません." } },
+        { "id": "nai-q1", "prompt": { "ru": "Не волнуйтесь (не переживайте).", "uz-Latn": "Xavotir olmang.", "en": "Please don't worry." }, "options": ["心配しないでください。", "心配してください。", "心配します。"], "answer": 0, "grammarId": "nai-g0", "explanation": { "ru": "します → しないでください.", "uz-Latn": "します → しないでください.", "en": "します becomes しないでください." } }
+      ],
+      "completion": "exercise-and-quiz"
+    },
+    {
+      "id": "n5-18",
+      "slug": "dictionary-form",
+      "order": 18,
+      "status": "ready",
+      "title": { "ru": "Умения и хобби", "uz-Latn": "Qobiliyat va hobbi", "en": "Abilities & Hobbies" },
+      "objective": {
+        "ru": "Освойте словарную форму глагола и говорите о том, что вы умеете (ことができます).",
+        "uz-Latn": "Fe’lning lug‘at shaklini o‘rganing va nima qila olishingizni ayting (ことができます).",
+        "en": "Use dictionary-form verbs with ことができます to express abilities and hobbies."
+      },
+      "vocabulary": [
+        { "id": "dic-w0", "kanji": "趣味", "kana": "しゅみ", "romaji": "shumi", "meaning": { "ru": "Хобби", "uz-Latn": "Hobbi", "en": "Hobby" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Увлечения", "uz-Latn": "Qiziqishlar", "en": "Hobbies" }, "difficulty": 2 },
+        { "id": "dic-w1", "kanji": "泳ぐ", "kana": "およぐ", "romaji": "oyogu", "meaning": { "ru": "Плавать", "uz-Latn": "Suzmoq", "en": "Swim" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Спорт", "uz-Latn": "Sport", "en": "Sports" }, "difficulty": 2 },
+        { "id": "dic-w2", "kanji": "作る", "kana": "つくる", "romaji": "tsukuru", "meaning": { "ru": "Готовить, делать", "uz-Latn": "Yasamoq, pishirmoq", "en": "Make, cook" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Действия", "uz-Latn": "Harakatlar", "en": "Actions" }, "difficulty": 1 },
+        { "id": "dic-w3", "kanji": "弾く", "kana": "ひく", "romaji": "hiku", "meaning": { "ru": "Играть (на инструменте)", "uz-Latn": "Chalmoq", "en": "Play (instrument)" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Увлечения", "uz-Latn": "Qiziqishlar", "en": "Hobbies" }, "difficulty": 2 },
+        { "id": "dic-w4", "kanji": "ピアノ", "kana": "ぴあの", "romaji": "piano", "meaning": { "ru": "Пианино", "uz-Latn": "Pianino", "en": "Piano" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Музыка", "uz-Latn": "Musiqa", "en": "Music" }, "difficulty": 1 },
+        { "id": "dic-w5", "kanji": "運転", "kana": "うんてん", "romaji": "unten", "meaning": { "ru": "Вождение", "uz-Latn": "Haydash", "en": "Driving" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Транспорт", "uz-Latn": "Transport", "en": "Transport" }, "difficulty": 2 },
+        { "id": "dic-w6", "kanji": "漢字", "kana": "かんじ", "romaji": "kanji", "meaning": { "ru": "Кандзи", "uz-Latn": "Kanji", "en": "Kanji" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Учёба", "uz-Latn": "O‘qish", "en": "Study" }, "difficulty": 1 },
+        { "id": "dic-w7", "kanji": "話します", "kana": "はなします", "romaji": "hanashimasu", "meaning": { "ru": "Говорить", "uz-Latn": "Gapirmoq", "en": "Speak" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Общение", "uz-Latn": "Muloqot", "en": "Communication" }, "difficulty": 1 }
+      ],
+      "grammar": [
+        {
+          "id": "dic-g0",
+          "pattern": "ピアノを弾くことができます。",
+          "structure": "[Словарная форма] + ことができます",
+          "text": {
+            "ru": "Словарная форма + ことができます означает «умею / могу делать».",
+            "uz-Latn": "Lug‘at shakli + ことができます — «qila olaman» degani.",
+            "en": "Dictionary form + ことができます means 'can / am able to do'."
+          },
+          "drills": [
+            {
+              "id": "drill-l18-can",
+              "type": "fill",
+              "prompt": { "ru": "«Умею плавать»", "uz-Latn": "«Suza olaman»", "en": "'I can swim'" },
+              "sentence": "私は（　）ことができます。",
+              "options": ["泳ぐ", "泳ぎます", "泳いで", "泳がない"],
+              "answer": 0,
+              "explanation": { "ru": "Перед ことができます всегда стоит словарная форма глагола (泳ぐ).", "uz-Latn": "ことができます dan oldin fe’lning lug‘at shakli keladi (泳ぐ).", "en": "Always use dictionary form before ことができます: 泳ぐ." }
+            }
+          ]
+        },
+        {
+          "id": "dic-g1",
+          "pattern": "趣味は料理を作ることです。",
+          "structure": "趣味は [Словарная форма] + ことです",
+          "text": {
+            "ru": "こと превращает глагол в существительное («готовить» → «готовка»).",
+            "uz-Latn": "こと fe’lni otga aylantiradi («pishirmoq» → «pishirish»).",
+            "en": "こと nominalizes a verb phrase to describe a hobby."
+          }
+        }
+      ],
+      "examples": [
+        { "kanji": "ピアノを弾くことができます。", "kana": "ぴあのをひくことができます。", "romaji": "Piano o hiku koto ga dekimasu.", "meaning": { "ru": "Я умею играть на пианино.", "uz-Latn": "Men pianino chala olaman.", "en": "I can play the piano." } },
+        { "kanji": "私の趣味は料理を作ることです。", "kana": "わたしのしゅみはりょうりをつくることです。", "romaji": "Watashi no shumi wa ryōri o tsukuru koto desu.", "meaning": { "ru": "Моё хобби — готовить еду.", "uz-Latn": "Mening hobbim — ovqat pishirish.", "en": "My hobby is cooking." } }
+      ],
+      "checks": [
+        { "id": "dic-c0", "prompt": { "ru": "Я умею плавать.", "uz-Latn": "Men suza olaman.", "en": "I can swim." }, "options": ["泳ぐことができます。", "泳ぎますことができます。", "泳いでことができます。"], "answer": 0, "grammarId": "dic-g0", "explanation": { "ru": "泳ぐ — словарная форма глагола «плавать».", "uz-Latn": "泳ぐ — «suzmoq» fe’lining lug‘at shakli.", "en": "泳ぐ is the dictionary form of 'swim'." } }
+      ],
+      "exercises": [
+        { "id": "dic-ex0", "prompt": { "ru": "Умею играть на пианино.", "uz-Latn": "Pianino chala olaman.", "en": "I can play the piano." }, "options": ["ピアノを弾くことができます。", "ピアノを弾きますことができます。", "ピアノを弾きたいです。"], "answer": 0, "grammarId": "dic-g0", "explanation": { "ru": "Словарная форма 弾く + ことができます.", "uz-Latn": "Lug‘at shakli 弾く + ことができます.", "en": "Dictionary form 弾く + ことができます." } },
+        { "id": "dic-ex1", "prompt": { "ru": "Моё хобби — готовить.", "uz-Latn": "Mening hobbim — pishirish.", "en": "My hobby is cooking." }, "options": ["趣味は料理を作ることです。", "趣味は料理を作りますです。", "趣味は料理を作ってです。"], "answer": 0, "grammarId": "dic-g1", "explanation": { "ru": "Словарная форма 作る + ことです.", "uz-Latn": "Lug‘at shakli 作る + ことです.", "en": "Dictionary form 作る + ことです." } }
+      ],
+      "quiz": [
+        { "id": "dic-q0", "prompt": { "ru": "Я могу читать кандзи.", "uz-Latn": "Men kanji o‘qiy olaman.", "en": "I can read kanji." }, "options": ["漢字を読むことができます。", "漢字を読みますことができます。", "漢字を読んでことができます。"], "answer": 0, "grammarId": "dic-g0", "explanation": { "ru": "読みます → словарная форма 読む + ことができます.", "uz-Latn": "読みます → lug‘at shakli 読む + ことができます.", "en": "読みます → 読む + ことができます." } },
+        { "id": "dic-q1", "prompt": { "ru": "Моё хобби — плавание.", "uz-Latn": "Mening hobbim — suzish.", "en": "My hobby is swimming." }, "options": ["趣味は泳ぐことです。", "趣味は泳ぎますです。", "趣味は泳いだことです。"], "answer": 0, "grammarId": "dic-g1", "explanation": { "ru": "泳ぐこと — «плавание» как хобби.", "uz-Latn": "泳ぐこと — hobbi sifatida «suzish».", "en": "泳ぐこと nominalizes 'to swim'." } }
+      ],
+      "completion": "exercise-and-quiz"
+    },
+    {
+      "id": "n5-19",
+      "slug": "ta-experience",
+      "order": 19,
+      "status": "ready",
+      "title": { "ru": "Опыт и впечатления", "uz-Latn": "Tajriba va taassurotlar", "en": "Experiences (～たことがあります)" },
+      "objective": {
+        "ru": "Расскажите о жизненном опыте (たことがあります) и перечислите занятия выходного дня (たり～たり).",
+        "uz-Latn": "Hayotiy tajribangizni (たことがあります) va dam olish mashg‘ulotlarini (たり～たり) ayting.",
+        "en": "Talk about past experiences with ～たことがあります and list sample actions with ～たり～たりします."
+      },
+      "vocabulary": [
+        { "id": "exp-w0", "kanji": "富士山", "kana": "ふじさん", "romaji": "Fujisan", "meaning": { "ru": "Гора Фудзи", "uz-Latn": "Fudzi tog‘i", "en": "Mount Fuji" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "География", "uz-Latn": "Geografiya", "en": "Places" }, "difficulty": 1 },
+        { "id": "exp-w1", "kanji": "登ります", "kana": "のぼります", "romaji": "noborimasu", "meaning": { "ru": "Подниматься (в гору)", "uz-Latn": "Chiqmoq (tog‘ga)", "en": "Climb" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Природа", "uz-Latn": "Tabiat", "en": "Nature" }, "difficulty": 2 },
+        { "id": "exp-w2", "kanji": "行った", "kana": "いった", "romaji": "itta", "meaning": { "ru": "Ездил / ходил (た-форма)", "uz-Latn": "Borgan (ta-shakl)", "en": "Went (ta-form)" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Грамматика", "uz-Latn": "Grammatika", "en": "Forms" }, "difficulty": 2 },
+        { "id": "exp-w3", "kanji": "見た", "kana": "みた", "romaji": "mita", "meaning": { "ru": "Видел (た-форма)", "uz-Latn": "Ko‘rgan (ta-shakl)", "en": "Saw (ta-form)" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Грамматика", "uz-Latn": "Grammatika", "en": "Forms" }, "difficulty": 1 },
+        { "id": "exp-w4", "kanji": "食べた", "kana": "たべた", "romaji": "tabeta", "meaning": { "ru": "Ел (た-форма)", "uz-Latn": "Yegan (ta-shakl)", "en": "Ate (ta-form)" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Грамматика", "uz-Latn": "Grammatika", "en": "Forms" }, "difficulty": 1 },
+        { "id": "exp-w5", "kanji": "休み", "kana": "やすみ", "romaji": "yasumi", "meaning": { "ru": "Выходной, отпуск", "uz-Latn": "Dam olish kuni", "en": "Day off, holiday" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Время", "uz-Latn": "Vaqt", "en": "Time" }, "difficulty": 1 },
+        { "id": "exp-w6", "kanji": "買い物", "kana": "かいもの", "romaji": "kaimono", "meaning": { "ru": "Покупки, шопинг", "uz-Latn": "Xarid", "en": "Shopping" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Повседневное", "uz-Latn": "Kundalik", "en": "Daily life" }, "difficulty": 2 },
+        { "id": "exp-w7", "kanji": "元気", "kana": "げんき", "romaji": "genki", "meaning": { "ru": "Бодрый, здоровый", "uz-Latn": "Tetik, sog‘lom", "en": "Energetic, healthy" }, "partOfSpeech": { "ru": "な-прилагательное", "uz-Latn": "Na-sifat", "en": "Na-adjective" }, "category": { "ru": "Здоровье", "uz-Latn": "Sog‘liq", "en": "Health" }, "difficulty": 1 }
+      ],
+      "grammar": [
+        {
+          "id": "exp-g0",
+          "pattern": "富士山に登ったことがあります。",
+          "structure": "[た-форма] + ことがあります",
+          "text": {
+            "ru": "～たことがあります означает «мне доводилось / у меня есть опыт…».",
+            "uz-Latn": "～たことがあります «tajribam bor / qilib ko‘rganman» degani.",
+            "en": "～たことがあります expresses life experience ('have ever done...')."
+          },
+          "drills": [
+            {
+              "id": "drill-l19-exp",
+              "type": "fill",
+              "prompt": { "ru": "«Я бывал в Японии»", "uz-Latn": "«Yaponiyaga borganman»", "en": "'I have been to Japan'" },
+              "sentence": "日本へ（　）ことがあります。",
+              "options": ["行った", "行く", "行って", "行きます"],
+              "answer": 0,
+              "explanation": { "ru": "Для опыта всегда используется た-форма (行った).", "uz-Latn": "Tajriba uchun doim ta-shakl (行った) qo‘yiladi.", "en": "Experience uses ta-form: 行ったことがあります." }
+            }
+          ]
+        },
+        {
+          "id": "exp-g1",
+          "pattern": "日曜日は映画を見たり、本を読んだりします。",
+          "structure": "V1(たり)、V2(たり) します",
+          "text": {
+            "ru": "～たり～たりします перечисляет несколько примеров действий (не исчерпывающий список).",
+            "uz-Latn": "～たり～たりします bir nechta namuna harakatlarni sanaydi.",
+            "en": "～たり～たりします lists representative activities like 'do things such as A and B'."
+          }
+        }
+      ],
+      "examples": [
+        { "kanji": "日本へ行ったことがあります。", "kana": "にほんへいったことがあります。", "romaji": "Nihon e itta koto ga arimasu.", "meaning": { "ru": "Я бывал в Японии.", "uz-Latn": "Men Yaponiyaga borganman.", "en": "I have been to Japan." } },
+        { "kanji": "休みの日は映画を見たり、音楽を聞いたりします。", "kana": "やすみのひはえいがをみたり、おんがくをきいたりします。", "romaji": "Yasumi no hi wa eiga o mitari, ongaku o kiitari shimasu.", "meaning": { "ru": "В выходной я смотрю фильмы, слушаю музыку и тому подобное.", "uz-Latn": "Dam olish kunlari film ko‘raman, musiqa tinglayman.", "en": "On days off I do things like watch movies and listen to music." } }
+      ],
+      "checks": [
+        { "id": "exp-c0", "prompt": { "ru": "Я бывал в Японии.", "uz-Latn": "Yaponiyaga borganman.", "en": "I have been to Japan." }, "options": ["日本へ行ったことがあります。", "日本へ行くことがあります。", "日本へ行ってことがあります。"], "answer": 0, "grammarId": "exp-g0", "explanation": { "ru": "Опыт строится с た-формой: 行ったことがあります.", "uz-Latn": "Tajriba ta-shakl bilan yasaladi: 行ったことがあります.", "en": "Ta-form + ことがあります expresses experience." } }
+      ],
+      "exercises": [
+        { "id": "exp-ex0", "prompt": { "ru": "Я поднимался на гору Фудзи.", "uz-Latn": "Fudzi tog‘iga chiqqanman.", "en": "I have climbed Mount Fuji." }, "options": ["富士山に登ったことがあります。", "富士山に登ることがあります。", "富士山に登りたいです。"], "answer": 0, "grammarId": "exp-g0", "explanation": { "ru": "登ります → 登ったことがあります.", "uz-Latn": "登ります → 登ったことがあります.", "en": "登ります → 登ったことがあります." } },
+        { "id": "exp-ex1", "prompt": { "ru": "Я видел этот фильм.", "uz-Latn": "Bu filmni ko‘rganman.", "en": "I have seen that movie." }, "options": ["その映画を見たことがあります。", "その映画を見ることがあります。", "その映画を見てください。"], "answer": 0, "grammarId": "exp-g0", "explanation": { "ru": "見ます → 見たことがあります.", "uz-Latn": "見ます → 見たことがあります.", "en": "見ます → 見たことがあります." } }
+      ],
+      "quiz": [
+        { "id": "exp-q0", "prompt": { "ru": "В воскресенье смотрю фильмы, читаю книги…", "uz-Latn": "Yakshanba kuni film ko‘raman, kitob o‘qiyman...", "en": "On Sunday I watch movies, read books, etc." }, "options": ["日曜日は映画を見たり、本を読んだりします。", "日曜日は映画を見て、本を読んでします。", "日曜日は映画を見た、本を読んだします。"], "answer": 0, "grammarId": "exp-g1", "explanation": { "ru": "Не забудьте します в конце перечисления ～たり～たり.", "uz-Latn": "～たり～たり oxirida します qo‘yishni unutmang.", "en": "Close ～たり～たり lists with します." } },
+        { "id": "exp-q1", "prompt": { "ru": "Я никогда не был в Киото.", "uz-Latn": "Kiotoga hech bormaganman.", "en": "I have never been to Kyoto." }, "options": ["京都へ行ったことがありません。", "京都へ行かないことがあります。", "京都へ行きたくありません。"], "answer": 0, "grammarId": "exp-g0", "explanation": { "ru": "Отрицание опыта — ～たことがありません.", "uz-Latn": "Tajriba inkori — ～たことがありません.", "en": "Negative experience is ～たことがありません." } }
+      ],
+      "completion": "exercise-and-quiz"
+    },
+    {
+      "id": "n5-20",
+      "slug": "plain-style",
+      "order": 20,
+      "status": "ready",
+      "title": { "ru": "Простой стиль речи", "uz-Latn": "Oddiy nutq uslubi", "en": "Plain Style" },
+      "objective": {
+        "ru": "Познакомьтесь с простым стилем общения с друзьями (だ / する / 行く) и словами времени.",
+        "uz-Latn": "Do‘stlar bilan oddiy nutq uslubi va vaqt so‘zlari bilan tanishing.",
+        "en": "Distinguish polite (です/ます) and plain style for casual conversation and embedded clauses."
+      },
+      "vocabulary": [
+        { "id": "pln-w0", "kanji": "今日", "kana": "きょう", "romaji": "kyō", "meaning": { "ru": "Сегодня", "uz-Latn": "Bugun", "en": "Today" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Время", "uz-Latn": "Vaqt", "en": "Time" }, "difficulty": 1 },
+        { "id": "pln-w1", "kanji": "明日", "kana": "あした", "romaji": "ashita", "meaning": { "ru": "Завтра", "uz-Latn": "Ertaga", "en": "Tomorrow" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Время", "uz-Latn": "Vaqt", "en": "Time" }, "difficulty": 1 },
+        { "id": "pln-w2", "kanji": "昨日", "kana": "きのう", "romaji": "kinō", "meaning": { "ru": "Вчера", "uz-Latn": "Kecha", "en": "Yesterday" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Время", "uz-Latn": "Vaqt", "en": "Time" }, "difficulty": 1 },
+        { "id": "pln-w3", "kanji": "今週", "kana": "こんしゅう", "romaji": "konshū", "meaning": { "ru": "Эта неделя", "uz-Latn": "Shu hafta", "en": "This week" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Время", "uz-Latn": "Vaqt", "en": "Time" }, "difficulty": 2 },
+        { "id": "pln-w4", "kanji": "来週", "kana": "らいしゅう", "romaji": "raishū", "meaning": { "ru": "Следующая неделя", "uz-Latn": "Kelasi hafta", "en": "Next week" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Время", "uz-Latn": "Vaqt", "en": "Time" }, "difficulty": 2 },
+        { "id": "pln-w5", "kanji": "来年", "kana": "らいねん", "romaji": "rainen", "meaning": { "ru": "Следующий год", "uz-Latn": "Kelasi yil", "en": "Next year" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Время", "uz-Latn": "Vaqt", "en": "Time" }, "difficulty": 2 },
+        { "id": "pln-w6", "kanji": "約束", "kana": "やくそく", "romaji": "yakusoku", "meaning": { "ru": "Обещание, встреча", "uz-Latn": "Va’da, uchrashuv", "en": "Promise, appointment" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Общение", "uz-Latn": "Muloqot", "en": "Communication" }, "difficulty": 2 },
+        { "id": "pln-w7", "kanji": "言葉", "kana": "ことば", "romaji": "kotoba", "meaning": { "ru": "Слово, язык", "uz-Latn": "So‘z, til", "en": "Word, language" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Учёба", "uz-Latn": "O‘qish", "en": "Study" }, "difficulty": 2 }
+      ],
+      "grammar": [
+        {
+          "id": "pln-g0",
+          "pattern": "明日、東京へ行く。",
+          "structure": "ます → 辞書形 / ました → た形 / です → だ",
+          "text": {
+            "ru": "В простом стиле глаголы стоят в словарной/た/ない форме, а です меняется на だ (кроме い-прилагательных).",
+            "uz-Latn": "Oddiy uslubda fe’llar lug‘at/ta/nai shaklda, です esa だ bo‘ladi (i-sifatlardan tashqari).",
+            "en": "Plain style uses dictionary/ta/nai verb forms, and です becomes だ (never after i-adjectives)."
+          },
+          "commonMistake": {
+            "ru": "После い-прилагательного だ никогда не ставится: «暑いだ» — ошибка, правильно просто «暑い».",
+            "uz-Latn": "I-sifatdan keyin だ qo‘yilmaydi: «暑いだ» xato, faqat «暑い» to‘g‘ri.",
+            "en": "Never attach だ to an i-adjective: say 暑い, never 暑いだ."
+          }
+        }
+      ],
+      "examples": [
+        { "kanji": "明日、東京へ行く。", "kana": "あした、とうきょうへいく。", "romaji": "Ashita, Tōkyō e iku.", "meaning": { "ru": "Завтра еду в Токио (разг.).", "uz-Latn": "Ertaga Tokioga boraman (oddiy).", "en": "I'm going to Tokyo tomorrow (casual)." } },
+        { "kanji": "今日はとても暑い。", "kana": "きょうはとてもあつい。", "romaji": "Kyō wa totemo atsui.", "meaning": { "ru": "Сегодня очень жарко (разг.).", "uz-Latn": "Bugun juda issiq (oddiy).", "en": "It's very hot today (casual)." } }
+      ],
+      "checks": [
+        { "id": "pln-c0", "prompt": { "ru": "Простая форма от 行きます", "uz-Latn": "行きます ning oddiy shakli", "en": "Plain form of 行きます" }, "options": ["行く", "行くだ", "行って"], "answer": 0, "grammarId": "pln-g0", "explanation": { "ru": "Простая утвердительная форма глагола — словарная форма 行く.", "uz-Latn": "Oddiy tasdiq shakli — 行く.", "en": "Plain affirmative is the dictionary form 行く." } }
+      ],
+      "exercises": [
+        { "id": "pln-ex0", "prompt": { "ru": "Завтра (кандзи)", "uz-Latn": "Ertaga (kanji)", "en": "Tomorrow (kanji)" }, "options": ["明日", "今日", "昨日"], "answer": 0, "grammarId": "pln-g0", "explanation": { "ru": "明日 (あした) — завтра.", "uz-Latn": "明日 (あした) — ertaga.", "en": "明日 (ashita) means tomorrow." } },
+        { "id": "pln-ex1", "prompt": { "ru": "Простая форма от 暑いです", "uz-Latn": "暑いです ning oddiy shakli", "en": "Plain form of 暑いです" }, "options": ["暑い", "暑いだ", "暑いな"], "answer": 0, "grammarId": "pln-g0", "explanation": { "ru": "У い-прилагательного просто опускаем です.", "uz-Latn": "I-sifatda shunchaki です tushiriladi.", "en": "Simply drop です from an i-adjective." } }
+      ],
+      "quiz": [
+        { "id": "pln-q0", "prompt": { "ru": "Простая форма от 学生です", "uz-Latn": "学生です ning oddiy shakli", "en": "Plain form of 学生です" }, "options": ["学生だ", "学生い", "学生ます"], "answer": 0, "grammarId": "pln-g0", "explanation": { "ru": "У существительных です заменяется на だ.", "uz-Latn": "Otlarda です o‘rniga だ keladi.", "en": "Nouns replace です with だ in plain style." } },
+        { "id": "pln-q1", "prompt": { "ru": "Простая форма от 食べました", "uz-Latn": "食べました ning oddiy shakli", "en": "Plain form of 食べました" }, "options": ["食べた", "食べる", "食べない"], "answer": 0, "grammarId": "pln-g0", "explanation": { "ru": "Прошедшая простая форма — 食べた.", "uz-Latn": "O‘tgan oddiy shakl — 食べた.", "en": "Plain past of 食べました is 食べた." } }
+      ],
+      "completion": "exercise-and-quiz"
+    },
+    {
+      "id": "n5-21",
+      "slug": "opinions",
+      "order": 21,
+      "status": "ready",
+      "title": { "ru": "Мнения и цитаты", "uz-Latn": "Fikrlar va iqtiboslar", "en": "Opinions (～と思います)" },
+      "objective": {
+        "ru": "Высказывайте своё мнение (と思います) и передавайте чужие слова (と言います).",
+        "uz-Latn": "O‘z fikringizni (と思います) va boshqalar so‘zini (と言います) ayting.",
+        "en": "Express opinions with ～と思います and quote speech with ～と言います."
+      },
+      "vocabulary": [
+        { "id": "opn-w0", "kanji": "思います", "kana": "おもいます", "romaji": "omoimasu", "meaning": { "ru": "Думать, полагать", "uz-Latn": "O‘ylamoq", "en": "Think" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Мышление", "uz-Latn": "Fikrlash", "en": "Thinking" }, "difficulty": 2 },
+        { "id": "opn-w1", "kanji": "言います", "kana": "いいます", "romaji": "iimasu", "meaning": { "ru": "Говорить, сказать", "uz-Latn": "Aytmoq", "en": "Say" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Общение", "uz-Latn": "Muloqot", "en": "Communication" }, "difficulty": 1 },
+        { "id": "opn-w2", "kanji": "便利", "kana": "べんり", "romaji": "benri", "meaning": { "ru": "Удобный", "uz-Latn": "Qulay", "en": "Convenient" }, "partOfSpeech": { "ru": "な-прилагательное", "uz-Latn": "Na-sifat", "en": "Na-adjective" }, "category": { "ru": "Описание", "uz-Latn": "Tasvir", "en": "Qualities" }, "difficulty": 2 },
+        { "id": "opn-w3", "kanji": "有名", "kana": "ゆうめい", "romaji": "yūmei", "meaning": { "ru": "Известный", "uz-Latn": "Mashhur", "en": "Famous" }, "partOfSpeech": { "ru": "な-прилагательное", "uz-Latn": "Na-sifat", "en": "Na-adjective" }, "category": { "ru": "Описание", "uz-Latn": "Tasvir", "en": "Qualities" }, "difficulty": 2 },
+        { "id": "opn-w4", "kanji": "親切", "kana": "しんせつ", "romaji": "shinsetsu", "meaning": { "ru": "Добрый, отзывчивый", "uz-Latn": "Mehribon", "en": "Kind, helpful" }, "partOfSpeech": { "ru": "な-прилагательное", "uz-Latn": "Na-sifat", "en": "Na-adjective" }, "category": { "ru": "Характер", "uz-Latn": "Xarakter", "en": "Character" }, "difficulty": 2 },
+        { "id": "opn-w5", "kanji": "意味", "kana": "いみ", "romaji": "imi", "meaning": { "ru": "Смысл, значение", "uz-Latn": "Ma’no", "en": "Meaning" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Учёба", "uz-Latn": "O‘qish", "en": "Study" }, "difficulty": 2 },
+        { "id": "opn-w6", "kanji": "世界", "kana": "せかい", "romaji": "sekai", "meaning": { "ru": "Мир", "uz-Latn": "Dunyo", "en": "World" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Общее", "uz-Latn": "Umumiy", "en": "General" }, "difficulty": 2 },
+        { "id": "opn-w7", "kanji": "新聞", "kana": "しんぶん", "romaji": "shinbun", "meaning": { "ru": "Газета", "uz-Latn": "Gazeta", "en": "Newspaper" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Медиа", "uz-Latn": "Media", "en": "Media" }, "difficulty": 2 }
+      ],
+      "grammar": [
+        {
+          "id": "opn-g0",
+          "pattern": "日本は便利だと思います。",
+          "structure": "[Простая форма] + と思います",
+          "text": {
+            "ru": "Перед と思います фраза всегда стоит в простой форме (便利だ / 高い / 行く).",
+            "uz-Latn": "と思います oldidan gap doim oddiy shaklda keladi (便利だ / 高い / 行く).",
+            "en": "The clause before と思います always uses plain style (便利だ / 高い / 行く)."
+          },
+          "drills": [
+            {
+              "id": "drill-l21-think",
+              "type": "particle",
+              "prompt": { "ru": "Выберите частицу цитирования", "uz-Latn": "Iqtibos yuklamasini tanlang", "en": "Choose the quotation particle" },
+              "sentence": "明日、雨が降る（　）思います。",
+              "options": ["と", "を", "に", "が"],
+              "answer": 0,
+              "explanation": { "ru": "Частица と присоединяет мысль или цитату к 思います / 言います.", "uz-Latn": "と yuklamasi fikrni 思います / 言います ga bog‘laydi.", "en": "The quotation particle と links thoughts to 思います / 言います." }
+            }
+          ]
+        }
+      ],
+      "examples": [
+        { "kanji": "電車は便利だと思います。", "kana": "でんしゃはべんりだとおもいます。", "romaji": "Densha wa benri da to omoimasu.", "meaning": { "ru": "Я думаю, что поезд удобный.", "uz-Latn": "Poyezd qulay deb o‘ylayman.", "en": "I think trains are convenient." } },
+        { "kanji": "明日は寒いと思います。", "kana": "あしたはさむいとおもいます。", "romaji": "Ashita wa samui to omoimasu.", "meaning": { "ru": "Думаю, завтра будет холодно.", "uz-Latn": "Ertaga sovuq bo‘ladi deb o‘ylayman.", "en": "I think it will be cold tomorrow." } }
+      ],
+      "checks": [
+        { "id": "opn-c0", "prompt": { "ru": "Думаю, что это удобно.", "uz-Latn": "Qulay deb o‘ylayman.", "en": "I think it is convenient." }, "options": ["便利だと思います。", "便利ですと思います。", "便利と思います。"], "answer": 0, "grammarId": "opn-g0", "explanation": { "ru": "С な-прилагательным перед と思います нужно だ: 便利だと思います.", "uz-Latn": "Na-sifat bilan と思います oldidan だ kerak: 便利だと思います.", "en": "Na-adjectives take だ before と思います." } }
+      ],
+      "exercises": [
+        { "id": "opn-ex0", "prompt": { "ru": "Думаю, поезд удобный.", "uz-Latn": "Poyezd qulay deb o‘ylayman.", "en": "I think the train is convenient." }, "options": ["電車は便利だと思います。", "電車は便利ですと思います。", "電車は便利を思います。"], "answer": 0, "grammarId": "opn-g0", "explanation": { "ru": "Простая форма 便利だ + と思います.", "uz-Latn": "Oddiy shakl 便利だ + と思います.", "en": "Plain form 便利だ + と思います." } },
+        { "id": "opn-ex1", "prompt": { "ru": "Думаю, завтра будет холодно.", "uz-Latn": "Ertaga sovuq bo‘ladi deb o‘ylayman.", "en": "I think tomorrow will be cold." }, "options": ["明日は寒いと思います。", "明日は寒いだと思います。", "明日は寒いですと思います。"], "answer": 0, "grammarId": "opn-g0", "explanation": { "ru": "После い-прилагательного だ не ставится: 寒いと思います.", "uz-Latn": "I-sifatdan keyin だ qo‘yilmaydi: 寒いと思います.", "en": "I-adjectives connect directly without だ: 寒いと思います." } }
+      ],
+      "quiz": [
+        { "id": "opn-q0", "prompt": { "ru": "Думаю, Киото известный город.", "uz-Latn": "Kioto mashhur deb o‘ylayman.", "en": "I think Kyoto is famous." }, "options": ["京都は有名だと思います。", "京都は有名ですと思います。", "京都は有名を思います。"], "answer": 0, "grammarId": "opn-g0", "explanation": { "ru": "有名 — な-прилагательное → 有名だと思います.", "uz-Latn": "有名 — na-sifat → 有名だと思います.", "en": "有名 is a na-adjective → 有名だと思います." } },
+        { "id": "opn-q1", "prompt": { "ru": "Сенсей сказал «Доброе утро».", "uz-Latn": "Ustoz «Xayrli tong» dedi.", "en": "The teacher said 'Good morning'." }, "options": ["先生は「おはよう」と言いました。", "先生は「おはよう」を言いました。", "先生は「おはよう」に言いました。"], "answer": 0, "grammarId": "opn-g0", "explanation": { "ru": "Цитата передаётся с частицей と + 言いました.", "uz-Latn": "Iqtibos と + 言いました bilan beriladi.", "en": "Quotes attach with と + 言いました." } }
+      ],
+      "completion": "exercise-and-quiz"
+    },
+    {
+      "id": "n5-22",
+      "slug": "noun-modifiers",
+      "order": 22,
+      "status": "ready",
+      "title": { "ru": "Определение существительных", "uz-Latn": "Otlarni aniqlash", "en": "Modifying Nouns" },
+      "objective": {
+        "ru": "Описывайте людей и вещи целой фразой перед существительным («книга, которую я купил»).",
+        "uz-Latn": "Odam va narsalarni otdan oldingi butun ibora bilan tasvirlang («men sotib olgan kitob»).",
+        "en": "Modify nouns with plain-form verb clauses placed before the noun."
+      },
+      "vocabulary": [
+        { "id": "mod-w0", "kanji": "服", "kana": "ふく", "romaji": "fuku", "meaning": { "ru": "Одежда", "uz-Latn": "Kiyim", "en": "Clothes" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Одежда", "uz-Latn": "Kiyim", "en": "Clothing" }, "difficulty": 1 },
+        { "id": "mod-w1", "kanji": "帽子", "kana": "ぼうし", "romaji": "bōshi", "meaning": { "ru": "Шляпа, шапка", "uz-Latn": "Shlyapa, kepka", "en": "Hat, cap" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Одежда", "uz-Latn": "Kiyim", "en": "Clothing" }, "difficulty": 2 },
+        { "id": "mod-w2", "kanji": "眼鏡", "kana": "めがね", "romaji": "megane", "meaning": { "ru": "Очки", "uz-Latn": "Ko‘zoynak", "en": "Glasses" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Одежда", "uz-Latn": "Kiyim", "en": "Clothing" }, "difficulty": 2 },
+        { "id": "mod-w3", "kanji": "靴", "kana": "くつ", "romaji": "kutsu", "meaning": { "ru": "Обувь", "uz-Latn": "Oyoq kiyim", "en": "Shoes" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Одежда", "uz-Latn": "Kiyim", "en": "Clothing" }, "difficulty": 1 },
+        { "id": "mod-w4", "kanji": "傘", "kana": "かさ", "romaji": "kasa", "meaning": { "ru": "Зонт", "uz-Latn": "Soyabon", "en": "Umbrella" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Повседневное", "uz-Latn": "Kundalik", "en": "Daily life" }, "difficulty": 2 },
+        { "id": "mod-w5", "kanji": "お金", "kana": "おかね", "romaji": "okane", "meaning": { "ru": "Деньги", "uz-Latn": "Pul", "en": "Money" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Повседневное", "uz-Latn": "Kundalik", "en": "Daily life" }, "difficulty": 1 },
+        { "id": "mod-w6", "kanji": "赤い", "kana": "あかい", "romaji": "akai", "meaning": { "ru": "Красный", "uz-Latn": "Qizil", "en": "Red" }, "partOfSpeech": { "ru": "い-прилагательное", "uz-Latn": "I-sifat", "en": "I-adjective" }, "category": { "ru": "Цвета", "uz-Latn": "Ranglar", "en": "Colors" }, "difficulty": 1 },
+        { "id": "mod-w7", "kanji": "白い", "kana": "しろい", "romaji": "shiroi", "meaning": { "ru": "Белый", "uz-Latn": "Oq", "en": "White" }, "partOfSpeech": { "ru": "い-прилагательное", "uz-Latn": "I-sifat", "en": "I-adjective" }, "category": { "ru": "Цвета", "uz-Latn": "Ranglar", "en": "Colors" }, "difficulty": 1 }
+      ],
+      "grammar": [
+        {
+          "id": "mod-g0",
+          "pattern": "昨日買った本です。",
+          "structure": "[Определение в простой форме] + [Существительное]",
+          "text": {
+            "ru": "В японском определительный оборот всегда стоит ПЕРЕД существительным в простой форме (без の).",
+            "uz-Latn": "Yapon tilida aniqlovchi ibora doim otdan OLDIN oddiy shaklda keladi (の siz).",
+            "en": "Modifying clauses go BEFORE the noun in plain form without の."
+          },
+          "commonMistake": {
+            "ru": "Подлежащее внутри определительного оборота берёт частицу が, а не は (私が買った本).",
+            "uz-Latn": "Aniqlovchi ibora ichidagi ega は emas, が oladi (私が買った本).",
+            "en": "Inside a modifying clause, mark the subject with が rather than は (私が買った本)."
+          }
+        }
+      ],
+      "examples": [
+        { "kanji": "これは昨日買った本です。", "kana": "これはきのうかったほんです。", "romaji": "Kore wa kinō katta hon desu.", "meaning": { "ru": "Это книга, которую я купил вчера.", "uz-Latn": "Bu men kecha sotib olgan kitob.", "en": "This is the book I bought yesterday." } },
+        { "kanji": "母が作った料理は美味しいです。", "kana": "ははがつくったりょうりはおいしいです。", "romaji": "Haha ga tsukutta ryōri wa oishii desu.", "meaning": { "ru": "Еда, которую приготовила мама, вкусная.", "uz-Latn": "Onam pishirgan taom mazali.", "en": "The food my mother cooked is delicious." } }
+      ],
+      "checks": [
+        { "id": "mod-c0", "prompt": { "ru": "Книга, которую я купил вчера", "uz-Latn": "Kecha sotib olgan kitob", "en": "The book bought yesterday" }, "options": ["昨日買った本", "昨日買いました本", "昨日買ったの本"], "answer": 0, "grammarId": "mod-g0", "explanation": { "ru": "Глагол перед существительным ставится в простой форме без の: 昨日買った本.", "uz-Latn": "Otdan oldingi fe’l oddiy shaklda の siz keladi: 昨日買った本.", "en": "Plain form modifies nouns directly without の." } }
+      ],
+      "exercises": [
+        { "id": "mod-ex0", "prompt": { "ru": "Это книга, которую я купил вчера.", "uz-Latn": "Bu kecha sotib olgan kitobim.", "en": "This is the book I bought yesterday." }, "options": ["これは昨日買った本です。", "これは昨日買いました本です。", "これは本が昨日買いました。"], "answer": 0, "grammarId": "mod-g0", "explanation": { "ru": "昨日買った стоит прямо перед 本.", "uz-Latn": "昨日買った bevosita 本 oldidan keladi.", "en": "昨日買った directly precedes 本." } },
+        { "id": "mod-ex1", "prompt": { "ru": "Еда, которую приготовила мама.", "uz-Latn": "Onam pishirgan taom.", "en": "Food that my mother made." }, "options": ["母が作った料理", "母は作りました料理", "母が作ったの料理"], "answer": 0, "grammarId": "mod-g0", "explanation": { "ru": "Внутри определения подлежащее берёт が, а глагол — простую форму 作った.", "uz-Latn": "Aniqlovchida ega が, fe’l esa oddiy 作った shaklini oladi.", "en": "Use が inside the modifying clause + plain 作った." } }
+      ],
+      "quiz": [
+        { "id": "mod-q0", "prompt": { "ru": "Это фотография, которую я сделал в Киото.", "uz-Latn": "Bu Kiotoda olgan suratim.", "en": "This is a photo I took in Kyoto." }, "options": ["これは京都で撮った写真です。", "これは京都で撮りました写真です。", "これは京都で撮ったの写真です。"], "answer": 0, "grammarId": "mod-g0", "explanation": { "ru": "撮りました → простая форма 撮った + 写真.", "uz-Latn": "撮りました → oddiy shakl 撮った + 写真.", "en": "Use plain past 撮った directly before 写真." } },
+        { "id": "mod-q1", "prompt": { "ru": "У меня нет времени читать газету.", "uz-Latn": "Gazeta o‘qishga vaqtim yo‘q.", "en": "I have no time to read the newspaper." }, "options": ["新聞を読む時間がありません。", "新聞を読みます時間がありません。", "新聞を読むの時間がありません。"], "answer": 0, "grammarId": "mod-g0", "explanation": { "ru": "Словарная форма 読む определяет 時間 («время для чтения»).", "uz-Latn": "Lug‘at shakli 読む — 時間 ni aniqlaydi.", "en": "Dictionary form 読む modifies 時間 ('time to read')." } }
+      ],
+      "completion": "exercise-and-quiz"
+    },
+    {
+      "id": "n5-23",
+      "slug": "when-clauses",
+      "order": 23,
+      "status": "ready",
+      "title": { "ru": "Когда и как пройти", "uz-Latn": "Qachon va yo‘l so‘rash", "en": "When-Clauses & Directions" },
+      "objective": {
+        "ru": "Стройте предложения с «когда» (とき) и объясняйте дорогу (справа, слева, прямо).",
+        "uz-Latn": "«Qachon» (とき) bilan gap tuzing va yo‘nalishni (o‘ng, chap) tushuntiring.",
+        "en": "Build temporal clauses with とき and explain directions using right, left, and crossroads."
+      },
+      "vocabulary": [
+        { "id": "whn-w0", "kanji": "時", "kana": "とき", "romaji": "toki", "meaning": { "ru": "Когда, время", "uz-Latn": "Payt, vaqt", "en": "When, time" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Время", "uz-Latn": "Vaqt", "en": "Time" }, "difficulty": 1 },
+        { "id": "whn-w1", "kanji": "道", "kana": "みち", "romaji": "michi", "meaning": { "ru": "Дорога, улица", "uz-Latn": "Yo‘l", "en": "Road, street" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Город", "uz-Latn": "Shahar", "en": "Places" }, "difficulty": 1 },
+        { "id": "whn-w2", "kanji": "橋", "kana": "はし", "romaji": "hashi", "meaning": { "ru": "Мост", "uz-Latn": "Ko‘prik", "en": "Bridge" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Город", "uz-Latn": "Shahar", "en": "Places" }, "difficulty": 2 },
+        { "id": "whn-w3", "kanji": "右", "kana": "みぎ", "romaji": "migi", "meaning": { "ru": "Право", "uz-Latn": "O‘ng", "en": "Right" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Направления", "uz-Latn": "Yo‘nalish", "en": "Directions" }, "difficulty": 1 },
+        { "id": "whn-w4", "kanji": "左", "kana": "ひだり", "romaji": "hidari", "meaning": { "ru": "Лево", "uz-Latn": "Chap", "en": "Left" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Направления", "uz-Latn": "Yo‘nalish", "en": "Directions" }, "difficulty": 1 },
+        { "id": "whn-w5", "kanji": "子ども", "kana": "こども", "romaji": "kodomo", "meaning": { "ru": "Ребёнок", "uz-Latn": "Bola", "en": "Child" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Люди", "uz-Latn": "Odamlar", "en": "People" }, "difficulty": 1 },
+        { "id": "whn-w6", "kanji": "大人", "kana": "おとな", "romaji": "otona", "meaning": { "ru": "Взрослый", "uz-Latn": "Katta odam", "en": "Adult" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Люди", "uz-Latn": "Odamlar", "en": "People" }, "difficulty": 2 },
+        { "id": "whn-w7", "kanji": "問題", "kana": "もんだい", "romaji": "mondai", "meaning": { "ru": "Вопрос, задача", "uz-Latn": "Savol, masala", "en": "Question, problem" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Учёба", "uz-Latn": "O‘qish", "en": "Study" }, "difficulty": 2 }
+      ],
+      "grammar": [
+        {
+          "id": "whn-g0",
+          "pattern": "子どもの時、よく泳ぎました。",
+          "structure": "[Глагол / い-прил. / な-прил.+な / Сущ.+の] + 時",
+          "text": {
+            "ru": "時 (とき) переводится «когда». Существительные присоединяются через の (子どもの時 — «в детстве»).",
+            "uz-Latn": "時 (とき) — «paytda / qachon». Otlar の orqali bog‘lanadi (子どもの時).",
+            "en": "時 (toki) means 'when'. Nouns connect with の (子どもの時 = 'when I was a child')."
+          },
+          "drills": [
+            {
+              "id": "drill-l23-toki",
+              "type": "fill",
+              "prompt": { "ru": "«Когда я был ребёнком»", "uz-Latn": "«Bola paytimda»", "en": "'When I was a child'" },
+              "sentence": "子ども（　）時、よく公園で遊びました。",
+              "options": ["の", "な", "に", "が"],
+              "answer": 0,
+              "explanation": { "ru": "子ども — существительное, поэтому перед 時 нужна частица の.", "uz-Latn": "子ども — ot, shuning uchun 時 oldidan の qo‘yiladi.", "en": "Nouns take の before 時: 子どもの時." }
+            }
+          ]
+        },
+        {
+          "id": "whn-g1",
+          "pattern": "右へ曲がると、駅があります。",
+          "structure": "[Словарная форма] + と、[Неизбежный результат]",
+          "text": {
+            "ru": "Частица と после словарной формы выражает естественное следствие («если повернуть направо — там станция»).",
+            "uz-Latn": "Lug‘at shakli + と tabiiy natijani bildiradi («o‘ngga burilsangiz, bekat bor»).",
+            "en": "Dictionary form + と expresses a natural/inevitable result (great for directions)."
+          }
+        }
+      ],
+      "examples": [
+        { "kanji": "子どもの時、よく泳ぎました。", "kana": "こどものとき、よくおよぎました。", "romaji": "Kodomo no toki, yoku oyogimashita.", "meaning": { "ru": "В детстве я часто плавал.", "uz-Latn": "Bolaligimda tez-tez suzardim.", "en": "When I was a child, I often swam." } },
+        { "kanji": "図書館で本を借りる時、カードがいります。", "kana": "としょかんでほんをかりるとき、かーどがいります。", "romaji": "Toshokan de hon o kariru toki, kādo ga irimasu.", "meaning": { "ru": "Когда берёте книгу в библиотеке, нужна карточка.", "uz-Latn": "Kutubxonadan kitob olganda karta kerak.", "en": "When borrowing a book at the library, you need a card." } }
+      ],
+      "checks": [
+        { "id": "whn-c0", "prompt": { "ru": "В детстве (когда был ребёнком)", "uz-Latn": "Bolalikda", "en": "When I was a child" }, "options": ["子どもの時", "子どもな時", "子ども時"], "answer": 0, "grammarId": "whn-g0", "explanation": { "ru": "Существительное + の + 時.", "uz-Latn": "Ot + の + 時.", "en": "Noun + の + 時." } }
+      ],
+      "exercises": [
+        { "id": "whn-ex0", "prompt": { "ru": "Направо", "uz-Latn": "O‘ngga", "en": "Right" }, "options": ["右", "左", "橋"], "answer": 0, "grammarId": "whn-g1", "explanation": { "ru": "右 (みぎ) — право, 左 (ひだり) — лево.", "uz-Latn": "右 (みぎ) — o‘ng, 左 (ひだり) — chap.", "en": "右 is right, 左 is left." } },
+        { "id": "whn-ex1", "prompt": { "ru": "В детстве я часто плавал.", "uz-Latn": "Bolaligimda tez-tez suzardim.", "en": "When I was a child, I often swam." }, "options": ["子どもの時、よく泳ぎました。", "子どもな時、よく泳ぎました。", "子どもを時、よく泳ぎました。"], "answer": 0, "grammarId": "whn-g0", "explanation": { "ru": "子どもの時 соединяется частицей の.", "uz-Latn": "子どもの時 — の bilan bog‘lanadi.", "en": "Use の between 子ども and 時." } }
+      ],
+      "quiz": [
+        { "id": "whn-q0", "prompt": { "ru": "Когда ложусь спать, говорю «Спокойной ночи».", "uz-Latn": "Uxlashdan oldin «Xayrli tun» deyman.", "en": "When going to bed, I say 'Good night'." }, "options": ["寝る時、「おやすみなさい」と言います。", "寝ます時、「おやすみなさい」と言います。", "寝て時、「おやすみなさい」と言います。"], "answer": 0, "grammarId": "whn-g0", "explanation": { "ru": "Перед 時 ставится простая форма глагола: 寝る時.", "uz-Latn": "時 oldidan fe’lning oddiy shakli keladi: 寝る時.", "en": "Use plain verb before 時: 寝る時." } },
+        { "id": "whn-q1", "prompt": { "ru": "Если нажать эту кнопку, выйдет билет.", "uz-Latn": "Bu tugmani bossangiz, chipta chiqadi.", "en": "When you press this button, a ticket comes out." }, "options": ["このボタンを押すと、切符が出ます。", "このボタンを押しますと、切符が出ます。", "このボタンを押してと、切符が出ます。"], "answer": 0, "grammarId": "whn-g1", "explanation": { "ru": "Словарная форма 押す + と показывает автоматический результат.", "uz-Latn": "Lug‘at shakli 押す + と avtomatik natijani bildiradi.", "en": "Dictionary form 押す + と marks an automatic outcome." } }
+      ],
+      "completion": "exercise-and-quiz"
+    },
+    {
+      "id": "n5-24",
+      "slug": "helping-actions",
+      "order": 24,
+      "status": "ready",
+      "title": { "ru": "Взаимопомощь", "uz-Latn": "Yordam va g‘amxo‘rlik", "en": "Giving & Receiving Favors" },
+      "objective": {
+        "ru": "Благодарите за помощь и предлагайте поддержку с помощью てあげます / てもらいます / てくれます.",
+        "uz-Latn": "Yordam uchun minnatdorchilik bildiring: てあげます / てもらいます / てくれます.",
+        "en": "Express doing and receiving favors with ～てあげます, ～てもらいます, and ～てくれます."
+      },
+      "vocabulary": [
+        { "id": "hlp-w0", "kanji": "手伝います", "kana": "てつだいます", "romaji": "tetsudaimasu", "meaning": { "ru": "Помогать", "uz-Latn": "Yordam bermoq", "en": "Help, assist" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Общение", "uz-Latn": "Muloqot", "en": "Communication" }, "difficulty": 2 },
+        { "id": "hlp-w1", "kanji": "教えます", "kana": "おしえます", "romaji": "oshiemasu", "meaning": { "ru": "Обучать, подсказывать", "uz-Latn": "O‘rgatmoq, tushuntirmoq", "en": "Teach, tell" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Учёба", "uz-Latn": "O‘qish", "en": "Study" }, "difficulty": 2 },
+        { "id": "hlp-w2", "kanji": "送ります", "kana": "おくります", "romaji": "okurimasu", "meaning": { "ru": "Провожать, отправлять", "uz-Latn": "Kuzatmoq, yubormoq", "en": "Escort, send" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Общение", "uz-Latn": "Muloqot", "en": "Communication" }, "difficulty": 2 },
+        { "id": "hlp-w3", "kanji": "借ります", "kana": "かります", "romaji": "karimasu", "meaning": { "ru": "Брать взаймы", "uz-Latn": "Qarzga olmoq", "en": "Borrow" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Повседневное", "uz-Latn": "Kundalik", "en": "Daily life" }, "difficulty": 2 },
+        { "id": "hlp-w4", "kanji": "貸します", "kana": "かします", "romaji": "kashimasu", "meaning": { "ru": "Давать взаймы", "uz-Latn": "Qarzga bermoq", "en": "Lend" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Повседневное", "uz-Latn": "Kundalik", "en": "Daily life" }, "difficulty": 2 },
+        { "id": "hlp-w5", "kanji": "返します", "kana": "かえします", "romaji": "kaeshimasu", "meaning": { "ru": "Возвращать", "uz-Latn": "Qaytarib bermoq", "en": "Return (something)" }, "partOfSpeech": { "ru": "Глагол", "uz-Latn": "Fe’l", "en": "Verb" }, "category": { "ru": "Повседневное", "uz-Latn": "Kundalik", "en": "Daily life" }, "difficulty": 2 },
+        { "id": "hlp-w6", "kanji": "誕生日", "kana": "たんじょうび", "romaji": "tanjōbi", "meaning": { "ru": "День рождения", "uz-Latn": "Tug‘ilgan kun", "en": "Birthday" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Праздники", "uz-Latn": "Bayramlar", "en": "Events" }, "difficulty": 2 },
+        { "id": "hlp-w7", "kanji": "電話", "kana": "でんわ", "romaji": "denwa", "meaning": { "ru": "Телефон", "uz-Latn": "Telefon", "en": "Telephone" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Техника", "uz-Latn": "Texnika", "en": "Objects" }, "difficulty": 1 }
+      ],
+      "grammar": [
+        {
+          "id": "hlp-g0",
+          "pattern": "友達が日本語を教えてくれました。",
+          "structure": "[Кто] が [て-форма] + くれます",
+          "text": {
+            "ru": "～てくれます используется, когда кто-то делает доброе дело ДЛЯ меня (или моей семьи).",
+            "uz-Latn": "～てくれます birov MEN uchun yaxshilik qilganda ishlatiladi.",
+            "en": "～てくれます means someone kindly does a favor FOR me (or my in-group)."
+          }
+        },
+        {
+          "id": "hlp-g1",
+          "pattern": "友達に引っ越しを手伝ってもらいました。",
+          "structure": "[От кого] に [て-форма] + もらいます",
+          "text": {
+            "ru": "～てもらいます выражает благодарность с позиции получателя помощи («я получил помощь от…»).",
+            "uz-Latn": "～てもらいます yordam oluvchi nuqtai nazaridan minnatdorlikni bildiradi.",
+            "en": "～てもらいます highlights receiving a favor from someone (marked with に)."
+          }
+        }
+      ],
+      "examples": [
+        { "kanji": "友達が日本語を教えてくれました。", "kana": "ともだちがにほんごをおしえてくれました。", "romaji": "Tomodachi ga nihongo o oshiete kuremashita.", "meaning": { "ru": "Друг научил меня японскому.", "uz-Latn": "Do‘stim menga yapon tilini o‘rgatdi.", "en": "My friend kindly taught me Japanese." } },
+        { "kanji": "友達に駅まで送ってもらいました。", "kana": "ともだちにえきまでおくってもらいました。", "romaji": "Tomodachi ni eki made okutte moraimashita.", "meaning": { "ru": "Друг проводил меня до станции.", "uz-Latn": "Do‘stim meni bekatgacha kuzatib qo‘ydi.", "en": "I had my friend escort me to the station." } }
+      ],
+      "checks": [
+        { "id": "hlp-c0", "prompt": { "ru": "Друг помог мне.", "uz-Latn": "Do‘stim menga yordam berdi.", "en": "My friend helped me." }, "options": ["友達が手伝ってくれました。", "友達が手伝ってあげました。", "友達に手伝ってくれました。"], "answer": 0, "grammarId": "hlp-g0", "explanation": { "ru": "Когда помогают МНЕ, используется くれます с подлежащим 友達が.", "uz-Latn": "Menga yordam berilganda 友達が + くれます ishlatiladi.", "en": "When someone helps me, use 友達が + てくれました." } }
+      ],
+      "exercises": [
+        { "id": "hlp-ex0", "prompt": { "ru": "Друг объяснил мне японский.", "uz-Latn": "Do‘stim menga yapon tilini o‘rgatdi.", "en": "My friend taught me Japanese." }, "options": ["友達が日本語を教えてくれました。", "友達が日本語を教えてあげました。", "友達が日本語を教えますくれます。"], "answer": 0, "grammarId": "hlp-g0", "explanation": { "ru": "教えてくれました — действие выполнено ради меня.", "uz-Latn": "教えてくれました — men uchun bajarilgan harakat.", "en": "教えてくれました shows a favor done for me." } },
+        { "id": "hlp-ex1", "prompt": { "ru": "Я получил помощь от друга (проводил до станции).", "uz-Latn": "Do‘stim meni bekatgacha kuzatdi.", "en": "My friend saw me to the station." }, "options": ["友達に駅まで送ってもらいました。", "友達が駅まで送ってもらいました。", "友達を駅まで送ってもらいました。"], "answer": 0, "grammarId": "hlp-g1", "explanation": { "ru": "С もらいました помощник отмечается частицей に.", "uz-Latn": "もらいました bilan yordamchi に yuklamasini oladi.", "en": "With もらいました, the helper takes に." } }
+      ],
+      "quiz": [
+        { "id": "hlp-q0", "prompt": { "ru": "Мама подарила мне книгу на день рождения.", "uz-Latn": "Onam tug‘ilgan kunimga kitob sovg‘a qildi.", "en": "My mother gave me a book for my birthday." }, "options": ["母が誕生日に本をくれました。", "母が誕生日に本をあげました。", "母に誕生日に本をくれました。"], "answer": 0, "grammarId": "hlp-g0", "explanation": { "ru": "Подарок МНЕ от кого-то выражается глаголом くれました.", "uz-Latn": "Menga berilgan sovg‘a くれました bilan aytiladi.", "en": "Someone giving to me uses くれました." } },
+        { "id": "hlp-q1", "prompt": { "ru": "Я помог другу с уборкой.", "uz-Latn": "Do‘stimga yordam berdim.", "en": "I helped my friend." }, "options": ["友達を手伝ってあげました。", "友達を手伝ってくれました。", "友達に手伝ってもらいました。"], "answer": 0, "grammarId": "hlp-g0", "explanation": { "ru": "Когда Я делаю доброе дело для другого — てあげました.", "uz-Latn": "MEN boshqaga yordam berganda — てあげました.", "en": "When I do a favor for someone else, use てあげました." } }
+      ],
+      "completion": "exercise-and-quiz"
+    },
+    {
+      "id": "n5-25",
+      "slug": "conditionals-finale",
+      "order": 25,
+      "status": "ready",
+      "title": { "ru": "Условия и финал N5", "uz-Latn": "Shart gaplar va N5 marrasi", "en": "Conditionals (～たら) & N5 Finale" },
+      "objective": {
+        "ru": "Стройте условные предложения (～たら — «если / когда») и уступки (～ても — «даже если»).",
+        "uz-Latn": "Shart gaplarni (～たら — «agar») va to‘siqsiz gaplarni (～ても — «hatto») tuzing.",
+        "en": "Master versatile conditionals with ～たら ('if/when') and concessives with ～ても ('even if')."
+      },
+      "vocabulary": [
+        { "id": "cnd-w0", "kanji": "空港", "kana": "くうこう", "romaji": "kūkō", "meaning": { "ru": "Аэропорт", "uz-Latn": "Aeroport", "en": "Airport" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Путешествия", "uz-Latn": "Sayohat", "en": "Travel" }, "difficulty": 2 },
+        { "id": "cnd-w1", "kanji": "答え", "kana": "こたえ", "romaji": "kotae", "meaning": { "ru": "Ответ", "uz-Latn": "Javob", "en": "Answer" }, "partOfSpeech": { "ru": "Существительное", "uz-Latn": "Ot", "en": "Noun" }, "category": { "ru": "Учёба", "uz-Latn": "O‘qish", "en": "Study" }, "difficulty": 2 },
+        { "id": "cnd-w2", "kanji": "近い", "kana": "ちかい", "romaji": "chikai", "meaning": { "ru": "Близкий", "uz-Latn": "Yaqin", "en": "Near, close" }, "partOfSpeech": { "ru": "い-прилагательное", "uz-Latn": "I-sifat", "en": "I-adjective" }, "category": { "ru": "Расстояние", "uz-Latn": "Masofa", "en": "Distance" }, "difficulty": 1 },
+        { "id": "cnd-w3", "kanji": "遠い", "kana": "とおい", "romaji": "tōi", "meaning": { "ru": "Далёкий", "uz-Latn": "Uzoq", "en": "Far" }, "partOfSpeech": { "ru": "い-прилагательное", "uz-Latn": "I-sifat", "en": "I-adjective" }, "category": { "ru": "Расстояние", "uz-Latn": "Masofa", "en": "Distance" }, "difficulty": 1 },
+        { "id": "cnd-w4", "kanji": "高い", "kana": "たかい", "romaji": "takai", "meaning": { "ru": "Высокий, дорогой", "uz-Latn": "Baland, qimmat", "en": "High, expensive" }, "partOfSpeech": { "ru": "い-прилагательное", "uz-Latn": "I-sifat", "en": "I-adjective" }, "category": { "ru": "Описание", "uz-Latn": "Tasvir", "en": "Qualities" }, "difficulty": 1 },
+        { "id": "cnd-w5", "kanji": "安い", "kana": "やすい", "romaji": "yasui", "meaning": { "ru": "Дешёвый", "uz-Latn": "Arzon", "en": "Cheap, inexpensive" }, "partOfSpeech": { "ru": "い-прилагательное", "uz-Latn": "I-sifat", "en": "I-adjective" }, "category": { "ru": "Описание", "uz-Latn": "Tasvir", "en": "Qualities" }, "difficulty": 1 },
+        { "id": "cnd-w6", "kanji": "着いたら", "kana": "ついたら", "romaji": "tsuitara", "meaning": { "ru": "Когда прибуду", "uz-Latn": "Yetib borgach", "en": "When arriving" }, "partOfSpeech": { "ru": "Условная форма", "uz-Latn": "Shart shakli", "en": "Conditional" }, "category": { "ru": "Грамматика", "uz-Latn": "Grammatika", "en": "Grammar" }, "difficulty": 2 },
+        { "id": "cnd-w7", "kanji": "降ったら", "kana": "ふったら", "romaji": "futtara", "meaning": { "ru": "Если пойдёт (дождь)", "uz-Latn": "Yog‘sa (yomg‘ir)", "en": "If it falls (rain)" }, "partOfSpeech": { "ru": "Условная форма", "uz-Latn": "Shart shakli", "en": "Conditional" }, "category": { "ru": "Грамматика", "uz-Latn": "Grammatika", "en": "Grammar" }, "difficulty": 2 }
+      ],
+      "grammar": [
+        {
+          "id": "cnd-g0",
+          "pattern": "雨が降ったら、家にいます。",
+          "structure": "[た-форма] + ら、[Следствие]",
+          "text": {
+            "ru": "Условная форма ～たら образуется добавлением ら к た-форме: «если / когда произойдёт…».",
+            "uz-Latn": "～たら shart shakli ta-shaklga ら qo‘shib yasaladi: «agar / bo‘lganda».",
+            "en": "Add ら to the ta-form for the universal conditional ～たら ('if / once...')."
+          },
+          "drills": [
+            {
+              "id": "drill-l25-tara",
+              "type": "fill",
+              "prompt": { "ru": "«Когда приеду в аэропорт, позвоню»", "uz-Latn": "«Aeroportga yetgach, qo‘ng‘iroq qilaman»", "en": "'When I arrive at the airport, I'll call'" },
+              "sentence": "空港に（　）、電話します。",
+              "options": ["着いたら", "着きますら", "着いてら", "着くたら"],
+              "answer": 0,
+              "explanation": { "ru": "着きます → た-форма 着いた + ら = 着いたら.", "uz-Latn": "着きます → ta-shakl 着いた + ら = 着いたら.", "en": "Ta-form 着いた + ら = 着いたら." }
+            }
+          ]
+        },
+        {
+          "id": "cnd-g1",
+          "pattern": "雨が降っても、出かけます。",
+          "structure": "[て-форма] + も、[Результат]",
+          "text": {
+            "ru": "～ても означает «даже если…» — действие состоится вопреки условию.",
+            "uz-Latn": "～ても «hatto ... bo‘lsa ham» ma’nosini beradi.",
+            "en": "～ても means 'even if...' — the result happens regardless."
+          }
+        }
+      ],
+      "examples": [
+        { "kanji": "雨が降ったら、家にいます。", "kana": "あめがふったら、いえにいます。", "romaji": "Ame ga futtara, ie ni imasu.", "meaning": { "ru": "Если пойдёт дождь, останусь дома.", "uz-Latn": "Agar yomg‘ir yog‘sa, uyda qolaman.", "en": "If it rains, I will stay home." } },
+        { "kanji": "空港に着いたら、電話します。", "kana": "くうこうについたら、でんわします。", "romaji": "Kūkō ni tsuitara, denwa shimasu.", "meaning": { "ru": "Когда прибуду в аэропорт, позвоню.", "uz-Latn": "Aeroportga yetib borgach, qo‘ng‘iroq qilaman.", "en": "Once I arrive at the airport, I'll call." } }
+      ],
+      "checks": [
+        { "id": "cnd-c0", "prompt": { "ru": "Если пойдёт дождь, останусь дома.", "uz-Latn": "Yomg‘ir yog‘sa, uyda qolaman.", "en": "If it rains, I'll stay home." }, "options": ["雨が降ったら、家にいます。", "雨が降っても、家にいます。", "雨が降りますら、家にいます。"], "answer": 0, "grammarId": "cnd-g0", "explanation": { "ru": "Условие «если пойдёт дождь» — 雨が降ったら.", "uz-Latn": "«Yomg‘ir yog‘sa» sharti — 雨が降ったら.", "en": "'If it rains' is 雨が降ったら." } }
+      ],
+      "exercises": [
+        { "id": "cnd-ex0", "prompt": { "ru": "Если пойдёт дождь, останусь дома.", "uz-Latn": "Yomg‘ir yog‘sa, uyda qolaman.", "en": "If it rains, I will stay home." }, "options": ["雨が降ったら、家にいます。", "雨が降っても、家にいます。", "雨が降るから、家にいます。"], "answer": 0, "grammarId": "cnd-g0", "explanation": { "ru": "降った + ら = 降ったら («если пойдёт»).", "uz-Latn": "降った + ら = 降ったら («yog‘sa»).", "en": "降った + ら = 降ったら ('if it rains')." } },
+        { "id": "cnd-ex1", "prompt": { "ru": "Когда прибуду в аэропорт, позвоню.", "uz-Latn": "Aeroportga yetgach, qo‘ng‘iroq qilaman.", "en": "When I arrive at the airport, I will call." }, "options": ["空港に着いたら、電話します。", "空港に着いても、電話します。", "空港に着きます、電話します。"], "answer": 0, "grammarId": "cnd-g0", "explanation": { "ru": "～たら используется и для значения «как только / когда».", "uz-Latn": "～たら «yetib borgach / qachon» ma’nosida ham qo‘llanadi.", "en": "～たら also expresses 'when/once' for future events." } }
+      ],
+      "quiz": [
+        { "id": "cnd-q0", "prompt": { "ru": "Даже если пойдёт дождь, я пойду.", "uz-Latn": "Hatto yomg‘ir yog‘sa ham, boraman.", "en": "Even if it rains, I will go." }, "options": ["雨が降っても、行きます。", "雨が降ったら、行きます。", "雨が降らないで、行きます。"], "answer": 0, "grammarId": "cnd-g1", "explanation": { "ru": "Уступка «даже если» — 降っても.", "uz-Latn": "«Hatto yog‘sa ham» — 降っても.", "en": "'Even if it rains' is 雨が降っても." } },
+        { "id": "cnd-q1", "prompt": { "ru": "Если будет дёшево, куплю.", "uz-Latn": "Arzon bo‘lsa, sotib olaman.", "en": "If it is cheap, I will buy it." }, "options": ["安かったら、買います。", "安いったら、買います。", "安くても、買います。"], "answer": 0, "grammarId": "cnd-g0", "explanation": { "ru": "Для い-прилагательного: 安い → 安かった + ら = 安かったら.", "uz-Latn": "I-sifat uchun: 安い → 安かった + ら = 安かったら.", "en": "I-adjective conditional: 安い → 安かったら." } }
+      ],
+      "completion": "exercise-and-quiz"
+    }
+  ]
+}

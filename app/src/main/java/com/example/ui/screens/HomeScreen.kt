@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -58,6 +58,7 @@ import com.example.data.Lesson
 import com.example.domain.DayAtmosphere
 import com.example.domain.ProgressCalculator
 import com.example.domain.SrsScheduler
+import com.example.i18n.KokoroStrings
 import com.example.ui.KokoroRoutes
 import com.example.ui.KokoroUiState
 import com.example.ui.components.AtmosphereParticlesLayer
@@ -124,6 +125,7 @@ fun HomeScreen(
 ) {
     val colors = KokoroThemeTokens.colors
     val t = uiState::t
+    val locale = uiState.prefs.locale
     val lesson = uiState.currentLesson
     val lessonStats = uiState.statsFor(lesson)
     val nowMs = remember(uiState.reviewEvents.size, uiState.srsCardsByKey.size) {
@@ -171,36 +173,33 @@ fun HomeScreen(
             .fillMaxSize()
             .background(colors.paper),
         contentPadding = PaddingValues(bottom = 28.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // 1. Atmospheric Torii Hero + Overlapping Continue Card
+        // 1. Adaptive Atmospheric Torii Hero + Non-Overlapping Warm Cream Lesson Card
         item(key = "home_hero") {
-            Box(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .widthIn(max = 680.dp)
             ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    HomeAtmosphericHero(
+                HomeAtmosphericHero(
+                    uiState = uiState,
+                    onTapCompanion = onTapCompanion
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, top = 12.dp)
+                ) {
+                    HeroLessonCard(
                         uiState = uiState,
-                        onTapCompanion = onTapCompanion
+                        lesson = lesson,
+                        percent = lessonStats.percent,
+                        ctaLabel = primaryButtonLabel,
+                        onCtaClick = { onContinueLesson(lesson, primaryTargetRoute) },
+                        onOpenDetails = { onOpenLesson(lesson) }
                     )
-                    // Overlapping warm cream lesson card
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .offset(y = (-34).dp)
-                            .padding(horizontal = 16.dp)
-                    ) {
-                        HeroLessonCard(
-                            uiState = uiState,
-                            lesson = lesson,
-                            percent = lessonStats.percent,
-                            ctaLabel = primaryButtonLabel,
-                            onCtaClick = { onContinueLesson(lesson, primaryTargetRoute) },
-                            onOpenDetails = { onOpenLesson(lesson) }
-                        )
-                    }
                 }
             }
         }
@@ -212,7 +211,6 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .widthIn(max = 680.dp)
                     .padding(horizontal = 16.dp)
-                    .offset(y = (-18).dp)
             ) {
                 XpLevelStrip(
                     levelInfo = uiState.levelInfo,
@@ -223,14 +221,31 @@ fun HomeScreen(
             }
         }
 
-        // 3. Expandable Daily Goals
+        // 3. Adaptive Study Plan Launcher Card
+        item(key = "home_study_plan") {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 680.dp)
+                    .padding(horizontal = 16.dp)
+            ) {
+                StudyPlanQuickCard(
+                    dueCount = dueQueue.size,
+                    difficultCount = uiState.difficultWords.size,
+                    locale = locale,
+                    t = t,
+                    onClick = { onNavigateRoute(KokoroRoutes.STUDY_PLAN) }
+                )
+            }
+        }
+
+        // 4. Expandable Daily Goals
         item(key = "home_daily_goals") {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .widthIn(max = 680.dp)
                     .padding(horizontal = 16.dp)
-                    .padding(bottom = 14.dp)
             ) {
                 DailyGoalsCard(
                     expanded = goalsExpanded,
@@ -244,14 +259,13 @@ fun HomeScreen(
             }
         }
 
-        // 4. Two-Column Quick Practice Editorial Tiles
+        // 5. Two-Column Quick Practice Editorial Tiles (all live 4.7 modules)
         item(key = "home_quick_practice") {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .widthIn(max = 680.dp)
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 16.dp),
+                    .padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
@@ -262,39 +276,39 @@ fun HomeScreen(
                 )
                 QuickPracticeGrid(
                     isDark = colors.isDark,
+                    difficultCount = uiState.difficultWords.size,
                     t = t,
                     onNavigate = onNavigateRoute
                 )
             }
         }
 
-        // 5. Scenic Fuji Review Queue Card
+        // 6. Scenic Fuji Review Queue Card
         item(key = "home_fuji_review") {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .widthIn(max = 680.dp)
                     .padding(horizontal = 16.dp)
-                    .padding(bottom = 16.dp)
             ) {
                 FujiReviewCard(
                     dueCount = dueQueue.size,
                     reviewedTotal = uiState.reviewedWordIds.size,
                     totalWords = uiState.allWords.size,
+                    locale = locale,
                     t = t,
                     onOpenReview = { onNavigateRoute(KokoroRoutes.REVIEW) }
                 )
             }
         }
 
-        // 6. Companion Switcher
+        // 7. Companion Switcher
         item(key = "home_companion_switcher") {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .widthIn(max = 680.dp)
                     .padding(horizontal = 16.dp)
-                    .padding(bottom = 14.dp)
             ) {
                 CompanionSwitcherCard(
                     selected = uiState.prefs.friend,
@@ -304,7 +318,7 @@ fun HomeScreen(
             }
         }
 
-        // 7. Companion Rewards / Unlockable Pins
+        // 8. Companion Rewards / Unlockable Pins
         item(key = "home_companion_rewards") {
             Box(
                 modifier = Modifier
@@ -324,6 +338,11 @@ fun HomeScreen(
     }
 }
 
+/**
+ * Adaptive Torii Hero:
+ * Phase 0 fix — uses `height(IntrinsicSize.Min)` + `heightIn(min = ...)` so text and speech bubble
+ * NEVER clip at 360dp width or fontScale 1.3f, while original torii art & companion stay full-bleed.
+ */
 @Composable
 private fun HomeAtmosphericHero(
     uiState: KokoroUiState,
@@ -348,48 +367,45 @@ private fun HomeAtmosphericHero(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(if (showCompanion) 292.dp else 216.dp)
+            .height(IntrinsicSize.Min)
+            .heightIn(min = if (showCompanion) 268.dp else 188.dp)
             .background(NightIndigo)
     ) {
-        // Original nighttime torii scenery
         Image(
             painter = painterResource(id = R.drawable.art_gate),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             alignment = Alignment.Center,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.matchParentSize()
         )
-        // Subtle time-of-day atmospheric color grade + readable editorial scrim
         Box(
             modifier = Modifier
-                .fillMaxSize()
+                .matchParentSize()
                 .background(
                     Brush.verticalGradient(
                         0.0f to NightIndigo.copy(alpha = 0.72f),
-                        0.42f to skyTint,
+                        0.45f to skyTint,
                         1.0f to mistTint
                     )
                 )
         )
         Box(
             modifier = Modifier
-                .fillMaxSize()
+                .matchParentSize()
                 .background(
                     Brush.horizontalGradient(
-                        0.0f to NightDeep.copy(alpha = 0.78f),
-                        0.55f to NightDeep.copy(alpha = 0.25f),
+                        0.0f to NightDeep.copy(alpha = 0.82f),
+                        0.58f to NightDeep.copy(alpha = 0.30f),
                         1.0f to Color.Transparent
                     )
                 )
         )
 
-        // Subtle animated atmosphere particles (petals / lantern motes)
         AtmosphereParticlesLayer(
             atmosphere = atmo,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.matchParentSize()
         )
 
-        // Living companion artwork anchored cleanly on the right
         if (showCompanion) {
             LivingCompanionPortrait(
                 friend = uiState.prefs.friend,
@@ -398,30 +414,29 @@ private fun HomeAtmosphericHero(
                 onTap = onTapCompanion,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .width(205.dp)
+                    .width(190.dp)
                     .fillMaxHeight(0.92f)
-                    .padding(end = 4.dp)
+                    .padding(end = 2.dp)
             )
         }
 
-        // Left editorial greeting + live companion speech bubble
         Column(
             modifier = Modifier
-                .align(Alignment.TopStart)
-                .fillMaxWidth(if (showCompanion) 0.64f else 0.92f)
-                .padding(start = 18.dp, top = 14.dp, end = 12.dp, bottom = 46.dp),
+                .fillMaxWidth(if (showCompanion) 0.65f else 0.94f)
+                .padding(start = 18.dp, top = 14.dp, end = 10.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            // Subtle time-of-day atmosphere tag
             Surface(
                 shape = RoundedCornerShape(999.dp),
-                color = NightDeep.copy(alpha = 0.52f),
-                border = BorderStroke(1.dp, BlossomPink.copy(alpha = 0.35f))
+                color = NightDeep.copy(alpha = 0.54f),
+                border = BorderStroke(1.dp, BlossomPink.copy(alpha = 0.38f))
             ) {
                 Text(
                     text = "${atmo.jpGreeting} · ${t(atmo.key)}",
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                     color = WarmCreamText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                 )
             }
@@ -430,8 +445,8 @@ private fun HomeAtmosphericHero(
                 text = if (uiState.hasAnyProgress) "また会えたね！" else "ようこそ！",
                 fontFamily = NotoSerifJpFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 30.sp,
-                lineHeight = 36.sp,
+                fontSize = 28.sp,
+                lineHeight = 34.sp,
                 color = WarmCreamText
             )
 
@@ -444,7 +459,7 @@ private fun HomeAtmosphericHero(
             )
 
             if (showCompanion) {
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 CompanionSpeechBubble(
                     friend = uiState.prefs.friend,
                     name = t(companionNameKey(uiState.prefs.friend)),
@@ -468,6 +483,7 @@ private fun HeroLessonCard(
 ) {
     val colors = KokoroThemeTokens.colors
     val t = uiState::t
+    val locale = uiState.prefs.locale
     val progressAnim by animateFloatAsState(
         targetValue = (percent / 100f).coerceIn(0f, 1f),
         animationSpec = tween(if (KokoroThemeTokens.reduceMotion) 0 else KokoroMotion.EMPHASIZED_MS),
@@ -478,7 +494,7 @@ private fun HeroLessonCard(
         shape = RoundedCornerShape(26.dp),
         color = colors.card,
         border = BorderStroke(1.dp, colors.line),
-        shadowElevation = if (colors.isDark) 2.dp else 8.dp,
+        shadowElevation = if (colors.isDark) 2.dp else 6.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -502,28 +518,33 @@ private fun HeroLessonCard(
                     shape = RoundedCornerShape(999.dp),
                     color = colors.paperSubtle,
                     modifier = Modifier
-                        .heightIn(min = 32.dp)
+                        .heightIn(min = 48.dp)
                         .clip(RoundedCornerShape(999.dp))
                         .testTag("home_lesson_info")
                         .clickable(onClick = onOpenDetails)
                 ) {
-                    Text(
-                        text = "${lesson.vocabulary.size} ${t("words").lowercase()}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.soft,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                    )
+                    Box(
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = KokoroStrings.pluralWords(lesson.vocabulary.size, locale),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.soft,
+                            maxLines = 1
+                        )
+                    }
                 }
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = lesson.title.forLocale(uiState.prefs.locale),
+                    text = lesson.title.forLocale(locale),
                     style = MaterialTheme.typography.headlineMedium,
                     color = colors.ink
                 )
                 Text(
-                    text = lesson.objective.forLocale(uiState.prefs.locale),
+                    text = lesson.objective.forLocale(locale),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.soft,
                     maxLines = 2,
@@ -564,6 +585,77 @@ private fun HeroLessonCard(
                 onClick = onCtaClick,
                 testTag = "home_continue_cta",
                 modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Composable
+private fun StudyPlanQuickCard(
+    dueCount: Int,
+    difficultCount: Int,
+    locale: com.example.i18n.KokoroLocale,
+    t: (String) -> String,
+    onClick: () -> Unit
+) {
+    val colors = KokoroThemeTokens.colors
+    val haptic = LocalHapticFeedback.current
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = colors.card,
+        border = BorderStroke(1.dp, colors.accent.copy(alpha = 0.35f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .testTag("home_study_plan_card")
+            .clickable {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onClick()
+            }
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(colors.tint),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = KokoroIcons.Target,
+                    contentDescription = null,
+                    tint = colors.accent,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = t("studyPlan"),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.ink
+                )
+                Text(
+                    text = "${KokoroStrings.pluralCards(dueCount, locale)} · ${t("difficultOnly")}: $difficultCount",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.soft,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Icon(
+                imageVector = KokoroIcons.ChevronRight,
+                contentDescription = t("studyPlan"),
+                tint = colors.accent,
+                modifier = Modifier.size(20.dp)
             )
         }
     }
@@ -684,26 +776,25 @@ private data class QuickTileSpec(
     val labelKey: String,
     val icon: ImageVector,
     val palette: Int, // 0 coral, 1 mint, 2 amber, 3 lavender
-    val deferred: Boolean = false
+    val badge: String? = null
 )
 
 @Composable
 private fun QuickPracticeGrid(
     isDark: Boolean,
+    difficultCount: Int,
     t: (String) -> String,
     onNavigate: (String) -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
-    val tiles = remember {
-        listOf(
-            QuickTileSpec(KokoroRoutes.LISTEN, "listen", KokoroIcons.Headphones, 0),
-            QuickTileSpec(KokoroRoutes.WRITING, "writing", KokoroIcons.Brush, 2),
-            QuickTileSpec(KokoroRoutes.WORDS, "words", KokoroIcons.Book, 1),
-            QuickTileSpec(KokoroRoutes.EXAM, "exam", KokoroIcons.Assignment, 3),
-            QuickTileSpec(KokoroRoutes.SPEAK, "speak", KokoroIcons.Mic, 1, deferred = true),
-            QuickTileSpec(KokoroRoutes.TUTOR, "tutor", KokoroIcons.Forum, 3, deferred = true)
-        )
-    }
+    val tiles = listOf(
+        QuickTileSpec(KokoroRoutes.GRAMMAR, "grammarStudio", KokoroIcons.BookOpen, 1),
+        QuickTileSpec(KokoroRoutes.WORDS, "words", KokoroIcons.Book, 0, badge = if (difficultCount > 0) "!$difficultCount" else null),
+        QuickTileSpec(KokoroRoutes.WRITING, "writing", KokoroIcons.Brush, 2),
+        QuickTileSpec(KokoroRoutes.EXAM, "jlptCenter", KokoroIcons.Assignment, 3),
+        QuickTileSpec(KokoroRoutes.LISTEN, "listen", KokoroIcons.Headphones, 0),
+        QuickTileSpec(KokoroRoutes.COLLECTIONS, "collections", KokoroIcons.Folder, 2)
+    )
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         tiles.chunked(2).forEach { pair ->
@@ -761,16 +852,14 @@ private fun QuickPracticeGrid(
                                     text = t(tile.labelKey),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = colors.ink,
-                                    maxLines = 1,
+                                    maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                                if (tile.deferred) {
+                                if (tile.badge != null) {
                                     Text(
-                                        text = t("deferredBadge"),
-                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                        color = colors.soft,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                        text = tile.badge,
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+                                        color = colors.accent
                                     )
                                 }
                             }
@@ -787,6 +876,7 @@ private fun FujiReviewCard(
     dueCount: Int,
     reviewedTotal: Int,
     totalWords: Int,
+    locale: com.example.i18n.KokoroLocale,
     t: (String) -> String,
     onOpenReview: () -> Unit
 ) {
@@ -794,7 +884,7 @@ private fun FujiReviewCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(148.dp)
+            .heightIn(min = 148.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(NightDeep)
             .testTag("home_review_cta")
@@ -807,11 +897,11 @@ private fun FujiReviewCard(
             painter = painterResource(id = R.drawable.art_fuji),
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.matchParentSize()
         )
         Box(
             modifier = Modifier
-                .fillMaxSize()
+                .matchParentSize()
                 .background(
                     Brush.horizontalGradient(
                         0.0f to NightDeep.copy(alpha = 0.88f),
@@ -822,7 +912,7 @@ private fun FujiReviewCard(
         )
         Row(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .padding(horizontal = 20.dp, vertical = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
@@ -840,15 +930,16 @@ private fun FujiReviewCard(
                     text = if (dueCount > 0) "$dueCount ${t("dueNow")}" else t("allCaughtUp"),
                     style = MaterialTheme.typography.titleLarge,
                     color = Color.White,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "$reviewedTotal / $totalWords ${t("words").lowercase()}",
+                    text = "$reviewedTotal / ${KokoroStrings.pluralWords(totalWords, locale)}",
                     style = MaterialTheme.typography.labelMedium,
                     color = BannerSubText
                 )
             }
+            Spacer(modifier = Modifier.width(10.dp))
             Surface(
                 shape = CircleShape,
                 color = Color.White.copy(alpha = 0.18f),

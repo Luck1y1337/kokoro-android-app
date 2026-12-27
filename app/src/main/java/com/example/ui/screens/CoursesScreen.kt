@@ -158,12 +158,24 @@ fun CoursesScreen(
                     .fillMaxWidth()
                     .widthIn(max = 680.dp)
             ) {
-                // Mid-journey Sakura Garden milestone before Lesson 6
-                if (index == 5) {
-                    JourneyCheckpointBadge(
+                // Mid-journey milestones across 25 N5 stations
+                when (index) {
+                    5 -> JourneyCheckpointBadge(
                         symbol = "桜",
                         label = t("checkpointMid"),
                         reached = completedCount >= 5,
+                        modifier = Modifier.padding(vertical = 8.dp)
+                    )
+                    10 -> JourneyCheckpointBadge(
+                        symbol = "橋",
+                        label = t("checkpointKyoto"),
+                        reached = completedCount >= 10,
+                        modifier = Modifier.padding(vertical = 8.dp)
+                    )
+                    15 -> JourneyCheckpointBadge(
+                        symbol = "寺",
+                        label = t("checkpointTemple"),
+                        reached = completedCount >= 15,
                         modifier = Modifier.padding(vertical = 8.dp)
                     )
                 }

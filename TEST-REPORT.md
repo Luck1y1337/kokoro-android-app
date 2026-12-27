@@ -1,49 +1,54 @@
-# Test & Verification Report — KOKORO 4.6 ALIVE
+# KOKORO 4.7 AWAKENING — Test & Verification Report
 
 Дата отчёта: 2026-12-27  
-Среда выполнения: Linux cloud build container (JDK + Gradle + Robolectric 4.16.1, SDK 36; физического устройства и Android Emulator/ADB в контейнере нет).
+Окружение: Linux Cloud Build Container (JDK 21, Gradle, AGP, Robolectric 4.16.1 с `@Config(sdk = [36])`).  
+Физическое устройство и Android Emulator/ADB в среде контейнера недоступны — соответствующие проверки честно отмечены как `UNVERIFIED`.
 
-## 1. Сводная таблица проверок
+---
 
-| Проверка | Команда / Метод | Статус | Фактический результат |
+## 1. Сводная матрица проверок
+
+| Проверка | Команда / Инструмент | Результат | Детали |
 |---|---|---|---|
-| Компиляция приложения | `compile_applet` | **PASSED** | `Build succeeded - the applet is compiled` |
-| Сборка Debug APK | `./gradlew :app:assembleDebug` | **PASSED** | `app/build/outputs/apk/debug/app-debug.apk` (`23,611,231` байт / `22.52 MiB`) |
-| Unit + Robolectric + Compose UI тесты | `./gradlew :app:testDebugUnitTest` | **PASSED** | `13 / 13` тестов пройдено, `0` падений, `0` пропусков |
-| Android Lint | `./gradlew :app:lintDebug` | **PASSED** | `0 errors`, `55 warnings` (`app/build/reports/lint-results-debug.html`) |
-| Миграция Room v1 → v2 (`MIGRATION_1_2`) | `ExampleRobolectricTest.roomMigration1To2_preservesExistingV1DataAndBackfillsGamification` | **PASSED** | Реальный SQLite v1 файл с 5 таблицами мигрирован в v2 без потери строк; идемпотентный бэкфилл подтверждён |
-| Холодный перезапуск Room + анти-накрутка XP + черновик экзамена | `ExampleRobolectricTest.coldRestartPersistence_andAntiFarmingXp_surviveDatabaseReopen` | **PASSED** | Файловая БД закрыта и открыта заново: прогресс, XP, запись каны и черновик экзамена восстановились |
-| Проверка 20 встроенных MP3 Rin | `ExampleRobolectricTest.all20BundledRinMp3Resources_existAndAreNonEmpty` | **PASSED** | Все 20 ресурсов `res/raw/voice_*.mp3` существуют и содержат >5 KB каждый |
-| Проверка шрифтов (CJK / Кириллица / Узбекский) | Python `fontTools` инспекция `.ttf` | **PASSED** | `Manrope` (5 весов, 285 глифов, кириллица + `‘` + макроны), `Noto Sans/Serif JP` (509 глифов: полная хирагана, катакана, все кандзи N5) |
-| Сравнение размера APK (4.5 → 4.6) | `ls -la app-debug.apk` | **PASSED** | `31,481,298` Б → `23,611,231` Б (**-7,870,067 Б / -25.0%**) |
-| Тестирование на физическом Xiaomi 17 | Установка и ручной прогон на смартфоне | **UNVERIFIED** | Физическое устройство недоступно в облачном контейнере |
-| Живые скриншоты эмулятора / `adb` / `androidTest` | Эмулятор / ADB | **UNVERIFIED** | В среде выполнения отсутствуют Android Emulator и ADB |
-| Release APK с продакшен-подписью | `./gradlew :app:assembleRelease` | **UNVERIFIED** | В проекте настроены только тестовые signingConfigs; release keystore отсутствует |
-| Модули `Речь`, `ИИ-сенсей`, `Облако` | Осознанный скоуп 4.6 | **DEFERRED** | Явно помечены как отложенные без имитации фейковой работы |
+| Kotlin & Resource Compile | `compile_applet` / `:app:assembleDebug` | **PASSED** | `BUILD SUCCESSFUL`, Debug APK собран (`versionCode = 3`, `versionName = "4.7"`) |
+| Unit-тесты (JVM) | `./gradlew :app:testDebugUnitTest` (`KokoroUnitTest`, `ExampleUnitTest`) | **PASSED (11/11)** | 0 failures, 0 skipped |
+| Robolectric + Compose UI тесты | `./gradlew :app:testDebugUnitTest` (`ExampleRobolectricTest`, SDK 36) | **PASSED (9/9)** | 0 failures, 0 skipped |
+| Суммарный прогон автотестов | `./gradlew :app:testDebugUnitTest` | **PASSED (20/20)** | 100% зелёный прогон |
+| Android Static Lint | `./gradlew :app:lintDebug` | **PASSED** | **0 errors**, 56 warnings (единственная ошибка `MissingPermission` в `StudyReminderScheduler.kt` исправлена и перепроверена) |
+| Аудит полноты локализации | Python AST/regex скан + `KokoroUnitTest` | **PASSED** | 449 ключей, 0 дубликатов, 0 отсутствующих ключей, 0 утечек сырых ключей |
+| Размер Debug APK | `stat -c%s app/build/outputs/apk/debug/app-debug.apk` | **PASSED** | `24,423,976` B (`23.29 MiB`) <= лимит `35 MiB` |
+| Физический Xiaomi 17 (HyperOS) | Ручная установка APK поверх 4.6 | **UNVERIFIED** | Нет физического устройства / ADB в контейнере |
+| Живой Android Emulator / скриншоты / видео | ADB / Emulator | **UNVERIFIED** | Эмулятор недоступен агенту в контейнере |
+| Профилирование 60/120 Hz на устройстве | Perfetto / Macrobenchmark | **UNVERIFIED** | Требуется физическое устройство |
+| Доставка уведомлений в фоне (HyperOS) | `StudyReminderReceiver` на устройстве | **UNVERIFIED** | Код и permission-проверки верифицированы компилятором и Lint; реальная доставка требует устройства |
+| Git commit / push в GitHub | `git` | **DEFERRED / N/A** | `.git` отсутствует в контейнере; пользователю предоставлена кнопка синхронизации GitHub в AI Studio |
 
-## 2. Подробный список автоматических тестов (13 / 13 PASSED)
+---
 
-### `ExampleUnitTest` (1 тест)
-1. `addition_isCorrect` — **PASSED**
+## 2. Подробный список пройденных автотестов (20/20 PASSED)
 
-### `KokoroUnitTest` (7 тестов)
-2. `readingsEngine_producesExpectedFuriganaAndRomaji` — **PASSED**
-3. `srsScheduler_usesDirectionalKeysAndDeterministicIntervals` — **PASSED**
-4. `srsScheduler_matchesTypedAnswersAcrossMacronsAndScripts` — **PASSED**
-5. `srsScheduler_dueQueueOrdersOverdueBeforeNewAndRespectsLimits` — **PASSED**
-6. `examAndRinAndWritingCatalogs_haveCanonicalCounts` — **PASSED**
-7. `companionDialogueEngine_coversAllCharactersTriggersAndLocalesWithAntiRepeat` — **PASSED** (3 спутницы × 14 триггеров × 3 языка + анти-повтор + 4 времени суток)
-8. `gamificationEngine_levelsStreakAndAchievementsWorkAccurately` — **PASSED** (уровни 1..12, локальный TZ streak, 28-дневный календарь, оценка 9 достижений)
+### `KokoroUnitTest` (10/10 PASSED)
+1. `localizationCatalog_isCompleteSafeAndPluralizesCorrectly` — проверка всех 449 ключей RU/UZ/EN, отсутствия утечки сырых ключей, безопасного fallback и правил склонения RU/UZ/EN.
+2. `readingsEngine_producesExpectedFuriganaAndRomaji` — генерация фуриганы, ромадзи и режима «Только кана».
+3. `srsScheduler_usesDirectionalKeysAndDeterministicIntervals` — направленные ключи `f:`/`r:` и интервалы SM-2.
+4. `srsScheduler_matchesTypedAnswersAcrossMacronsAndScripts` — сопоставление ввода (кандзи, кана, ромадзи с макронами, переводы).
+5. `srsScheduler_dueQueueOrdersOverdueBeforeNewAndRespectsLimits` — приоритет просроченных карточек и дневные лимиты.
+6. `examAndRinAndWriting2Catalogs_haveCanonicalIntegrity` — 3 полных пробных теста + 4 блица, валидные индексы, только реальные MP3 ключи Rin, 142 знака Writing 2.0 (46+46+20+30) с проверкой траекторий `KanaStrokeMath.follows`.
+7. `studyIntelligence_detectsDifficultWordsComputesForecastAndBuildsLocalizedPlans` — авто-выявление сложных слов, 7-дневный прогноз и удержание, 5 режимов плана дня на RU/UZ/EN.
+8. `collectionsSerializer_roundTripsCsvAndJsonAndRejectsCorruptedPayloads` — CSV (включая нейтрализацию `=SUM(...)`) и JSON round-trip + отклонение битых файлов.
+9. `companionDialogueEngine_coversAllCharactersTriggersAndLocalesWithAntiRepeat` — все 3 компаньона x все триггеры x RU/UZ/EN + анти-повтор + 4 времени суток.
+10. `gamificationEngine_levelsStreakAndAchievementsWorkAccurately` — уровни XP, 28-дневный календарь серии и все 10 достижений (включая `GRAMMAR_10`).
 
-### `ExampleRobolectricTest` (`@Config(sdk = [36], qualifiers = "w412dp-h915dp-xxhdpi")`, 5 тестов)
-9. `appName_andCanonicalN5Dataset_matchExactCounts` — **PASSED** (`10` уроков, `85` слов, `46` грамматик, `20` упражнений, `20` тестов, `28` проверок)
-10. `all20BundledRinMp3Resources_existAndAreNonEmpty` — **PASSED**
-11. `roomMigration1To2_preservesExistingV1DataAndBackfillsGamification` — **PASSED**
-12. `coldRestartPersistence_andAntiFarmingXp_surviveDatabaseReopen` — **PASSED**
-13. `composeUi_homeNavigationCompanionAndSettingsFlowsWork` — **PASSED** (Home CTA, тап по спутнице, переходы Courses → Review → Practice → Settings → смена языка/акцента/тёмной темы → возврат на Home)
+### `ExampleRobolectricTest` (9/9 PASSED, `@Config(sdk = [36])`)
+1. `appName_andExpandedN5Curriculum25Lessons_preserveIdsAndExactIntegrity` — 25 уроков, 207 слов, 73 грамматики, 143 вопроса, сохранённые ID/slug'и уроков 1–10, уникальность ID, валидность ответов и точные `questionBindings`.
+2. `all20BundledRinMp3Resources_existAndAreNonEmpty` — все 20 `res/raw/rin_*.mp3` существуют и > 5 KB.
+3. `roomMigration1To2To3_preservesExistingV1DataAndEnablesV3Tables` — реальная SQLite БД v1 -> Room v3 через `MIGRATION_1_2` + `MIGRATION_2_3`, сохранность всех строк, идемпотентный backfill XP, работа всех 5 таблиц v3.
+4. `dailyGoalCompletion_regressionCheck_doesNotFireOnPartialProgress` — регрессия Phase 0: 1/4 целей НЕ вызывает ложное завершение дневной цели.
+5. `coldRestartPersistence_andAntiFarmingXp_surviveDatabaseReopen` — анти-фарминг XP и сохранность кредитов, XP, черновика экзамена, колод и заметок после закрытия и повторного открытия БД с диска.
+6. `composeUi_allCoreAnd47FlowsWorkAcrossThemesAndLocales` (`w412dp`) — переходы Home -> Courses -> Review (фильтры) -> Practice -> More -> Grammar Studio -> Study Plan -> Collections -> Settings (RU/UZ/EN, Gold accent, Dark) -> Home.
+7. `composeUi_compact360dpWidthAndReducedMotion_rendersWithoutCrash` (`w360dp` + Reduced Motion).
+8. `composeUi_large430dpWidth_rendersCleanly` (`w430dp` -> JLPT Center).
+9. `composeUi_390dpWithLargeFontScale130Percent_rendersWithoutOverlapCrash` (`w390dp` + `fontScale = 1.3f`).
 
-## 3. Обнаруженные и исправленные ошибки во время QA
-1. `ExamScreen.kt`: состояние `showTranscript` первоначально было объявлено вне `item { }` в `LazyListScope` — перенесено внутрь composable-блока.
-2. `KokoroRepository.kt`: в `recordExamCompletion()` бонусный XP достижений суммировался дважды — исправлено.
-3. `HomeScreen.kt`: высота героя уменьшена с `318dp` до `292dp` для комфортного размещения накладывающейся карточки урока на компактных экранах.
-4. `ExampleRobolectricTest.kt`: в тесте миграции v1→v2 поправлено имя v1-таблицы `attempt_logs` (соответствует реальной схеме KOKORO 4.5).
+### `ExampleUnitTest` (1/1 PASSED)
+1. `addition_isCorrect` — базовый шаблонный тест.

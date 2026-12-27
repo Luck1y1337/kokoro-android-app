@@ -27,6 +27,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,6 +65,7 @@ import com.example.ui.components.KokoroPrimaryButton
 import com.example.ui.components.LessonPickerBar
 import com.example.ui.components.ReadingToggleBar
 import com.example.ui.components.RinInlinePlayButton
+import com.example.i18n.KokoroStrings
 import com.example.ui.theme.KokoroIcons
 import com.example.ui.theme.KokoroThemeTokens
 import com.example.ui.theme.NotoSansJpFamily
@@ -71,9 +73,9 @@ import com.example.ui.theme.NotoSerifJpFamily
 import kotlinx.coroutines.launch
 
 /**
- * Immersive Lesson Experience:
+ * Immersive Lesson Experience (4.7):
  * 7 structured sections with horizontal jump rail (Intro / Vocab / Grammar / Examples / Check / Practice / Summary),
- * interactive expandable vocabulary cards, grammar highlights in examples, and inline offline Rin audio.
+ * interactive expandable vocabulary cards with POS/association hints, Grammar Studio link, personal notes, and Rin audio.
  */
 @Composable
 fun LessonScreen(
@@ -85,6 +87,7 @@ fun LessonScreen(
     onToggleRomaji: () -> Unit,
     onToggleKanaOnly: () -> Unit,
     onToggleAudio: (String) -> Unit,
+    onSaveNote: (String, String) -> Unit = { _, _ -> },
     onStartPractice: () -> Unit,
     onNavigateRoute: (String) -> Unit
 ) {
@@ -235,7 +238,7 @@ fun LessonScreen(
                                 color = if (stats.done) colors.feedbackRight else colors.accent
                             )
                             Text(
-                                text = "${lesson.vocabulary.size} ${t("words").lowercase()} · ${lesson.grammar.size} ${t("grammar").lowercase()}",
+                                text = "${KokoroStrings.pluralWords(lesson.vocabulary.size, locale)} · ${lesson.grammar.size} ${t("grammar").lowercase()}",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = colors.soft
                             )
@@ -356,6 +359,22 @@ fun LessonScreen(
                                                     color = colors.soft
                                                 )
                                             }
+                                            val posText = word.partOfSpeech?.forLocale(locale).orEmpty()
+                                            val catText = word.category?.forLocale(locale).orEmpty()
+                                            if (posText.isNotBlank() || catText.isNotBlank()) {
+                                                Text(
+                                                    text = listOf(posText, catText).filter { it.isNotBlank() }.joinToString(" · "),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = colors.soft
+                                                )
+                                            }
+                                            word.association?.forLocale(locale)?.takeIf { it.isNotBlank() }?.let { cue ->
+                                                Text(
+                                                    text = "${t("associationMode")}: $cue",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = colors.accent
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -368,11 +387,38 @@ fun LessonScreen(
             // Item 3: Section 3 — Grammar
             item(key = "sec_grammar") {
                 KokoroPanel {
-                    Text(
-                        text = t("secGrammar"),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = colors.ink
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = t("secGrammar"),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = colors.ink
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = colors.tint,
+                            border = BorderStroke(1.dp, colors.accent.copy(alpha = 0.45f)),
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                                .testTag("lesson_open_grammar_studio")
+                                .clickable { onNavigateRoute(KokoroRoutes.GRAMMAR) }
+                        ) {
+                            Box(
+                                modifier = Modifier.padding(horizontal = 12.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = t("grammarStudio"),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = colors.accent
+                                )
+                            }
+                        }
+                    }
                     Spacer(modifier = Modifier.height(12.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         lesson.grammar.forEach { block ->
@@ -623,7 +669,7 @@ fun LessonScreen(
                                 color = colors.ink
                             )
                             Text(
-                                text = "${t("progress")}: ${stats.percent}% · ${stats.knownWords}/${lesson.vocabulary.size} ${t("words").lowercase()}",
+                                text = "${t("progress")}: ${stats.percent}% · ${stats.knownWords}/${KokoroStrings.pluralWords(lesson.vocabulary.size, locale)}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colors.soft
                             )
@@ -659,6 +705,51 @@ fun LessonScreen(
                                         )
                                     }
                                 }
+                            }
+                        }
+                    }
+                    val noteKey = "lesson:${lesson.id}"
+                    val savedNote = uiState.userNotesByKey[noteKey]?.note.orEmpty()
+                    var noteDraft by remember(lesson.id, savedNote) { mutableStateOf(savedNote) }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    HorizontalDivider(color = colors.line)
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = t("personalNotes"),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.ink
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    OutlinedTextField(
+                        value = noteDraft,
+                        onValueChange = { noteDraft = it },
+                        placeholder = { Text(t("addNotePlaceholder")) },
+                        minLines = 2,
+                        maxLines = 4,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("lesson_note_input")
+                    )
+                    if (noteDraft != savedNote) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = colors.action,
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                                .testTag("lesson_note_save")
+                                .clickable { onSaveNote(noteKey, noteDraft) }
+                        ) {
+                            Box(
+                                modifier = Modifier.padding(horizontal = 18.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = t("saveNote"),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = Color.White
+                                )
                             }
                         }
                     }

@@ -39,7 +39,11 @@ enum class CompanionTrigger {
     COMEBACK_AFTER_BREAK,
     EXAM_COMPLETE,
     TIME_OF_DAY,
-    TAP_INTERACTION
+    TAP_INTERACTION,
+    ANSWER_WRONG_STREAK,
+    DIFFICULT_WORDS_SESSION,
+    GRAMMAR_MASTERED,
+    COLLECTION_SAVED
 }
 
 data class CompanionLine(
@@ -314,20 +318,76 @@ object CompanionDialogueEngine {
                 "Shall we visit the next station along the N5 path?"
             )
         )
+        CompanionTrigger.ANSWER_WRONG_STREAK -> LocalizedLines(
+            ru = listOf(
+                "Сделаем глубокий вдох. Сбавим темп, посмотрим пояснение и спокойно разберём этот момент.",
+                "Даже сложные темы поддаются, если не спешить. Я рядом — попробуем шаг за шагом."
+            ),
+            uz = listOf(
+                "Chuqur nafas olamiz. Shoshilmay izohni ko‘rib, bu nuqtani xotirjam tushunib olamiz.",
+                "Qiyin mavzular ham sabr bilan yengiladi. Men yoningizdaman — bosqichma-bosqich urinamiz."
+            ),
+            en = listOf(
+                "Let’s take a calm breath. Slow down, read the note together, and take it one step at a time.",
+                "Even tricky grammar softens with patience. I’m right here — let’s walk through it gently."
+            )
+        )
+        CompanionTrigger.DIFFICULT_WORDS_SESSION -> LocalizedLines(
+            ru = listOf(
+                "Повторим трудные слова без давления. Именно они дают самый заметный рост.",
+                "Я собрала сложные карточки вместе — пройдём их бережно и спокойно."
+            ),
+            uz = listOf(
+                "Qiyin so‘zlarni bosimsiz takrorlaymiz. Aynan ular eng katta o‘sish beradi.",
+                "Murakkab kartochkalarni bir joyga yig‘dim — ularni xotirjam ko‘rib chiqamiz."
+            ),
+            en = listOf(
+                "Let’s revisit your tricky words gently. These are the ones that unlock real confidence.",
+                "I gathered your hardest cards together — let’s warm them up calmly."
+            )
+        )
+        CompanionTrigger.GRAMMAR_MASTERED -> LocalizedLines(
+            ru = listOf(
+                "Конструкция закреплена! Теперь ты узнаешь её в живых предложениях.",
+                "Отлично — ещё одна грамматическая опора стала родной."
+            ),
+            uz = listOf(
+                "Grammatika qolipi mustahkamlandi! Endi uni jonli gaplarda darhol tanib olasiz.",
+                "Ajoyib — yana bir grammatik tayanch o‘zingizniki bo‘ldi."
+            ),
+            en = listOf(
+                "Pattern mastered! You’ll spot it effortlessly in real Japanese sentences now.",
+                "Lovely work — another grammar anchor feels right at home."
+            )
+        )
+        CompanionTrigger.COLLECTION_SAVED -> LocalizedLines(
+            ru = listOf(
+                "Сохранила в твою личную коллекцию. Всё нужное всегда под рукой.",
+                "Отличная заметка — так свой словарь становится по-настоящему живым."
+            ),
+            uz = listOf(
+                "Shaxsiy to‘plamingizga saqladim. Kerakli hamma narsa doim qo‘l ostida.",
+                "Ajoyib eslatma — shaxsiy lug‘atingiz tobora boyib bormoqda."
+            ),
+            en = listOf(
+                "Saved to your personal collection. Everything important is right at hand.",
+                "Wonderful note — building your own deck makes Japanese truly yours."
+            )
+        )
     }
 
     private fun aoiLines(trigger: CompanionTrigger, atmo: DayAtmosphere): LocalizedLines = when (trigger) {
         CompanionTrigger.FIRST_LAUNCH -> LocalizedLines(
             ru = listOf(
-                "Я Аой. 10 уроков N5, 85 слов — выстроим чёткий и спокойный маршрут.",
+                "Я Аой. 25 уроков N5 и более 200 слов — выстроим чёткий и спокойный маршрут.",
                 "Приветствую. Начнём с базы: структура и регулярность быстро дадут результат."
             ),
             uz = listOf(
-                "Men Aoiman. 10 ta N5 darsi, 85 ta so‘z — aniq va tartibli marshrut tuzamiz.",
+                "Men Aoiman. 25 ta N5 darsi va 200 dan ortiq so‘z — aniq va tartibli marshrut tuzamiz.",
                 "Salom. Asosdan boshlaymiz: tizim va intizom tez natija beradi."
             ),
             en = listOf(
-                "I’m Aoi. Ten N5 lessons, 85 core words — let’s build a crisp, steady routine.",
+                "I’m Aoi. Twenty-five N5 lessons and 200+ words — let’s build a crisp, steady routine.",
                 "Welcome. Start with structure and consistency, and results follow quickly."
             )
         )
@@ -534,6 +594,62 @@ object CompanionDialogueEngine {
                 "Try Reverse mode in Review — recalling Japanese directly strengthens memory.",
                 "One lesson, one quiz, a handful of cards — sustainable structure.",
                 "Try toggling Furigana off once a chapter’s kanji look familiar."
+            )
+        )
+        CompanionTrigger.ANSWER_WRONG_STREAK -> LocalizedLines(
+            ru = listOf(
+                "Несколько ошибок подряд — хороший сигнал сделать паузу и свериться с правилом.",
+                "Остановимся на секунду: разбери структуру формулы, и точность сразу вернётся."
+            ),
+            uz = listOf(
+                "Ketma-ket bir nechta xato — qisqa to‘xtab, qoidani tekshirish uchun yaxshi belgi.",
+                "Bir soniya to‘xtaylik: qolip tuzilmasini ko‘ring, aniqlik darhol qaytadi."
+            ),
+            en = listOf(
+                "A few misses in a row is a useful signal to pause and inspect the rule structure.",
+                "Reset for a second: check the particle and ending, and accuracy comes right back."
+            )
+        )
+        CompanionTrigger.DIFFICULT_WORDS_SESSION -> LocalizedLines(
+            ru = listOf(
+                "Фокус на слабых словах даёт максимальный прирост удержания памяти.",
+                "Трудная очередь сформирована по реальным ошибкам. Закроем её точно."
+            ),
+            uz = listOf(
+                "Qiyin so‘zlarga e’tibor qaratish xotira barqarorligini eng ko‘p oshiradi.",
+                "Murakkab navbat haqiqiy xatolar asosida tuzildi. Uni aniq yopamiz."
+            ),
+            en = listOf(
+                "Targeting weak words delivers the highest retention gain per minute.",
+                "Your difficult queue is built from real miss history. Let’s clear it cleanly."
+            )
+        )
+        CompanionTrigger.GRAMMAR_MASTERED -> LocalizedLines(
+            ru = listOf(
+                "Грамматический шаблон освоен. Проверь его в контексте уроков и пробных тестов.",
+                "Чёткое усвоение конструкции. Переходим к следующей модели N5."
+            ),
+            uz = listOf(
+                "Grammatik qolip o‘zlashtirildi. Uni darslar va sinov testlarida sinab ko‘ring.",
+                "Tuzilma aniq o‘zlashtirildi. Keyingi N5 qolipiga o‘tamiz."
+            ),
+            en = listOf(
+                "Grammar pattern mastered. Test it across lessons and mock JLPT drills.",
+                "Clean mastery of this structure. Ready for the next N5 pattern."
+            )
+        )
+        CompanionTrigger.COLLECTION_SAVED -> LocalizedLines(
+            ru = listOf(
+                "Запись добавлена в локальную базу. Можешь экспортировать резервную копию в любой момент.",
+                "Личный словарь обновлён и сохранён на устройстве."
+            ),
+            uz = listOf(
+                "Yozuv lokal bazaga qo‘shildi. Istalgan payt zaxira nusxa eksport qilishingiz mumkin.",
+                "Shaxsiy lug‘at yangilandi va qurilmada saqlandi."
+            ),
+            en = listOf(
+                "Entry stored in your local database. Export a backup anytime from Collections.",
+                "Personal deck updated and persisted on device."
             )
         )
     }
@@ -756,6 +872,62 @@ object CompanionDialogueEngine {
                 "Bet you can push your streak even higher today!",
                 "Tracing hiragana with your finger is weirdly fun — try Writing Studio!",
                 "Secret trick: play a Rin clip at 0.85× first, then nail it at 1×!"
+            )
+        )
+        CompanionTrigger.ANSWER_WRONG_STREAK -> LocalizedLines(
+            ru = listOf(
+                "Эй, не вешай нос! Даже ниндзя спотыкаются — глянем подсказку и устроим камбэк!",
+                "Ого, этот босс-вопрос упёртый! Передохнём секунду и точно его перехитрим!"
+            ),
+            uz = listOf(
+                "Hey, tushkunlikka tushmang! Hatto ninjalar ham qoqiladi — izohga qarab, qayta hujum qilamiz!",
+                "Voy, bu savol o‘jar ekan! Bir nafas olib, uni albatta yengamiz!"
+            ),
+            en = listOf(
+                "Hey, chin up! Even ninjas trip — peek at the hint and pull off an epic comeback!",
+                "Whoa, stubborn boss question! Take a breath and outsmart it right now!"
+            )
+        )
+        CompanionTrigger.DIFFICULT_WORDS_SESSION -> LocalizedLines(
+            ru = listOf(
+                "Раунд против сложных слов! Расколем самые хитрые карточки!",
+                "Охота на трудные слова начинается — покажем им, кто тут сенсей!"
+            ),
+            uz = listOf(
+                "Qiyin so‘zlarga qarshi raund! Eng ayyor kartochkalarni yengamiz!",
+                "Murakkab so‘zlar ovi boshlandi — kim ustoz ekanini ko‘rsatamiz!"
+            ),
+            en = listOf(
+                "Boss round against tricky words! Let’s crack the toughest cards!",
+                "Difficult-word hunt is on — time to show these cards who’s boss!"
+            )
+        )
+        CompanionTrigger.GRAMMAR_MASTERED -> LocalizedLines(
+            ru = listOf(
+                "Йес! Грамматика покорена! Теперь можешь собирать фразы как профи!",
+                "Супер! Ещё один суперприём японского в твоём арсенале!"
+            ),
+            uz = listOf(
+                "Yes! Grammatika zabt etildi! Endi gaplarni ustadek tuza olasiz!",
+                "Zo‘r! Yapon tilining yana bir usuli arsenalingizga qo‘shildi!"
+            ),
+            en = listOf(
+                "Yesss! Grammar conquered! You can build sentences like a pro now!",
+                "Awesome! Another Japanese superpower added to your toolkit!"
+            )
+        )
+        CompanionTrigger.COLLECTION_SAVED -> LocalizedLines(
+            ru = listOf(
+                "Класс! Своя колода пополнилась — обожаю личные коллекции!",
+                "Сохранено! Твоя коллекция слов становится всё круче!"
+            ),
+            uz = listOf(
+                "Zo‘r! Shaxsiy to‘plamingiz boyidi — o‘zingiz tuzgan kolodalar eng zo‘ri!",
+                "Saqlandi! So‘zlar kolleksiyangiz tobora ajoyib bo‘lmoqda!"
+            ),
+            en = listOf(
+                "Nice! Your custom deck just leveled up — personal collections rock!",
+                "Saved! Your personal Japanese vault is looking sharper every day!"
             )
         )
     }

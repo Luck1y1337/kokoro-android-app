@@ -30,6 +30,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.CompanionCharm
 import com.example.data.Lesson
+import com.example.data.WritingCatalog
+import com.example.i18n.KokoroStrings
 import com.example.ui.KokoroUiState
 import com.example.ui.components.AchievementsCard
 import com.example.ui.components.CompanionRewardsCard
@@ -53,6 +55,8 @@ fun ProgressScreen(
     val totalAttempts = uiState.attempts.size
     val rightAttempts = uiState.attempts.count { it.correct }
     val accuracy = if (totalAttempts == 0) 0 else ((100f * rightAttempts) / totalAttempts).roundToInt()
+    val totalGrammar = uiState.lessons.sumOf { it.grammar.size }
+    val totalWriting = WritingCatalog.allCharacters.size
 
     LazyColumn(
         modifier = Modifier
@@ -89,27 +93,53 @@ fun ProgressScreen(
         }
 
         item(key = "progress_stats_row") {
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .widthIn(max = 680.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                MetricBox(
-                    value = "${uiState.completedLessonsCount}/${uiState.lessons.size}",
-                    label = t("courses"),
-                    modifier = Modifier.weight(1f)
-                )
-                MetricBox(
-                    value = "${uiState.reviewedWordIds.size}/${uiState.allWords.size}",
-                    label = t("words"),
-                    modifier = Modifier.weight(1f)
-                )
-                MetricBox(
-                    value = if (totalAttempts == 0) "—" else "$accuracy%",
-                    label = t("accuracy"),
-                    modifier = Modifier.weight(1f)
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    MetricBox(
+                        value = "${uiState.completedLessonsCount}/${uiState.lessons.size}",
+                        label = t("courses"),
+                        modifier = Modifier.weight(1f)
+                    )
+                    MetricBox(
+                        value = "${uiState.reviewedWordIds.size}/${uiState.allWords.size}",
+                        label = t("words"),
+                        modifier = Modifier.weight(1f)
+                    )
+                    MetricBox(
+                        value = if (totalAttempts == 0) "—" else "$accuracy%",
+                        label = t("accuracy"),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    MetricBox(
+                        value = "${uiState.masteredGrammarCount}/$totalGrammar",
+                        label = t("grammar"),
+                        modifier = Modifier.weight(1f)
+                    )
+                    MetricBox(
+                        value = "${uiState.completedWritingKana.size}/$totalWriting",
+                        label = t("writing"),
+                        modifier = Modifier.weight(1f)
+                    )
+                    MetricBox(
+                        value = if (uiState.reviewAnalytics.totalReviews == 0) "—"
+                        else "${uiState.reviewAnalytics.retentionPercent}%",
+                        label = t("retentionRate"),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
 
@@ -190,7 +220,7 @@ fun ProgressScreen(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = "${st.knownWords}/${lesson.vocabulary.size} ${t("words").lowercase()}",
+                                        text = "${st.knownWords} / ${KokoroStrings.pluralWords(lesson.vocabulary.size, locale)}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = colors.soft
                                     )

@@ -21,13 +21,29 @@ data class ExamQuestion(
     }
 }
 
+enum class ExamSetKind { FULL_MOCK, TOPIC_DRILL }
+
+data class ExamSet(
+    val id: String,
+    val titleKey: String,
+    val kind: ExamSetKind,
+    val durationMs: Long,
+    val questions: List<ExamQuestion>
+)
+
 /**
- * Exact 12-question Mock JLPT N5 practice from KOKORO-CONTENT.txt (apps/web/src/features/exam/questions.ts).
+ * JLPT N5 Practice Center catalog:
+ * - Mock #1 preserves the exact 12-question Mock JLPT N5 practice from KOKORO-CONTENT.txt.
+ * - Mock #2 and Mock #3 add full 12-question N5 practice variants (all Listening clips map to real bundled Rin MP3s).
+ * - Topic Drills allow focused practice per section (Vocabulary, Grammar, Reading, Listening).
+ * Unofficial practice format for study preparation; not affiliated with Japan Foundation / JEES.
  */
 object ExamCatalog {
     val sections: List<String> = listOf("lexicon", "grammar", "reading", "listen")
     const val DURATION_MS: Long = 600_000L // 10 minutes
+    const val DRILL_DURATION_MS: Long = 300_000L // 5 minutes
 
+    // Mock #1 — exact original 12 questions preserved untouched
     val questions: List<ExamQuestion> = listOf(
         ExamQuestion(
             section = "lexicon",
@@ -144,6 +160,255 @@ object ExamCatalog {
             transcript = "水とパンをください。"
         )
     )
+
+    val mock2Questions: List<ExamQuestion> = listOf(
+        ExamQuestion(
+            section = "lexicon",
+            prompt = "電車 → ？",
+            choices = listOf("じどうしゃ", "でんしゃ", "じてんしゃ", "ひこうき"),
+            answer = 1,
+            whyRu = "電車 читается でんしゃ и означает «поезд / электричка».",
+            whyUz = "電車 — でんしゃ deb o‘qiladi, «poyezd» degani.",
+            whyEn = "電車 is read でんしゃ and means train."
+        ),
+        ExamQuestion(
+            section = "lexicon",
+            prompt = "あしたは 雨が（　）でしょう。",
+            choices = listOf("ふります", "のみます", "みます", "よみます"),
+            answer = 0,
+            whyRu = "Для дождя и снега используют глагол ふります (идти — об осадках).",
+            whyUz = "Yomg‘ir va qor yog‘ishi uchun ふります ishlatiladi.",
+            whyEn = "ふります is used for rain or snow falling."
+        ),
+        ExamQuestion(
+            section = "lexicon",
+            prompt = "図書館で 本を（　）。",
+            choices = listOf("かいます", "かります", "たべます", "あけます"),
+            answer = 1,
+            whyRu = "В библиотеке книги берут на время — かります.",
+            whyUz = "Kutubxonadan kitob qarzga olinadi — かります.",
+            whyEn = "At a library you borrow books — かります."
+        ),
+        ExamQuestion(
+            section = "grammar",
+            prompt = "写真を とって（　）いいですか。",
+            choices = listOf("は", "が", "も", "を"),
+            answer = 2,
+            whyRu = "Конструкция разрешения: ～ても いいですか («можно ли...»).",
+            whyUz = "Ruxsat so‘rash qolipi: ～ても いいですか («mumkinmi?»).",
+            whyEn = "Permission pattern is ～ても いいですか (May I...?)."
+        ),
+        ExamQuestion(
+            section = "grammar",
+            prompt = "日本へ（　）ことが あります。",
+            choices = listOf("行く", "行った", "行って", "行かない"),
+            answer = 1,
+            whyRu = "Опыт выражается через форму прошедшего времени た + ことがあります.",
+            whyUz = "Tajriba た-shakl + ことがあります orqali ifodalanadi.",
+            whyEn = "Past experience uses the た-form + ことがあります."
+        ),
+        ExamQuestion(
+            section = "grammar",
+            prompt = "あした 雨が ふったら、家に（　）。",
+            choices = listOf("います", "あります", "いきました", "いました"),
+            answer = 0,
+            whyRu = "Будущее действие при условии «если пойдёт дождь» — останусь дома (います).",
+            whyUz = "«Agar yomg‘ir yog‘sa» sharti bilan kelajakdagi holat — uyda qolaman (います).",
+            whyEn = "Future result of a conditional ('if it rains tomorrow'): I will stay home (います)."
+        ),
+        ExamQuestion(
+            section = "reading",
+            prompt = "田中さんは 毎朝 六時に 起きます。七時に 電車で 会社へ 行きます。何時に 会社へ 行きますか。",
+            choices = listOf("六時", "七時", "八時", "九時"),
+            answer = 1,
+            whyRu = "В тексте сказано: 七時に 電車で 会社へ 行きます — в семь часов.",
+            whyUz = "Matnda 七時に 会社へ 行きます — soat yettida deyilgan.",
+            whyEn = "The text says 七時に 会社へ 行きます — at seven o’clock."
+        ),
+        ExamQuestion(
+            section = "reading",
+            prompt = "この カメラは 軽くて 使いやすいです。でも、すこし 高いです。カメラは どうですか。",
+            choices = listOf("重いです", "安いです", "軽くて 高いです", "使いにくいです"),
+            answer = 2,
+            whyRu = "Камера лёгкая (軽い), удобная, но немного дорогая (高い).",
+            whyUz = "Kamera yengil (軽い) va qulay, ammo biroz qimmat (高い).",
+            whyEn = "The camera is light (軽い) and easy to use, yet a bit expensive (高い)."
+        ),
+        ExamQuestion(
+            section = "reading",
+            prompt = "日曜日に 友だちと 映画を 見たり、買い物を したり しました。日曜日に 何を しましたか。",
+            choices = listOf("仕事だけ", "映画と 買い物", "旅行", "テスト"),
+            answer = 1,
+            whyRu = "～たり～たりしました перечисляет занятия: смотрели фильм (映画) и ходили за покупками (買い物).",
+            whyUz = "～たり～たりしました: kino ko‘rish (映画) va xarid qilish (買い物).",
+            whyEn = "～たり～たりしました lists activities: watching a movie and shopping."
+        ),
+        ExamQuestion(
+            section = "listen",
+            prompt = "この人は 何時に 起きますか。",
+            choices = listOf("六時", "七時", "八時", "十時"),
+            answer = 1,
+            whyRu = "七時に起きます — «Встаю в семь часов».",
+            whyUz = "七時に起きます — «Soat yettida uyg‘onaman».",
+            whyEn = "七時に起きます means 'I wake up at seven.'",
+            audioKey = "hours-0",
+            transcript = "七時に起きます。"
+        ),
+        ExamQuestion(
+            section = "listen",
+            prompt = "何で 学校へ 行きますか。",
+            choices = listOf("バス", "自転車", "電車", "車"),
+            answer = 2,
+            whyRu = "電車で学校へ行きます — «Еду в школу на поезде».",
+            whyUz = "電車で学校へ行きます — «Maktabga poyezdda boraman».",
+            whyEn = "電車で学校へ行きます means 'I go to school by train.'",
+            audioKey = "travel-1",
+            transcript = "電車で学校へ行きます。"
+        ),
+        ExamQuestion(
+            section = "listen",
+            prompt = "公園に 何が いますか。",
+            choices = listOf("犬", "猫", "鳥", "人"),
+            answer = 1,
+            whyRu = "公園に猫がいます — «В парке есть кошка».",
+            whyUz = "公園に猫がいます — «Bog‘da mushuk bor».",
+            whyEn = "公園に猫がいます means 'There is a cat in the park.'",
+            audioKey = "location-0",
+            transcript = "公園に猫がいます。"
+        )
+    )
+
+    val mock3Questions: List<ExamQuestion> = listOf(
+        ExamQuestion(
+            section = "lexicon",
+            prompt = "病院 → ？",
+            choices = listOf("びょういん", "びよういん", "ぎんこう", "ゆうびんきょく"),
+            answer = 0,
+            whyRu = "病院 читается びょういん («больница»). Не путайте с びよういん (салон красоты).",
+            whyUz = "病院 — びょういん («kasalxona»). びよういん (go‘zallik saloni) bilan adashtirmang.",
+            whyEn = "病院 is read びょういん (hospital), distinct from びよういん (hair salon)."
+        ),
+        ExamQuestion(
+            section = "lexicon",
+            prompt = "ここで たばこを（　）は いけません。",
+            choices = listOf("すって", "のんで", "きて", "かいて"),
+            answer = 0,
+            whyRu = "Курить — たばこを すいます (て-форма: すって).",
+            whyUz = "Chekish — たばこを すいます (て-shakl: すって).",
+            whyEn = "To smoke is たばこを すいます (て-form: すって)."
+        ),
+        ExamQuestion(
+            section = "lexicon",
+            prompt = "しゅみは ピアノを（　）ことです。",
+            choices = listOf("ひく", "きく", "みる", "あるく"),
+            answer = 0,
+            whyRu = "Играть на пианино/гитаре — ひく (弾く).",
+            whyUz = "Pianino/gitara chalish — ひく.",
+            whyEn = "To play piano or stringed instruments is ひく."
+        ),
+        ExamQuestion(
+            section = "grammar",
+            prompt = "私は 日本語を 話す（　）が できます。",
+            choices = listOf("もの", "こと", "とき", "ひと"),
+            answer = 1,
+            whyRu = "Способность: словарная форма глагола + ことができます.",
+            whyUz = "Qobiliyat: lug‘at shaklidagi fe’l + ことができます.",
+            whyEn = "Ability pattern: dictionary-form verb + ことができます."
+        ),
+        ExamQuestion(
+            section = "grammar",
+            prompt = "あしたは テストですから、勉強（　）なければなりません。",
+            choices = listOf("し", "す", "して", "した"),
+            answer = 0,
+            whyRu = "От основы ない-формы しない убираем い → しなければなりません («нужно учиться»).",
+            whyUz = "しない dan い tushirilib しなければなりません («o‘qish shart») yasaladi.",
+            whyEn = "From ない-form しない, drop い → しなければなりません (must study)."
+        ),
+        ExamQuestion(
+            section = "grammar",
+            prompt = "コーヒーと お茶と どちら（　）好きですか。",
+            choices = listOf("を", "に", "が", "で"),
+            answer = 2,
+            whyRu = "При сравнении двух вещей перед 好き/いい ставится частица が.",
+            whyUz = "Ikki narsani taqqoslaganda 好き/いい oldidan が qo‘yiladi.",
+            whyEn = "When comparing two items with どちら, mark the choice with が."
+        ),
+        ExamQuestion(
+            section = "reading",
+            prompt = "あしたは 友達の たんじょうびです。花と ケーキを 買いました。だれに あげますか。",
+            choices = listOf("先生", "友達", "家族", "医者"),
+            answer = 1,
+            whyRu = "День рождения у друга (友達のたんじょうび), значит подарок для друга.",
+            whyUz = "Do‘stining tug‘ilgan kuni (友達のたんじょうび), demak sovg‘a do‘sti uchun.",
+            whyEn = "Tomorrow is a friend’s birthday (友達), so the gift is for the friend."
+        ),
+        ExamQuestion(
+            section = "reading",
+            prompt = "図書館では 静かに してください。食べ物を 食べては いけません。図書館で しても いいことは 何ですか。",
+            choices = listOf("パンを食べる", "大きい声で話す", "静かに本を読む", "電話をかける"),
+            answer = 2,
+            whyRu = "В библиотеке нужно соблюдать тишину (静かに) и нельзя есть — можно тихо читать книги.",
+            whyUz = "Kutubxonada jim bo‘lish kerak va ovqatlanish mumkin emas — jim kitob o‘qish mumkin.",
+            whyEn = "You must be quiet and not eat — reading quietly is allowed."
+        ),
+        ExamQuestion(
+            section = "reading",
+            prompt = "きのう 雨が 降りましたから、公園へ 行きませんでした。うちで 音楽を 聞きました。きのう 何を しましたか。",
+            choices = listOf("公園へ 行った", "うちで 音楽を 聞いた", "海へ 行った", "映画を 見た"),
+            answer = 1,
+            whyRu = "Из-за дождя в парк не пошли, а слушали музыку дома (うちで音楽を聞きました).",
+            whyUz = "Yomg‘ir sababli bog‘ga bormay, uyda musiqa tingladi (うちで音楽を聞きました).",
+            whyEn = "Because it rained, they didn’t go to the park and listened to music at home."
+        ),
+        ExamQuestion(
+            section = "listen",
+            prompt = "どこで 朝ご飯を 食べますか。",
+            choices = listOf("うち", "公園", "学校", "駅"),
+            answer = 2,
+            whyRu = "学校で朝ご飯を食べます — «Завтракаю в школе».",
+            whyUz = "学校で朝ご飯を食べます — «Maktabda nonushta qilaman».",
+            whyEn = "学校で朝ご飯を食べます means 'I eat breakfast at school.'",
+            audioKey = "meals-1",
+            transcript = "学校で朝ご飯を食べます。"
+        ),
+        ExamQuestion(
+            section = "listen",
+            prompt = "友達に 何を あげますか。",
+            choices = listOf("本", "花", "お茶", "パン"),
+            answer = 1,
+            whyRu = "友達に花をあげます — «Дарю другу цветы».",
+            whyUz = "友達に花をあげます — «Do‘stimga gul sovg‘a qilaman».",
+            whyEn = "友達に花をあげます means 'I give flowers to a friend.'",
+            audioKey = "gifts-0",
+            transcript = "友達に花をあげます。"
+        ),
+        ExamQuestion(
+            section = "listen",
+            prompt = "この人は 何が 好きですか。",
+            choices = listOf("料理", "スポーツ", "音楽", "映画"),
+            answer = 2,
+            whyRu = "音楽が好きです — «Люблю музыку».",
+            whyUz = "音楽が好きです — «Musiqani yaxshi ko‘raman».",
+            whyEn = "音楽が好きです means 'I like music.'",
+            audioKey = "hobbies-0",
+            transcript = "音楽が好きです。"
+        )
+    )
+
+    val sets: List<ExamSet> by lazy {
+        val allPool = questions + mock2Questions + mock3Questions
+        listOf(
+            ExamSet("mock-1", "examMock1", ExamSetKind.FULL_MOCK, DURATION_MS, questions),
+            ExamSet("mock-2", "examMock2", ExamSetKind.FULL_MOCK, DURATION_MS, mock2Questions),
+            ExamSet("mock-3", "examMock3", ExamSetKind.FULL_MOCK, DURATION_MS, mock3Questions),
+            ExamSet("drill-lexicon", "examDrillLexicon", ExamSetKind.TOPIC_DRILL, DRILL_DURATION_MS, allPool.filter { it.section == "lexicon" }),
+            ExamSet("drill-grammar", "examDrillGrammar", ExamSetKind.TOPIC_DRILL, DRILL_DURATION_MS, allPool.filter { it.section == "grammar" }),
+            ExamSet("drill-reading", "examDrillReading", ExamSetKind.TOPIC_DRILL, DRILL_DURATION_MS, allPool.filter { it.section == "reading" }),
+            ExamSet("drill-listen", "examDrillListen", ExamSetKind.TOPIC_DRILL, DRILL_DURATION_MS, allPool.filter { it.section == "listen" })
+        )
+    }
+
+    fun setById(id: String): ExamSet = sets.firstOrNull { it.id == id } ?: sets.first()
 }
 
 data class RinClip(
@@ -155,9 +420,9 @@ data class RinClip(
 )
 
 /**
- * Exact 20 Rin audio clip index from KOKORO-CONTENT.txt (rin.json + docs/AUDIO-REVIEW.md).
- * Attribution: Rin · elevenlabs.io (free-plan noncommercial license only, unreviewed draft).
- * MP3 files are not embedded in this offline TXT/PNG package; playback is transparently deferred.
+ * Exact 20 Rin audio clip index from KOKORO-CONTENT.txt (rin.json).
+ * Attribution: Rin · elevenlabs.io (free-plan noncommercial license only).
+ * All 20 MP3 files are bundled offline in res/raw/voice_*.mp3 and played natively via RinAudioPlayer.
  */
 object RinAudioCatalog {
     val clips: List<RinClip> = listOf(
@@ -197,7 +462,8 @@ data class KanaItem(
 }
 
 /**
- * Exact 10 hiragana practice strokes (100x100 square) & follows() algorithm from strokes.ts.
+ * Exact 10 original hiragana practice strokes (100x100 square) & follows() algorithm from strokes.ts.
+ * Preserved for backward compatibility; Writing Studio 2.0 uses WritingCatalog (full 46+46+20+30).
  */
 object KanaWritingCatalog {
     val items: List<KanaItem> = listOf(
@@ -290,7 +556,7 @@ object KanaStrokeMath {
     }
 
     /**
-     * Port of follows(points, guide) from strokes.ts (with slightly touch-friendly tolerance for fingers).
+     * Port of follows(points, guide) from strokes.ts (with touch-friendly tolerance for fingers).
      */
     fun follows(points: List<StrokePoint>, guide: List<StrokePoint>): Boolean {
         if (points.size < 3 || guide.size < 2) return false
@@ -306,10 +572,10 @@ object KanaStrokeMath {
                     best = dist
                 }
             }
-            if (best > 15f) return false
+            if (best > 16f) return false
             cursor = index
         }
         val startDist = hypot((points.first().x - guide.first().x).toDouble(), (points.first().y - guide.first().y).toDouble()).toFloat()
-        return cursor >= guide.size - 5 && startDist < 15f
+        return cursor >= guide.size - 5 && startDist < 16f
     }
 }

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -25,14 +27,20 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,21 +78,29 @@ import com.example.ui.theme.KokoroThemeTokens
 import com.example.ui.theme.NotoSerifJpFamily
 import kotlin.math.roundToInt
 
+private enum class ReviewQueueFilter(val key: String, val labelKey: String) {
+    ALL("all", "reviewFilterAll"),
+    DIFFICULT("difficult", "reviewFilterDifficult"),
+    MISTAKES("mistakes", "reviewFilterMistakes")
+}
+
 /**
- * Flashcards & Review 2.0:
+ * Flashcards & SRS Review 3.0 (KOKORO 4.7):
+ * - 7-day due forecast & retention rate analytics panel
+ * - Queue filters: All due, Difficult only, Recent mistakes
+ * - Per-word review history bottom sheet (SM-2 reps, ease, lapses, recall latency)
  * - 3D Y-axis card flip in Self-check mode (instant under Reduce Motion)
- * - Real calculated next-interval previews on Again / Hard / Good / Easy
- * - Shuffle toggle, progress line, remaining count, Retry Mistakes pass, and Session Summary
- * - Preserves Choice / Type / Self-check & Forward / Reverse & experimental scheduler notice
+ * - Real response latency tracking into WordTelemetry
+ * - Clean layout without inline experimental disclaimer clutter (housed in Settings)
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ReviewScreen(
     uiState: KokoroUiState,
     onSelectLesson: (Lesson) -> Unit,
     onSetReverse: (Boolean) -> Unit,
     onSetMode: (ReviewMode) -> Unit,
-    onCommitReview: (String, Int) -> Unit,
+    onCommitReview: (String, Int, Long) -> Unit,
     onNavigateHome: () -> Unit
 ) {
     val colors = KokoroThemeTokens.colors
@@ -94,10 +110,12 @@ fun ReviewScreen(
     val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current.density
 
-    var filterLessonSlug by remember { mutableStateOf<String?>(null) }
+    var queueFilter by remember { mutableStateOf(ReviewQueueFilter.ALL) }
     var shuffled by remember { mutableStateOf(false) }
     var shuffleSeed by remember { mutableIntStateOf(0) }
     var retryMistakesOnly by remember { mutableStateOf(false) }
+    var showForecastExpanded by remember { mutableStateOf(true) }
+    var historyWord by remember { mutableStateOf<VocabWord?>(null) }
 
     // Session metrics
     var sessionReviewed by remember { mutableIntStateOf(0) }
@@ -105,22 +123,48 @@ fun ReviewScreen(
     val trickyWords = remember { mutableStateListOf<VocabWord>() }
     val retryQueue = remember { mutableStateListOf<VocabWord>() }
 
-    val scopeWords = remember(filterLessonSlug, uiState.allWords) {
-        if (filterLessonSlug == null) uiState.allWords
-        else uiState.lessons.firstOrNull { it.slug == filterLessonSlug }?.vocabulary ?: uiState.allWords
+    val difficultWordIds = remember(uiState.difficultWords) {
+        uiState.difficultWords.map { it.first.id }.toSet()
+    }
+    val recentMistakeWordIds = remember(uiState.reviewEvents) {
+        uiState.reviewEvents
+            .filter { it.grade <= 2 }
+            .take(30)
+            .map { it.wordId }
+            .toSet()
     }
 
-    val nowMs = remember(uiState.reviewEvents.size, uiState.srsCardsByKey.size, filterLessonSlug, shuffleSeed) {
+    val scopeWords = remember(queueFilter, uiState.allWords, difficultWordIds, recentMistakeWordIds) {
+        when (queueFilter) {
+            ReviewQueueFilter.ALL -> uiState.allWords
+            ReviewQueueFilter.DIFFICULT -> uiState.allWords.filter { it.id in difficultWordIds }
+            ReviewQueueFilter.MISTAKES -> uiState.allWords.filter { it.id in recentMistakeWordIds }
+        }
+    }
+
+    val nowMs = remember(uiState.reviewEvents.size, uiState.srsCardsByKey.size, queueFilter, shuffleSeed) {
         System.currentTimeMillis()
     }
-    val rawDueQueue = remember(scopeWords, uiState.srsCardsByKey, uiState.reviewEvents, uiState.prefs, nowMs) {
-        SrsScheduler.dueQueue(
-            words = scopeWords,
-            cardsByKey = uiState.srsCardsByKey,
-            events = uiState.reviewEvents,
-            prefs = uiState.prefs,
-            nowMs = nowMs
-        )
+    val rawDueQueue = remember(scopeWords, uiState.srsCardsByKey, uiState.reviewEvents, uiState.prefs, nowMs, queueFilter) {
+        if (queueFilter == ReviewQueueFilter.ALL) {
+            SrsScheduler.dueQueue(
+                words = scopeWords,
+                cardsByKey = uiState.srsCardsByKey,
+                events = uiState.reviewEvents,
+                prefs = uiState.prefs,
+                nowMs = nowMs
+            )
+        } else {
+            // In Difficult / Recent Mistakes modes, include due items first, then remaining items in scope
+            val due = SrsScheduler.dueQueue(
+                words = scopeWords,
+                cardsByKey = uiState.srsCardsByKey,
+                events = uiState.reviewEvents,
+                prefs = uiState.prefs,
+                nowMs = nowMs
+            )
+            if (due.isNotEmpty()) due else scopeWords.take(uiState.prefs.dailyTarget.coerceAtLeast(8))
+        }
     }
 
     val activeQueue = remember(rawDueQueue, shuffled, shuffleSeed, retryMistakesOnly, retryQueue.size) {
@@ -132,6 +176,9 @@ fun ReviewScreen(
     val currentWord = activeQueue.firstOrNull()
     val totalBatch = (sessionReviewed + activeQueue.size).coerceAtLeast(1)
 
+    var cardShownAtMs by remember(currentWord?.id, uiState.prefs.reviewMode, uiState.prefs.reviewReverse) {
+        mutableLongStateOf(System.currentTimeMillis())
+    }
     var revealed by remember(currentWord?.id, uiState.prefs.reviewMode, uiState.prefs.reviewReverse) {
         mutableStateOf(false)
     }
@@ -168,6 +215,7 @@ fun ReviewScreen(
 
     fun submitGrade(word: VocabWord, score: Int) {
         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        val elapsedMs = (System.currentTimeMillis() - cardShownAtMs).coerceIn(300L, 45_000L)
         sessionReviewed++
         if (score >= 3) {
             sessionGoodOrEasy++
@@ -179,11 +227,12 @@ fun ReviewScreen(
             if (score == 1) retryQueue.add(word)
             if (retryQueue.isEmpty()) retryMistakesOnly = false
         }
-        onCommitReview(word.id, score)
+        onCommitReview(word.id, score, elapsedMs)
         revealed = false
         selectedChoiceIndex = null
         typedInput = ""
         typedMatched = null
+        cardShownAtMs = System.currentTimeMillis()
     }
 
     LazyColumn(
@@ -195,7 +244,7 @@ fun ReviewScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Controls header: Mode, Direction, Shuffle, Lesson filter
+        // Controls header: Mode, Direction, Filter, Shuffle
         item(key = "review_controls") {
             Column(
                 modifier = Modifier
@@ -213,39 +262,73 @@ fun ReviewScreen(
                         style = MaterialTheme.typography.headlineMedium,
                         color = colors.ink
                     )
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = if (shuffled) colors.tint else colors.card,
+                        border = BorderStroke(1.dp, if (shuffled) colors.accent else colors.line),
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .testTag("review_shuffle_toggle")
+                            .clickable {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                shuffled = !shuffled
+                                shuffleSeed++
+                            }
                     ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Icon(
+                                imageVector = KokoroIcons.Shuffle,
+                                contentDescription = t("shuffle"),
+                                tint = if (shuffled) colors.accent else colors.soft,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = "${activeQueue.size} ${t("remaining")}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (shuffled) colors.accent else colors.ink
+                            )
+                        }
+                    }
+                }
+
+                // Queue filter chips (All due / Difficult / Recent mistakes)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ReviewQueueFilter.entries.forEach { f ->
+                        val active = queueFilter == f
+                        val badgeCount = when (f) {
+                            ReviewQueueFilter.ALL -> null
+                            ReviewQueueFilter.DIFFICULT -> difficultWordIds.size
+                            ReviewQueueFilter.MISTAKES -> recentMistakeWordIds.size
+                        }
                         Surface(
                             shape = RoundedCornerShape(999.dp),
-                            color = if (shuffled) colors.tint else colors.card,
-                            border = BorderStroke(1.dp, if (shuffled) colors.accent else colors.line),
+                            color = if (active) colors.tint else colors.card,
+                            border = BorderStroke(1.dp, if (active) colors.accent else colors.line),
                             modifier = Modifier
                                 .heightIn(min = 48.dp)
                                 .clip(RoundedCornerShape(999.dp))
-                                .testTag("review_shuffle_toggle")
+                                .testTag("review_filter_${f.key}")
                                 .clickable {
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    shuffled = !shuffled
-                                    shuffleSeed++
+                                    queueFilter = f
+                                    retryMistakesOnly = false
                                 }
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            Box(
+                                modifier = Modifier.padding(horizontal = 13.dp),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Icon(
-                                    imageVector = KokoroIcons.Shuffle,
-                                    contentDescription = t("shuffle"),
-                                    tint = if (shuffled) colors.accent else colors.soft,
-                                    modifier = Modifier.size(16.dp)
-                                )
                                 Text(
-                                    text = "${activeQueue.size} ${t("remaining")}",
+                                    text = if (badgeCount != null) "${t(f.labelKey)} ($badgeCount)" else t(f.labelKey),
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = if (shuffled) colors.accent else colors.ink
+                                    color = if (active) colors.accent else colors.ink
                                 )
                             }
                         }
@@ -371,7 +454,6 @@ fun ReviewScreen(
                     val existingCard = uiState.srsCardsByKey[cardKey]
 
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        // 3D Flippable Flashcard in Self-Check mode, or crisp Prompt Card in Choice/Type
                         if (uiState.prefs.reviewMode == ReviewMode.SELF) {
                             val targetRotation = if (revealed) 180f else 0f
                             val rotation by animateFloatAsState(
@@ -403,13 +485,30 @@ fun ReviewScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(22.dp)
+                                        .padding(20.dp)
                                         .graphicsLayer {
                                             if (showingBack) rotationY = 180f
-                                        },
-                                    contentAlignment = Alignment.Center
+                                        }
                                 ) {
+                                    // Per-word history info trigger in top-end corner
+                                    IconButton(
+                                        onClick = { historyWord = currentWord },
+                                        modifier = Modifier
+                                            .align(Alignment.TopEnd)
+                                            .testTag("review_card_history")
+                                    ) {
+                                        Icon(
+                                            imageVector = KokoroIcons.Info,
+                                            contentDescription = t("reviewWordHistory"),
+                                            tint = colors.soft,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+
                                     Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(top = 12.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.spacedBy(14.dp)
                                     ) {
@@ -459,6 +558,14 @@ fun ReviewScreen(
                                                 color = colors.accent,
                                                 textAlign = TextAlign.Center
                                             )
+                                            currentWord.association?.forLocale(locale)?.takeIf { it.isNotBlank() }?.let { hint ->
+                                                Text(
+                                                    text = hint,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = colors.soft,
+                                                    textAlign = TextAlign.Center
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -491,13 +598,26 @@ fun ReviewScreen(
                                             )
                                         }
                                     }
-                                    if (uiState.prefs.friend != CompanionChoice.HIDE) {
-                                        ChibiSprite(
-                                            friend = uiState.prefs.friend,
-                                            mood = chibiMood,
-                                            charm = uiState.prefs.charm,
-                                            size = 68.dp
-                                        )
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        IconButton(
+                                            onClick = { historyWord = currentWord },
+                                            modifier = Modifier.testTag("review_card_history")
+                                        ) {
+                                            Icon(
+                                                imageVector = KokoroIcons.Info,
+                                                contentDescription = t("reviewWordHistory"),
+                                                tint = colors.soft,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                        }
+                                        if (uiState.prefs.friend != CompanionChoice.HIDE) {
+                                            ChibiSprite(
+                                                friend = uiState.prefs.friend,
+                                                mood = chibiMood,
+                                                charm = uiState.prefs.charm,
+                                                size = 64.dp
+                                            )
+                                        }
                                     }
                                 }
 
@@ -556,7 +676,6 @@ fun ReviewScreen(
                                         }
                                     }
                                 } else {
-                                    // Type mode
                                     OutlinedTextField(
                                         value = typedInput,
                                         onValueChange = { typedInput = it },
@@ -661,18 +780,201 @@ fun ReviewScreen(
             }
         }
 
-        // Honest experimental scheduler notice
-        item(key = "review_notice") {
-            Text(
-                text = t("srsExperimentalNote"),
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.soft,
-                textAlign = TextAlign.Center,
+        // 7-day Forecast & Retention Analytics card
+        item(key = "review_analytics") {
+            val analytics = uiState.reviewAnalytics
+            KokoroPanel(
                 modifier = Modifier
                     .fillMaxWidth()
                     .widthIn(max = 680.dp)
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-            )
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .clickable { showForecastExpanded = !showForecastExpanded },
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = t("reviewForecastTitle"),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.ink
+                    )
+                    Icon(
+                        imageVector = if (showForecastExpanded) KokoroIcons.ChevronUp else KokoroIcons.ChevronDown,
+                        contentDescription = null,
+                        tint = colors.soft,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+
+                AnimatedVisibility(visible = showForecastExpanded) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            SummaryStatPill(
+                                label = t("retentionRate"),
+                                value = if (analytics.totalReviews == 0) "—" else "${analytics.retentionPercent}%",
+                                modifier = Modifier.weight(1f)
+                            )
+                            SummaryStatPill(
+                                label = t("dueToday"),
+                                value = "${analytics.dueTodayCount}",
+                                modifier = Modifier.weight(1f)
+                            )
+                            SummaryStatPill(
+                                label = t("masteredCards"),
+                                value = "${analytics.masteredCardsCount}",
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+
+                        // 7-day bar chart
+                        val maxDue = (analytics.forecast7Days.maxOfOrNull { it.dueCount } ?: 1).coerceAtLeast(1)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(86.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.Bottom
+                        ) {
+                            analytics.forecast7Days.forEach { day ->
+                                val barFraction = (day.dueCount.toFloat() / maxDue).coerceIn(0.08f, 1f)
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Bottom
+                                ) {
+                                    Text(
+                                        text = "${day.dueCount}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (day.dayOffset == 0) colors.accent else colors.soft
+                                    )
+                                    Spacer(modifier = Modifier.height(3.dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth(0.65f)
+                                            .height((44f * barFraction).dp)
+                                            .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp))
+                                            .background(if (day.dayOffset == 0) colors.action else colors.accent.copy(alpha = 0.35f))
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = if (day.dayOffset == 0) t("todayShort") else "+${day.dayOffset}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = colors.soft,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Per-word Review History bottom sheet
+    historyWord?.let { word ->
+        val cardKey = SrsScheduler.cardKey(word.id, uiState.prefs.reviewReverse)
+        val card = uiState.srsCardsByKey[cardKey]
+        val telemetry = uiState.wordTelemetryByWordId[word.id]
+        val wordEvents = uiState.reviewEvents.filter { it.wordId == word.id }.take(8)
+        ModalBottomSheet(
+            onDismissRequest = { historyWord = null },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            containerColor = colors.card,
+            contentColor = colors.ink,
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = t("reviewWordHistory"),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = colors.ink
+                )
+                Text(
+                    text = "${word.kanji} (${word.kana}) · ${word.meaning.forLocale(locale)}",
+                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                    color = colors.accent
+                )
+                HorizontalDivider(color = colors.line)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    SummaryStatPill(
+                        label = t("srsReps"),
+                        value = "${card?.repetitions ?: 0}",
+                        modifier = Modifier.weight(1f)
+                    )
+                    SummaryStatPill(
+                        label = t("srsEase"),
+                        value = card?.let { "%.2f".format(it.easeFactor) } ?: "2.50",
+                        modifier = Modifier.weight(1f)
+                    )
+                    SummaryStatPill(
+                        label = t("srsLapses"),
+                        value = "${card?.lapses ?: 0}",
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (telemetry != null) {
+                    Text(
+                        text = "${t("avgRecallTime")}: ${"%.1f".format(telemetry.avgResponseMs / 1000.0)}s · ${t("wrongCountLabel")}: ${telemetry.wrongCount}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.soft
+                    )
+                }
+                if (wordEvents.isEmpty()) {
+                    Text(
+                        text = t("noReviewHistoryYet"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.soft
+                    )
+                } else {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        wordEvents.forEach { ev ->
+                            val (lblKey, tint) = when (ev.grade) {
+                                1 -> "again" to colors.feedbackWrong
+                                2 -> "hard" to colors.streakAmber
+                                3 -> "good" to colors.feedbackRight
+                                else -> "easy" to colors.accent
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(999.dp),
+                                color = tint.copy(alpha = 0.14f),
+                                border = BorderStroke(1.dp, tint.copy(alpha = 0.45f))
+                            ) {
+                                Text(
+                                    text = t(lblKey),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = tint,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+            }
         }
     }
 }

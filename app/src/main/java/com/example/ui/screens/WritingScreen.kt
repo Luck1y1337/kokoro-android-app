@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -56,8 +55,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.CompanionChoice
 import com.example.data.KanaStrokeMath
-import com.example.data.KanaWritingCatalog
 import com.example.data.StrokePoint
+import com.example.data.WritingCatalog
+import com.example.data.WritingCategory
 import com.example.ui.KokoroUiState
 import com.example.ui.components.ChibiMood
 import com.example.ui.components.ChibiSprite
@@ -68,9 +68,10 @@ import com.example.ui.theme.NotoSerifJpFamily
 import kotlinx.coroutines.delay
 
 /**
- * Writing Studio 2.0:
- * Guided hiragana tracing across 10 kana with animated stroke-order demo,
- * washi crosshair canvas, persisted progress + XP awards, and honest non-OCR notice.
+ * Writing Studio 2.0 (Phase 8):
+ * - Full 46 Hiragana, 46 Katakana, 20 Dakuten/Handakuten/Yoon, and 30 Starter N5 Kanji (142 total).
+ * - Guided Trace mode (stroke-order validation + persisted XP) AND Freehand practice mode.
+ * - Animated stroke-order playback, guide toggle, prev/next stepping, and honest non-OCR notice.
  */
 @Composable
 fun WritingScreen(
@@ -80,45 +81,55 @@ fun WritingScreen(
     val colors = KokoroThemeTokens.colors
     val reduceMotion = KokoroThemeTokens.reduceMotion
     val t = uiState::t
+    val locale = uiState.prefs.locale
     val haptic = LocalHapticFeedback.current
 
-    var selectedIndex by remember { mutableIntStateOf(0) }
-    val kana = KanaWritingCatalog.items[selectedIndex]
-    var completedStrokes by remember(selectedIndex) { mutableIntStateOf(0) }
-    var feedbackKey by remember(selectedIndex) { mutableStateOf<String?>(null) }
-    var feedbackOk by remember(selectedIndex) { mutableStateOf(true) }
+    var category by remember { mutableStateOf(WritingCategory.HIRAGANA) }
+    val items = remember(category) { WritingCatalog.itemsFor(category) }
+    var selectedIndex by remember(category) { mutableIntStateOf(0) }
+    val charItem = items[selectedIndex.coerceIn(0, items.lastIndex)]
+
+    var freehandMode by remember { mutableStateOf(false) }
+    var showGuides by remember { mutableStateOf(true) }
+    var completedStrokes by remember(category, selectedIndex) { mutableIntStateOf(0) }
+    var feedbackKey by remember(category, selectedIndex) { mutableStateOf<String?>(null) }
+    var feedbackOk by remember(category, selectedIndex) { mutableStateOf(true) }
     val activeDragPoints = remember { mutableStateListOf<StrokePoint>() }
+    val freehandStrokes = remember(category, selectedIndex) { mutableStateListOf<List<StrokePoint>>() }
 
-    // Stroke-order demo animation state
-    var demoPlaying by remember(selectedIndex) { mutableStateOf(false) }
-    var demoStrokeIdx by remember(selectedIndex) { mutableIntStateOf(0) }
-    var demoProgress by remember(selectedIndex) { mutableFloatStateOf(0f) }
+    var demoPlaying by remember(category, selectedIndex) { mutableStateOf(false) }
+    var demoStrokeIdx by remember(category, selectedIndex) { mutableIntStateOf(0) }
+    var demoProgress by remember(category, selectedIndex) { mutableFloatStateOf(0f) }
 
-    LaunchedEffect(demoPlaying, selectedIndex) {
+    LaunchedEffect(demoPlaying, category, selectedIndex) {
         if (!demoPlaying) return@LaunchedEffect
-        for (s in kana.guides.indices) {
+        for (s in charItem.guides.indices) {
             demoStrokeIdx = s
             if (reduceMotion) {
                 demoProgress = 1f
-                delay(550L)
+                delay(520L)
             } else {
-                val steps = 22
+                val steps = 20
                 for (i in 1..steps) {
                     demoProgress = i.toFloat() / steps
-                    delay(28L)
+                    delay(26L)
                 }
-                delay(220L)
+                delay(200L)
             }
         }
         demoPlaying = false
     }
 
-    val isDone = completedStrokes >= kana.guides.size
+    val isDone = !freehandMode && completedStrokes >= charItem.guides.size
     val chibiMood = when {
         isDone -> ChibiMood.WIN
         feedbackKey != null && !feedbackOk -> ChibiMood.THINK
-        completedStrokes > 0 -> ChibiMood.SUPPORT
+        completedStrokes > 0 || freehandStrokes.isNotEmpty() -> ChibiMood.SUPPORT
         else -> ChibiMood.HAPPY
+    }
+
+    val categoryCompletedCount = remember(items, uiState.completedWritingKana) {
+        items.count { "${it.category.name.lowercase()}_${it.glyph}" in uiState.completedWritingKana || it.romaji in uiState.completedWritingKana }
     }
 
     LazyColumn(
@@ -127,7 +138,7 @@ fun WritingScreen(
             .background(colors.paper),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item(key = "writing_header") {
             Column(
@@ -148,7 +159,7 @@ fun WritingScreen(
                             color = colors.ink
                         )
                         Text(
-                            text = "${uiState.completedWritingKana.size} / ${KanaWritingCatalog.items.size}",
+                            text = "$categoryCompletedCount / ${items.size} · ${t("writingTotalMastered")}: ${uiState.completedWritingKana.size}",
                             style = MaterialTheme.typography.labelLarge,
                             color = colors.accent
                         )
@@ -163,16 +174,56 @@ fun WritingScreen(
                     }
                 }
 
-                // 10-kana selector ribbon with persisted checkmark indicator
+                // 4 Category Tabs
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    WritingCategory.entries.forEach { cat ->
+                        val active = cat == category
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = if (active) colors.action else colors.card,
+                            border = BorderStroke(1.dp, if (active) colors.action else colors.line),
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                                .testTag("writing_cat_${cat.name.lowercase()}")
+                                .clickable {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    category = cat
+                                    selectedIndex = 0
+                                    activeDragPoints.clear()
+                                    freehandStrokes.clear()
+                                }
+                        ) {
+                            Box(
+                                modifier = Modifier.padding(horizontal = 14.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "${t(cat.key)} (${WritingCatalog.itemsFor(cat).size})",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (active) Color.White else colors.ink
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Character selector ribbon
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    KanaWritingCatalog.items.forEachIndexed { idx, item ->
+                    items.forEachIndexed { idx, item ->
                         val active = idx == selectedIndex
-                        val persistedDone = item.romaji in uiState.completedWritingKana
+                        val persistedDone = "${item.category.name.lowercase()}_${item.glyph}" in uiState.completedWritingKana ||
+                            (item.category == WritingCategory.HIRAGANA && item.romaji in uiState.completedWritingKana)
                         Surface(
                             shape = RoundedCornerShape(16.dp),
                             color = when {
@@ -196,6 +247,7 @@ fun WritingScreen(
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     selectedIndex = idx
                                     activeDragPoints.clear()
+                                    freehandStrokes.clear()
                                 }
                         ) {
                             Column(
@@ -212,7 +264,8 @@ fun WritingScreen(
                                 Text(
                                     text = item.romaji,
                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                    color = if (active) Color.White.copy(alpha = 0.9f) else colors.soft
+                                    color = if (active) Color.White.copy(alpha = 0.9f) else colors.soft,
+                                    maxLines = 1
                                 )
                             }
                         }
@@ -221,7 +274,7 @@ fun WritingScreen(
             }
         }
 
-        item(key = "writing_canvas") {
+        item(key = "writing_canvas_panel") {
             KokoroPanel(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -232,23 +285,69 @@ fun WritingScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "${charItem.glyph} · ${charItem.romaji}",
+                            fontFamily = NotoSerifJpFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 22.sp,
+                            color = colors.ink
+                        )
+                        val meaning = charItem.meaning(locale)
+                        val sub = listOf(meaning, charItem.readingHint).filter { it.isNotBlank() }.joinToString(" · ")
+                        if (sub.isNotBlank()) {
+                            Text(
+                                text = sub,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.soft
+                            )
+                        }
+                    }
                     Text(
-                        text = "${kana.glyph} · ${kana.romaji}",
-                        fontFamily = NotoSerifJpFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 22.sp,
-                        color = colors.ink
-                    )
-                    Text(
-                        text = "${completedStrokes.coerceAtMost(kana.guides.size)} / ${kana.guides.size}",
+                        text = if (freehandMode) "${freehandStrokes.size}" else "${completedStrokes.coerceAtMost(charItem.guides.size)} / ${charItem.guides.size}",
                         style = MaterialTheme.typography.labelLarge,
                         color = if (isDone) colors.feedbackRight else colors.accent
                     )
                 }
 
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Mode toggles: Trace vs Freehand + Show Guides
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    WritingModePill(
+                        label = t("writingModeTrace"),
+                        selected = !freehandMode,
+                        tag = "writing_mode_trace",
+                        onClick = {
+                            freehandMode = false
+                            freehandStrokes.clear()
+                        }
+                    )
+                    WritingModePill(
+                        label = t("writingModeFreehand"),
+                        selected = freehandMode,
+                        tag = "writing_mode_freehand",
+                        onClick = {
+                            freehandMode = true
+                            completedStrokes = 0
+                            feedbackKey = null
+                        }
+                    )
+                    WritingModePill(
+                        label = t("writingToggleGuides"),
+                        selected = showGuides,
+                        tag = "writing_toggle_guides",
+                        onClick = { showGuides = !showGuides }
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Washi tracing canvas
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -256,8 +355,9 @@ fun WritingScreen(
                         .clip(RoundedCornerShape(22.dp))
                         .background(colors.paperSubtle)
                         .testTag("writing_canvas")
-                        .pointerInput(selectedIndex, completedStrokes, demoPlaying) {
-                            if (demoPlaying || completedStrokes >= kana.guides.size) return@pointerInput
+                        .pointerInput(category, selectedIndex, completedStrokes, demoPlaying, freehandMode) {
+                            if (demoPlaying) return@pointerInput
+                            if (!freehandMode && completedStrokes >= charItem.guides.size) return@pointerInput
                             detectDragGestures(
                                 onDragStart = { offset ->
                                     activeDragPoints.clear()
@@ -277,21 +377,33 @@ fun WritingScreen(
                                     )
                                 },
                                 onDragEnd = {
-                                    val guide = kana.guides.getOrNull(completedStrokes)
-                                    if (guide != null && KanaStrokeMath.follows(activeDragPoints.toList(), guide)) {
-                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        completedStrokes++
-                                        if (completedStrokes >= kana.guides.size) {
-                                            feedbackKey = "writingComplete"
-                                            feedbackOk = true
-                                            onCompleteKana(kana.romaji)
-                                        } else {
-                                            feedbackKey = "writingSuccess"
-                                            feedbackOk = true
+                                    val drawn = activeDragPoints.toList()
+                                    if (freehandMode) {
+                                        if (drawn.size >= 2) {
+                                            freehandStrokes.add(drawn)
                                         }
                                     } else {
-                                        feedbackKey = "writingRetry"
-                                        feedbackOk = false
+                                        val guide = charItem.guides.getOrNull(completedStrokes)
+                                        if (guide != null && KanaStrokeMath.follows(drawn, guide)) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            completedStrokes++
+                                            if (completedStrokes >= charItem.guides.size) {
+                                                feedbackKey = "writingComplete"
+                                                feedbackOk = true
+                                                val key = if (charItem.category == WritingCategory.HIRAGANA) {
+                                                    charItem.romaji
+                                                } else {
+                                                    "${charItem.category.name.lowercase()}_${charItem.glyph}"
+                                                }
+                                                onCompleteKana(key)
+                                            } else {
+                                                feedbackKey = "writingSuccess"
+                                                feedbackOk = true
+                                            }
+                                        } else {
+                                            feedbackKey = "writingRetry"
+                                            feedbackOk = false
+                                        }
                                     }
                                     activeDragPoints.clear()
                                 }
@@ -308,41 +420,65 @@ fun WritingScreen(
                         val h = size.height
                         fun toOffset(pt: StrokePoint) = Offset(pt.x / 100f * w, pt.y / 100f * h)
 
-                        // Washi calligraphy crosshairs
                         val dash = PathEffect.dashPathEffect(floatArrayOf(12f, 12f))
                         drawLine(guideLineColor, Offset(w / 2f, 0f), Offset(w / 2f, h), strokeWidth = 1.5.dp.toPx(), pathEffect = dash)
                         drawLine(guideLineColor, Offset(0f, h / 2f), Offset(w, h / 2f), strokeWidth = 1.5.dp.toPx(), pathEffect = dash)
 
-                        // Faint ghost guides for all strokes
-                        kana.guides.forEachIndexed { idx, pts ->
-                            if (pts.size < 2) return@forEachIndexed
-                            val path = Path().apply {
-                                val first = toOffset(pts.first())
-                                moveTo(first.x, first.y)
-                                pts.drop(1).forEach { p ->
-                                    val o = toOffset(p)
-                                    lineTo(o.x, o.y)
+                        if (showGuides || demoPlaying || !freehandMode) {
+                            charItem.guides.forEachIndexed { idx, pts ->
+                                if (pts.size < 2) return@forEachIndexed
+                                val drawThis = when {
+                                    !freehandMode && idx < completedStrokes -> true
+                                    showGuides -> true
+                                    else -> false
                                 }
-                            }
-                            val strokeColor = when {
-                                idx < completedStrokes -> doneStrokeColor
-                                idx == completedStrokes && !demoPlaying -> nextStrokeColor.copy(alpha = 0.28f)
-                                else -> guideLineColor.copy(alpha = 0.7f)
-                            }
-                            drawPath(
-                                path = path,
-                                color = strokeColor,
-                                style = Stroke(
-                                    width = if (idx < completedStrokes) 12.dp.toPx() else 10.dp.toPx(),
-                                    cap = StrokeCap.Round,
-                                    join = StrokeJoin.Round
+                                if (!drawThis) return@forEachIndexed
+                                val path = Path().apply {
+                                    val first = toOffset(pts.first())
+                                    moveTo(first.x, first.y)
+                                    pts.drop(1).forEach { p ->
+                                        val o = toOffset(p)
+                                        lineTo(o.x, o.y)
+                                    }
+                                }
+                                val strokeColor = when {
+                                    !freehandMode && idx < completedStrokes -> doneStrokeColor
+                                    !freehandMode && idx == completedStrokes && !demoPlaying -> nextStrokeColor.copy(alpha = 0.28f)
+                                    else -> guideLineColor.copy(alpha = 0.65f)
+                                }
+                                drawPath(
+                                    path = path,
+                                    color = strokeColor,
+                                    style = Stroke(
+                                        width = if (!freehandMode && idx < completedStrokes) 12.dp.toPx() else 10.dp.toPx(),
+                                        cap = StrokeCap.Round,
+                                        join = StrokeJoin.Round
+                                    )
                                 )
-                            )
+                            }
                         }
 
-                        // Animated stroke-order demo overlay
+                        if (freehandMode) {
+                            freehandStrokes.forEach { stroke ->
+                                if (stroke.size < 2) return@forEach
+                                val path = Path().apply {
+                                    val f = toOffset(stroke.first())
+                                    moveTo(f.x, f.y)
+                                    stroke.drop(1).forEach { p ->
+                                        val o = toOffset(p)
+                                        lineTo(o.x, o.y)
+                                    }
+                                }
+                                drawPath(
+                                    path = path,
+                                    color = doneStrokeColor,
+                                    style = Stroke(width = 11.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+                                )
+                            }
+                        }
+
                         if (demoPlaying) {
-                            kana.guides.forEachIndexed { idx, pts ->
+                            charItem.guides.forEachIndexed { idx, pts ->
                                 if (idx > demoStrokeIdx || pts.size < 2) return@forEachIndexed
                                 val limit = if (idx < demoStrokeIdx) pts.size
                                 else (pts.size * demoProgress).toInt().coerceIn(2, pts.size)
@@ -361,14 +497,12 @@ fun WritingScreen(
                                     style = Stroke(width = 11.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
                                 )
                             }
-                        } else if (completedStrokes < kana.guides.size) {
-                            // Starting target dot for next stroke
-                            val startPt = toOffset(kana.guides[completedStrokes].first())
+                        } else if (!freehandMode && completedStrokes < charItem.guides.size && showGuides) {
+                            val startPt = toOffset(charItem.guides[completedStrokes].first())
                             drawCircle(color = nextStrokeColor.copy(alpha = 0.25f), radius = 16.dp.toPx(), center = startPt)
                             drawCircle(color = nextStrokeColor, radius = 7.dp.toPx(), center = startPt)
                         }
 
-                        // Live user brush stroke
                         if (activeDragPoints.size >= 2) {
                             val userPath = Path().apply {
                                 val f = toOffset(activeDragPoints.first())
@@ -400,7 +534,7 @@ fun WritingScreen(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Surface(
                         shape = RoundedCornerShape(999.dp),
@@ -408,7 +542,7 @@ fun WritingScreen(
                         border = BorderStroke(1.dp, colors.accent.copy(alpha = 0.55f)),
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 50.dp)
+                            .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(999.dp))
                             .testTag("writing_demo_button")
                             .clickable {
@@ -419,7 +553,7 @@ fun WritingScreen(
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 12.dp)
+                            modifier = Modifier.padding(horizontal = 10.dp)
                         ) {
                             Icon(
                                 imageVector = KokoroIcons.Play,
@@ -441,7 +575,7 @@ fun WritingScreen(
                         border = BorderStroke(1.dp, colors.line),
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 50.dp)
+                            .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(999.dp))
                             .testTag("writing_clear_button")
                             .clickable {
@@ -449,13 +583,14 @@ fun WritingScreen(
                                 completedStrokes = 0
                                 feedbackKey = null
                                 activeDragPoints.clear()
+                                freehandStrokes.clear()
                                 demoPlaying = false
                             }
                     ) {
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 12.dp)
+                            modifier = Modifier.padding(horizontal = 10.dp)
                         ) {
                             Icon(
                                 imageVector = KokoroIcons.Refresh,
@@ -472,6 +607,57 @@ fun WritingScreen(
                     }
                 }
 
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Prev / Next character step buttons
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = colors.paperSubtle,
+                        border = BorderStroke(1.dp, colors.line),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .testTag("writing_prev_char")
+                            .clickable(enabled = selectedIndex > 0) {
+                                selectedIndex = (selectedIndex - 1).coerceAtLeast(0)
+                            }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = t("prev"),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (selectedIndex > 0) colors.ink else colors.soft
+                            )
+                        }
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = colors.paperSubtle,
+                        border = BorderStroke(1.dp, colors.line),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .testTag("writing_next_char")
+                            .clickable(enabled = selectedIndex < items.lastIndex) {
+                                selectedIndex = (selectedIndex + 1).coerceAtMost(items.lastIndex)
+                            }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = t("next"),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (selectedIndex < items.lastIndex) colors.ink else colors.soft
+                            )
+                        }
+                    }
+                }
+
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
                     text = t("writingNote"),
@@ -479,6 +665,37 @@ fun WritingScreen(
                     color = colors.soft
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun WritingModePill(
+    label: String,
+    selected: Boolean,
+    tag: String,
+    onClick: () -> Unit
+) {
+    val colors = KokoroThemeTokens.colors
+    Surface(
+        shape = RoundedCornerShape(999.dp),
+        color = if (selected) colors.tint else colors.paperSubtle,
+        border = BorderStroke(1.dp, if (selected) colors.accent else colors.line),
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(999.dp))
+            .testTag(tag)
+            .clickable(onClick = onClick)
+    ) {
+        Box(
+            modifier = Modifier.padding(horizontal = 14.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = if (selected) colors.accent else colors.ink
+            )
         }
     }
 }

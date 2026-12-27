@@ -77,7 +77,11 @@ data class UserPrefs(
     val reviewReverse: Boolean = false,
     val reviewMode: ReviewMode = ReviewMode.CHOICE,
     val currentLessonSlug: String = "introductions",
-    val hasLaunchedBefore: Boolean = false
+    val hasLaunchedBefore: Boolean = false,
+    val reminderEnabled: Boolean = false,
+    val reminderHour: Int = 20,
+    val reminderMinute: Int = 0,
+    val studyBatchSize: Int = 6
 )
 
 private val Context.kokoroPrefsDataStore: DataStore<Preferences> by preferencesDataStore(name = "kokoro_prefs")
@@ -100,49 +104,40 @@ class PrefsRepository(private val context: Context) {
         val REVIEW_MODE = stringPreferencesKey("review_mode")
         val CURRENT_LESSON_SLUG = stringPreferencesKey("current_lesson_slug")
         val HAS_LAUNCHED_BEFORE = booleanPreferencesKey("has_launched_before")
+        val REMINDER_ENABLED = booleanPreferencesKey("reminder_enabled")
+        val REMINDER_HOUR = intPreferencesKey("reminder_hour")
+        val REMINDER_MINUTE = intPreferencesKey("reminder_minute")
+        val STUDY_BATCH_SIZE = intPreferencesKey("study_batch_size")
     }
 
-    val prefs: Flow<UserPrefs> = context.kokoroPrefsDataStore.data.map { p ->
-        UserPrefs(
-            locale = KokoroLocale.fromCode(p[Keys.LANG] ?: KokoroLocale.RU.code),
-            dark = p[Keys.DARK] ?: false,
-            accent = KokoroAccent.fromKey(p[Keys.ACCENT] ?: KokoroAccent.RED.key),
-            friend = CompanionChoice.fromKey(p[Keys.FRIEND] ?: CompanionChoice.SAKURA.key),
-            charm = CompanionCharm.fromKey(p[Keys.CHARM] ?: CompanionCharm.PLAIN.key),
-            showFurigana = p[Keys.SHOW_FURIGANA] ?: true,
-            showRomaji = p[Keys.SHOW_ROMAJI] ?: true,
-            kanaOnly = p[Keys.KANA_ONLY] ?: false,
-            reduceMotion = p[Keys.REDUCE_MOTION] ?: false,
-            dailyTarget = (p[Keys.DAILY_TARGET] ?: 8).coerceIn(1, 50),
-            dailyNewLimit = (p[Keys.DAILY_NEW_LIMIT] ?: 10).coerceIn(1, 50),
-            dailyReviewLimit = (p[Keys.DAILY_REVIEW_LIMIT] ?: 40).coerceIn(5, 150),
-            reviewReverse = p[Keys.REVIEW_REVERSE] ?: false,
-            reviewMode = ReviewMode.fromKey(p[Keys.REVIEW_MODE] ?: ReviewMode.CHOICE.key),
-            currentLessonSlug = p[Keys.CURRENT_LESSON_SLUG] ?: "introductions",
-            hasLaunchedBefore = p[Keys.HAS_LAUNCHED_BEFORE] ?: false
-        )
-    }
+    private fun readPrefs(p: Preferences): UserPrefs = UserPrefs(
+        locale = KokoroLocale.fromCode(p[Keys.LANG] ?: KokoroLocale.RU.code),
+        dark = p[Keys.DARK] ?: false,
+        accent = KokoroAccent.fromKey(p[Keys.ACCENT] ?: KokoroAccent.RED.key),
+        friend = CompanionChoice.fromKey(p[Keys.FRIEND] ?: CompanionChoice.SAKURA.key),
+        charm = CompanionCharm.fromKey(p[Keys.CHARM] ?: CompanionCharm.PLAIN.key),
+        showFurigana = p[Keys.SHOW_FURIGANA] ?: true,
+        showRomaji = p[Keys.SHOW_ROMAJI] ?: true,
+        kanaOnly = p[Keys.KANA_ONLY] ?: false,
+        reduceMotion = p[Keys.REDUCE_MOTION] ?: false,
+        dailyTarget = (p[Keys.DAILY_TARGET] ?: 8).coerceIn(1, 50),
+        dailyNewLimit = (p[Keys.DAILY_NEW_LIMIT] ?: 10).coerceIn(1, 50),
+        dailyReviewLimit = (p[Keys.DAILY_REVIEW_LIMIT] ?: 40).coerceIn(5, 150),
+        reviewReverse = p[Keys.REVIEW_REVERSE] ?: false,
+        reviewMode = ReviewMode.fromKey(p[Keys.REVIEW_MODE] ?: ReviewMode.CHOICE.key),
+        currentLessonSlug = p[Keys.CURRENT_LESSON_SLUG] ?: "introductions",
+        hasLaunchedBefore = p[Keys.HAS_LAUNCHED_BEFORE] ?: false,
+        reminderEnabled = p[Keys.REMINDER_ENABLED] ?: false,
+        reminderHour = (p[Keys.REMINDER_HOUR] ?: 20).coerceIn(0, 23),
+        reminderMinute = (p[Keys.REMINDER_MINUTE] ?: 0).coerceIn(0, 59),
+        studyBatchSize = (p[Keys.STUDY_BATCH_SIZE] ?: 6).coerceIn(5, 10)
+    )
+
+    val prefs: Flow<UserPrefs> = context.kokoroPrefsDataStore.data.map(::readPrefs)
 
     suspend fun update(transform: (UserPrefs) -> UserPrefs) {
         context.kokoroPrefsDataStore.edit { mutable ->
-            val current = UserPrefs(
-                locale = KokoroLocale.fromCode(mutable[Keys.LANG] ?: KokoroLocale.RU.code),
-                dark = mutable[Keys.DARK] ?: false,
-                accent = KokoroAccent.fromKey(mutable[Keys.ACCENT] ?: KokoroAccent.RED.key),
-                friend = CompanionChoice.fromKey(mutable[Keys.FRIEND] ?: CompanionChoice.SAKURA.key),
-                charm = CompanionCharm.fromKey(mutable[Keys.CHARM] ?: CompanionCharm.PLAIN.key),
-                showFurigana = mutable[Keys.SHOW_FURIGANA] ?: true,
-                showRomaji = mutable[Keys.SHOW_ROMAJI] ?: true,
-                kanaOnly = mutable[Keys.KANA_ONLY] ?: false,
-                reduceMotion = mutable[Keys.REDUCE_MOTION] ?: false,
-                dailyTarget = (mutable[Keys.DAILY_TARGET] ?: 8).coerceIn(1, 50),
-                dailyNewLimit = (mutable[Keys.DAILY_NEW_LIMIT] ?: 10).coerceIn(1, 50),
-                dailyReviewLimit = (mutable[Keys.DAILY_REVIEW_LIMIT] ?: 40).coerceIn(5, 150),
-                reviewReverse = mutable[Keys.REVIEW_REVERSE] ?: false,
-                reviewMode = ReviewMode.fromKey(mutable[Keys.REVIEW_MODE] ?: ReviewMode.CHOICE.key),
-                currentLessonSlug = mutable[Keys.CURRENT_LESSON_SLUG] ?: "introductions",
-                hasLaunchedBefore = mutable[Keys.HAS_LAUNCHED_BEFORE] ?: false
-            )
+            val current = readPrefs(mutable)
             val next = transform(current)
             mutable[Keys.LANG] = next.locale.code
             mutable[Keys.DARK] = next.dark
@@ -160,6 +155,10 @@ class PrefsRepository(private val context: Context) {
             mutable[Keys.REVIEW_MODE] = next.reviewMode.key
             mutable[Keys.CURRENT_LESSON_SLUG] = next.currentLessonSlug
             mutable[Keys.HAS_LAUNCHED_BEFORE] = next.hasLaunchedBefore
+            mutable[Keys.REMINDER_ENABLED] = next.reminderEnabled
+            mutable[Keys.REMINDER_HOUR] = next.reminderHour
+            mutable[Keys.REMINDER_MINUTE] = next.reminderMinute
+            mutable[Keys.STUDY_BATCH_SIZE] = next.studyBatchSize
         }
     }
 }

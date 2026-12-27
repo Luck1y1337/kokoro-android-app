@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.kokoro.jpn5kx"
     minSdk = 24
     targetSdk = 37
-    versionCode = 2
-    versionName = "4.6"
+    versionCode = 3
+    versionName = "4.7"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

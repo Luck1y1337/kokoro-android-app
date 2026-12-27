@@ -396,6 +396,7 @@ fun RewardToastOverlay(
     xpGained: Int?,
     achievement: KokoroAchievement?,
     t: (String) -> String,
+    onDismiss: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val visible = (xpGained != null && xpGained > 0) || achievement != null
@@ -404,15 +405,19 @@ fun RewardToastOverlay(
 
     AnimatedVisibility(
         visible = visible,
-        enter = if (reduceMotion) fadeIn(tween(1)) else fadeIn(tween(200)) + slideInVertically { -it / 2 },
-        exit = if (reduceMotion) fadeOut(tween(1)) else fadeOut(tween(200)) + slideOutVertically { -it / 2 },
+        enter = if (reduceMotion) fadeIn(tween(1)) else fadeIn(tween(200)) + slideInVertically { it / 2 },
+        exit = if (reduceMotion) fadeOut(tween(1)) else fadeOut(tween(180)) + slideOutVertically { it / 2 },
         modifier = modifier
     ) {
         Surface(
             shape = RoundedCornerShape(999.dp),
             color = colors.night,
-            border = BorderStroke(1.dp, colors.xpGold.copy(alpha = 0.6f)),
-            shadowElevation = 6.dp
+            border = BorderStroke(1.dp, colors.xpGold.copy(alpha = 0.65f)),
+            shadowElevation = 6.dp,
+            modifier = Modifier
+                .clip(RoundedCornerShape(999.dp))
+                .testTag("reward_toast_pill")
+                .clickable(onClick = onDismiss)
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
@@ -429,7 +434,9 @@ fun RewardToastOverlay(
                     Text(
                         text = t(achievement.titleKey),
                         style = MaterialTheme.typography.labelLarge,
-                        color = Color.White
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
                 if (xpGained != null && xpGained > 0) {

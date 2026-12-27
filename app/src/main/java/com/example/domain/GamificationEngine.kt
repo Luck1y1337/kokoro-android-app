@@ -35,6 +35,7 @@ enum class KokoroAchievement(
     STREAK_30("streak_30", "achStreak30", "achStreak30Desc", "月", 120),
     FIRST_REVIEW("first_review", "achFirstReview", "achFirstReviewDesc", "葉", 20),
     FIRST_EXAM("first_exam", "achFirstExam", "achFirstExamDesc", "印", 40),
+    GRAMMAR_10("grammar_10", "achGrammar10", "achGrammar10Desc", "文", 50),
     ALL_LESSONS("all_lessons", "achAllLessons", "achAllLessonsDesc", "富士", 150);
 
     companion object {
@@ -78,6 +79,7 @@ object GamificationEngine {
     const val XP_DAILY_GOAL = 15
     const val XP_EXAM_COMPLETE = 40
     const val XP_WRITING_KANA = 15
+    const val XP_GRAMMAR_DRILL = 10
 
     // Deterministic anti-farming ledger keys
     fun questionKey(questionId: String) = "credit:$questionId"
@@ -88,6 +90,7 @@ object GamificationEngine {
     fun dailyGoalKey(dayKey: String, goalIdx: Int) = "goal:$dayKey:$goalIdx"
     fun examDayKey(dayKey: String) = "exam:$dayKey"
     fun writingKanaKey(romaji: String) = "writing:$romaji"
+    fun grammarMasteredKey(grammarId: String) = "grammar:$grammarId"
     fun achievementBonusKey(achievementId: String) = "ach:$achievementId"
 
     private val levelThresholds = listOf(
@@ -265,7 +268,8 @@ object GamificationEngine {
         srsCards: List<SrsCardEntity>,
         reviewEvents: List<ReviewEventEntity>,
         examHistory: List<ExamHistoryEntity>,
-        streak: StreakStats
+        streak: StreakStats,
+        masteredGrammarCount: Int = 0
     ): Set<KokoroAchievement> {
         val reviewedWordIds = srsCards.map { it.wordId }.toSet()
         val completedLessons = lessons.count { l ->
@@ -280,6 +284,7 @@ object GamificationEngine {
         if (streak.bestStreak >= 30) earned.add(KokoroAchievement.STREAK_30)
         if (reviewEvents.isNotEmpty()) earned.add(KokoroAchievement.FIRST_REVIEW)
         if (examHistory.isNotEmpty()) earned.add(KokoroAchievement.FIRST_EXAM)
+        if (masteredGrammarCount >= 10) earned.add(KokoroAchievement.GRAMMAR_10)
         if (lessons.isNotEmpty() && completedLessons >= lessons.size) earned.add(KokoroAchievement.ALL_LESSONS)
         return earned
     }

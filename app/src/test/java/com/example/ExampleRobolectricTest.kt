@@ -16,7 +16,7 @@ import com.example.data.RinAudioCatalog
 import com.example.data.RinAudioPlayer
 import com.example.domain.GamificationEngine
 import com.example.domain.KokoroAchievement
-import com.example.domain.ProgressCalculator
+import com.example.i18n.KokoroLocale
 import com.example.ui.KokoroApp
 import com.example.ui.KokoroViewModel
 import kotlinx.coroutines.flow.first
@@ -40,19 +40,61 @@ class ExampleRobolectricTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun appName_andCanonicalN5Dataset_matchExactCounts() {
+    fun appName_andExpandedN5Curriculum25Lessons_preserveIdsAndExactIntegrity() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         assertEquals("KOKORO", context.getString(R.string.app_name))
 
         val course = CourseRepository(context).loadCourse()
         assertEquals("basics", course.id)
         assertEquals("N5", course.level)
-        assertEquals(10, course.lessons.size)
-        assertEquals(85, course.lessons.sumOf { it.vocabulary.size })
-        assertEquals(46, course.lessons.sumOf { it.grammar.size })
-        assertEquals(20, course.lessons.sumOf { it.exercises.size })
-        assertEquals(20, course.lessons.sumOf { it.quiz.size })
-        assertEquals(28, course.lessons.sumOf { it.checks.size })
+        assertEquals(25, course.lessons.size)
+        assertEquals(207, course.lessons.sumOf { it.vocabulary.size })
+        assertEquals(73, course.lessons.sumOf { it.grammar.size })
+
+        val totalQuestions = course.lessons.sumOf { it.exercises.size + it.quiz.size + it.checks.size }
+        assertEquals(143, totalQuestions)
+
+        // Preserve canonical Lessons 1..10 IDs & slugs from n5.json
+        val canonicalSlugs = listOf(
+            "introductions", "things", "cafe", "hours", "travel",
+            "meals", "gifts", "town", "hobbies", "location"
+        )
+        assertEquals(canonicalSlugs, course.lessons.take(10).map { it.slug })
+        assertEquals((1..25).map { "n5-%02d".format(it) }, course.lessons.map { it.id })
+
+        // Verify unique IDs, valid answer indices, non-blank RU/UZ/EN translations, and question bindings
+        val wordIds = mutableSetOf<String>()
+        val grammarIds = mutableSetOf<String>()
+        val questionIds = mutableSetOf<String>()
+        for (lesson in course.lessons) {
+            assertTrue(lesson.title.ru.isNotBlank() && lesson.title.uzLatn.isNotBlank() && lesson.title.en.isNotBlank())
+            for (w in lesson.vocabulary) {
+                assertTrue("Duplicate word id ${w.id}", wordIds.add(w.id))
+                assertTrue("Blank meaning for ${w.id}", w.meaning.ru.isNotBlank() && w.meaning.uzLatn.isNotBlank() && w.meaning.en.isNotBlank())
+            }
+            val lessonGrammarIds = lesson.grammar.map { it.id }.toSet()
+            for (g in lesson.grammar) {
+                assertTrue("Duplicate grammar id ${g.id}", grammarIds.add(g.id))
+                assertTrue("Blank grammar text for ${g.id}", g.text.ru.isNotBlank() && g.text.uzLatn.isNotBlank() && g.text.en.isNotBlank())
+            }
+            for (q in lesson.exercises + lesson.quiz + lesson.checks) {
+                assertTrue("Duplicate question id ${q.id}", questionIds.add(q.id))
+                assertTrue("Invalid answer idx in ${q.id}", q.answer in q.options.indices)
+                assertTrue("Blank prompt in ${q.id}", q.prompt.ru.isNotBlank() && q.prompt.uzLatn.isNotBlank() && q.prompt.en.isNotBlank())
+                if (q.grammarId != null) {
+                    assertTrue("Broken grammarId ${q.grammarId} in ${q.id}", q.grammarId in lessonGrammarIds)
+                }
+            }
+            // Exercises & quizzes on Lessons 1..10 have exact bound explanation/grammarId
+            if (lesson.order <= 10) {
+                for (q in lesson.exercises + lesson.quiz) {
+                    assertTrue(
+                        "Question ${q.id} in Lesson ${lesson.order} missing exact explanation/grammar binding",
+                        q.explanation != null || q.grammarId != null
+                    )
+                }
+            }
+        }
     }
 
     @Test
@@ -70,9 +112,9 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun roomMigration1To2_preservesExistingV1DataAndBackfillsGamification() = runTest {
+    fun roomMigration1To2To3_preservesExistingV1DataAndEnablesV3Tables() = runTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val dbFile = File(context.cacheDir, "kokoro_mig_test_${System.nanoTime()}.db")
+        val dbFile = File(context.cacheDir, "kokoro_mig_v1_v3_${System.nanoTime()}.db")
         if (dbFile.exists()) dbFile.delete()
 
         val now = 1_700_000_000_000L
@@ -111,9 +153,9 @@ class ExampleRobolectricTest {
             sqlite.close()
         }
 
-        // 2. Open with Room v2 + real MIGRATION_1_2 (non-destructive)
+        // 2. Open with Room v3 + real non-destructive MIGRATION_1_2 & MIGRATION_2_3
         val db = Room.databaseBuilder(context, KokoroDatabase::class.java, dbFile.absolutePath)
-            .addMigrations(KokoroDatabase.MIGRATION_1_2)
+            .addMigrations(KokoroDatabase.MIGRATION_1_2, KokoroDatabase.MIGRATION_2_3)
             .allowMainThreadQueries()
             .build()
 
@@ -127,7 +169,7 @@ class ExampleRobolectricTest {
             assertEquals(listOf("n5-01-w1"), repo.bookmarks.first().map { it.wordId })
             assertEquals(1, repo.srsCards.first().size)
 
-            // Backfill twice to verify strict idempotency (no double-awarded XP!)
+            // Backfill twice -> strictly idempotent
             repo.backfillGamificationFromExisting(now)
             val xpAfterFirst = repo.xpLedger.first().sumOf { it.xp }
             repo.backfillGamificationFromExisting(now)
@@ -137,9 +179,40 @@ class ExampleRobolectricTest {
 
             val unlockedIds = repo.unlockedAchievements.first().map { it.achievementId }.toSet()
             assertTrue(KokoroAchievement.FIRST_REVIEW.id in unlockedIds)
+
+            // Exercise all v3 tables after migration
+            repo.createPersonalDeck("Travel", "Useful phrases")
+            val decks = repo.personalDecks.first()
+            assertEquals(1, decks.size)
+            repo.addPersonalWord(decks.first().id, "駅", "えき", "eki", "Станция", "Stansiya", "Station", "Near hotel")
+            assertEquals(1, repo.personalWords.first().size)
+            repo.saveUserNote("lesson:introductions", "Practice です polite ending")
+            assertEquals(1, repo.userNotes.first().size)
+            repo.recordGrammarPractice("g-intro-1", correct = true, nowMs = now)
+            assertEquals(1, repo.grammarMastery.first().size)
+            repo.recordWordDrillResult("n5-01-w1", correct = false, responseMs = 8_000L, nowMs = now)
+            assertEquals(1, repo.wordTelemetry.first().size)
         } finally {
             db.close()
             dbFile.delete()
+        }
+    }
+
+    @Test
+    fun dailyGoalCompletion_regressionCheck_doesNotFireOnPartialProgress() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = Room.inMemoryDatabaseBuilder(context, KokoroDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        try {
+            val repo = KokoroRepository(CourseRepository(context), db.kokoroDao(), PrefsRepository(context))
+            val lesson1 = repo.getCourse().lessons.first()
+            val q1 = lesson1.exercises.first()
+            val reward = repo.recordAnswer(lesson1.id, q1.id, correct = true, dailyTarget = 5, nowMs = 1_700_000_000_000L)
+            // Only 1 of 4 daily goals met (answered a question, but no review target / lesson done / streak)
+            assertFalse("Daily goal must NOT celebrate on 1/4 partial progress", reward.dailyGoalJustCompleted)
+        } finally {
+            db.close()
         }
     }
 
@@ -153,16 +226,14 @@ class ExampleRobolectricTest {
         val course = CourseRepository(context).loadCourse()
         val lesson1 = course.lessons.first()
 
-        // Session 1: write real study data + exam draft + writing kana
         val db1 = Room.databaseBuilder(context, KokoroDatabase::class.java, dbFile.absolutePath)
-            .addMigrations(KokoroDatabase.MIGRATION_1_2)
+            .addMigrations(KokoroDatabase.MIGRATION_1_2, KokoroDatabase.MIGRATION_2_3)
             .allowMainThreadQueries()
             .build()
         val expectedXp: Int
         try {
             val repo1 = KokoroRepository(CourseRepository(context), db1.kokoroDao(), PrefsRepository(context))
             val q1 = lesson1.exercises.first()
-            // Answer same question 3 times -> anti-farming ensures XP awarded only once
             val r1 = repo1.recordAnswer(lesson1.id, q1.id, correct = true, nowMs = now)
             val r2 = repo1.recordAnswer(lesson1.id, q1.id, correct = true, nowMs = now + 1000L)
             val r3 = repo1.recordAnswer(lesson1.id, q1.id, correct = true, nowMs = now + 2000L)
@@ -171,6 +242,8 @@ class ExampleRobolectricTest {
             assertEquals(0, r3.xpGained)
 
             repo1.recordWritingKana("i", nowMs = now)
+            repo1.createPersonalDeck("My N5", "Deck")
+            repo1.saveUserNote("word:${lesson1.vocabulary.first().id}", "Key vocab")
             repo1.saveExamDraft(
                 deadlineMs = now + 600_000L,
                 currentIndex = 4,
@@ -183,15 +256,16 @@ class ExampleRobolectricTest {
             db1.close()
         }
 
-        // Session 2: cold reopen from disk
         val db2 = Room.databaseBuilder(context, KokoroDatabase::class.java, dbFile.absolutePath)
-            .addMigrations(KokoroDatabase.MIGRATION_1_2)
+            .addMigrations(KokoroDatabase.MIGRATION_1_2, KokoroDatabase.MIGRATION_2_3)
             .allowMainThreadQueries()
             .build()
         try {
             val repo2 = KokoroRepository(CourseRepository(context), db2.kokoroDao(), PrefsRepository(context))
             assertEquals(1, repo2.credits.first().size)
             assertEquals(expectedXp, repo2.xpLedger.first().sumOf { it.xp })
+            assertEquals(1, repo2.personalDecks.first().size)
+            assertEquals(1, repo2.userNotes.first().size)
             val restoredDraft = repo2.examDraft.first()
             assertNotNull(restoredDraft)
             assertEquals(4, restoredDraft!!.currentIndex)
@@ -204,7 +278,7 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun composeUi_homeNavigationCompanionAndSettingsFlowsWork() {
+    fun composeUi_allCoreAnd47FlowsWorkAcrossThemesAndLocales() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val db = Room.inMemoryDatabaseBuilder(context, KokoroDatabase::class.java)
             .allowMainThreadQueries()
@@ -227,19 +301,111 @@ class ExampleRobolectricTest {
 
             composeRule.onNodeWithTag("bottom_nav_review").performClick()
             composeRule.onNodeWithTag("review_mode_self").assertIsDisplayed()
+            composeRule.onNodeWithTag("review_filter_difficult").assertIsDisplayed()
 
             composeRule.onNodeWithTag("bottom_nav_practice").performClick()
             composeRule.onNodeWithTag("activity_option_0").assertIsDisplayed()
 
-            // 3. Open Settings from TopBar and toggle theme, accent & language
+            // 3. Open More sheet -> Grammar Studio -> Study Plan -> Collections
+            composeRule.onNodeWithTag("bottom_nav_more").performClick()
+            composeRule.onNodeWithTag("more_item_grammar").performClick()
+            composeRule.onNodeWithTag("grammar_search_input").assertIsDisplayed()
+
+            composeRule.onNodeWithTag("bottom_nav_more").performClick()
+            composeRule.onNodeWithTag("more_item_study_plan").performClick()
+            composeRule.onNodeWithTag("study_plan_mode_quick5").assertIsDisplayed()
+
+            composeRule.onNodeWithTag("bottom_nav_more").performClick()
+            composeRule.onNodeWithTag("more_item_collections").performClick()
+            composeRule.onNodeWithTag("collections_create_deck_btn").assertIsDisplayed()
+
+            // 4. Open Settings from TopBar and toggle language (UZ -> EN), accent, dark & reduce motion
             composeRule.onNodeWithTag("top_bar_settings").performClick()
+            composeRule.onNodeWithTag("lang_uz-Latn").performClick()
             composeRule.onNodeWithTag("lang_en").performClick()
             composeRule.onNodeWithTag("accent_gold").performClick()
             composeRule.onNodeWithTag("settings_dark_switch").performClick()
 
-            // 4. Return to Home and verify hero CTA renders cleanly in Dark + Gold + EN
+            // 5. Return to Home and verify hero CTA renders cleanly in Dark + Gold + EN
             composeRule.onNodeWithTag("bottom_nav_home").performClick()
             composeRule.onNodeWithTag("home_continue_cta").assertIsDisplayed()
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "w360dp-h800dp-xhdpi")
+    fun composeUi_compact360dpWidthAndReducedMotion_rendersWithoutCrash() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = Room.inMemoryDatabaseBuilder(context, KokoroDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        val repo = KokoroRepository(CourseRepository(context), db.kokoroDao(), PrefsRepository(context))
+        val vm = KokoroViewModel(repo, audioPlayer = null)
+        vm.setLocale(KokoroLocale.RU)
+        vm.toggleReduceMotion()
+
+        try {
+            composeRule.setContent {
+                KokoroApp(viewModel = vm)
+            }
+            composeRule.onNodeWithTag("home_continue_cta").assertIsDisplayed()
+            composeRule.onNodeWithTag("bottom_nav_courses").performClick()
+            composeRule.onNodeWithTag("lesson_station_introductions").assertIsDisplayed()
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "w430dp-h932dp-xxhdpi")
+    fun composeUi_large430dpWidth_rendersCleanly() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = Room.inMemoryDatabaseBuilder(context, KokoroDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        val repo = KokoroRepository(CourseRepository(context), db.kokoroDao(), PrefsRepository(context))
+        val vm = KokoroViewModel(repo, audioPlayer = null)
+
+        try {
+            composeRule.setContent {
+                KokoroApp(viewModel = vm)
+            }
+            composeRule.onNodeWithTag("home_continue_cta").assertIsDisplayed()
+            composeRule.onNodeWithTag("bottom_nav_more").performClick()
+            composeRule.onNodeWithTag("more_item_exam").performClick()
+            composeRule.onNodeWithTag("exam_start_button").assertIsDisplayed()
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "w390dp-h844dp-xxhdpi")
+    fun composeUi_390dpWithLargeFontScale130Percent_rendersWithoutOverlapCrash() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = Room.inMemoryDatabaseBuilder(context, KokoroDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        val repo = KokoroRepository(CourseRepository(context), db.kokoroDao(), PrefsRepository(context))
+        val vm = KokoroViewModel(repo, audioPlayer = null)
+
+        try {
+            composeRule.setContent {
+                val baseDensity = androidx.compose.ui.platform.LocalDensity.current
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(
+                        density = baseDensity.density,
+                        fontScale = 1.3f
+                    )
+                ) {
+                    KokoroApp(viewModel = vm)
+                }
+            }
+            composeRule.onNodeWithTag("home_continue_cta").assertIsDisplayed()
+            composeRule.onNodeWithTag("bottom_nav_review").performClick()
+            composeRule.onNodeWithTag("review_mode_self").assertIsDisplayed()
         } finally {
             db.close()
         }

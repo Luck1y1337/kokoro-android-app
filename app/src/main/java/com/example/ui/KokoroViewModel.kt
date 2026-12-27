@@ -1,5 +1,6 @@
 package com.example.ui
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -10,32 +11,43 @@ import com.example.data.CompanionChoice
 import com.example.data.CourseData
 import com.example.data.ExamCatalog
 import com.example.data.ExamHistoryEntity
+import com.example.data.GrammarMasteryEntity
 import com.example.data.KokoroRepository
 import com.example.data.Lesson
 import com.example.data.MutationReward
+import com.example.data.PersonalDeckEntity
+import com.example.data.PersonalWordEntity
 import com.example.data.QuestionCreditEntity
 import com.example.data.ReviewEventEntity
 import com.example.data.ReviewMode
 import com.example.data.RinAudioPlayer
 import com.example.data.SrsCardEntity
+import com.example.data.StudyReminderScheduler
 import com.example.data.UnlockedAchievementEntity
+import com.example.data.UserNoteEntity
 import com.example.data.UserPrefs
 import com.example.data.VocabWord
+import com.example.data.WordTelemetryEntity
 import com.example.data.XpLedgerEntity
+import com.example.domain.CollectionsSerializer
 import com.example.domain.CompanionDialogueEngine
 import com.example.domain.CompanionTrigger
 import com.example.domain.DayAtmosphere
+import com.example.domain.DifficultWordsEngine
 import com.example.domain.GamificationEngine
 import com.example.domain.KokoroAchievement
 import com.example.domain.LessonStats
 import com.example.domain.LevelInfo
 import com.example.domain.ProgressCalculator
+import com.example.domain.ReviewAnalytics
+import com.example.domain.ReviewAnalyticsSnapshot
 import com.example.domain.SrsScheduler
 import com.example.domain.StreakStats
 import com.example.i18n.KokoroLocale
 import com.example.i18n.KokoroStrings
 import com.example.ui.components.ChibiMood
 import com.example.ui.theme.KokoroAccent
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -48,6 +60,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class ExamAttemptState(
+    val setId: String = "mock-1",
     val deadlineMs: Long,
     val index: Int = 0,
     val answers: List<Int> = List(ExamCatalog.questions.size) { -1 },
@@ -76,6 +89,11 @@ data class KokoroUiState(
     val xpLedger: List<XpLedgerEntity> = emptyList(),
     val unlockedAchievements: List<UnlockedAchievementEntity> = emptyList(),
     val examHistory: List<ExamHistoryEntity> = emptyList(),
+    val wordTelemetryByWordId: Map<String, WordTelemetryEntity> = emptyMap(),
+    val grammarMasteryById: Map<String, GrammarMasteryEntity> = emptyMap(),
+    val personalDecks: List<PersonalDeckEntity> = emptyList(),
+    val personalWords: List<PersonalWordEntity> = emptyList(),
+    val userNotesByKey: Map<String, UserNoteEntity> = emptyMap(),
     val atmosphere: DayAtmosphere = DayAtmosphere.current(),
     val companionState: CompanionInteractionState = CompanionInteractionState(),
     val isLoaded: Boolean = false
@@ -109,6 +127,23 @@ data class KokoroUiState(
             .filter { it.startsWith("writing:") }
             .map { it.removePrefix("writing:") }
             .toSet()
+
+    val masteredGrammarCount: Int
+        get() = grammarMasteryById.values.count { it.mastered }
+
+    val difficultWords: List<Pair<VocabWord, Double>>
+        get() = DifficultWordsEngine.difficultWords(
+            allWords = allWords,
+            telemetryByWordId = wordTelemetryByWordId,
+            srsCards = srsCardsByKey.values,
+            reviewEvents = reviewEvents
+        )
+
+    val reviewAnalytics: ReviewAnalyticsSnapshot
+        get() = ReviewAnalytics.compute(
+            cards = srsCardsByKey.values,
+            events = reviewEvents
+        )
 
     val companionBubbleText: String
         get() = CompanionDialogueEngine.pick(
@@ -162,6 +197,16 @@ class KokoroViewModel(
         Triple(xp, achs, exams)
     }
 
+    private val knowledgeFlow = combine(
+        repository.wordTelemetry,
+        repository.grammarMastery,
+        repository.personalDecks,
+        repository.personalWords,
+        repository.userNotes
+    ) { telemetry, grammar, decks, words, notes ->
+        KnowledgeSlice(telemetry, grammar, decks, words, notes)
+    }
+
     private val liveFlow = combine(_atmosphere, _companionState) { atmo, comp ->
         atmo to comp
     }
@@ -170,8 +215,9 @@ class KokoroViewModel(
         baseFlow,
         studyFlow,
         gamificationFlow,
+        knowledgeFlow,
         liveFlow
-    ) { base, study, gami, live ->
+    ) { base, study, gami, know, live ->
         val (prefs, credits, attempts) = base
         val (bookmarks, cards, events) = study
         val (xp, achs, exams) = gami
@@ -188,6 +234,11 @@ class KokoroViewModel(
             xpLedger = xp,
             unlockedAchievements = achs,
             examHistory = exams,
+            wordTelemetryByWordId = know.telemetry.associateBy { it.wordId },
+            grammarMasteryById = know.grammar.associateBy { it.grammarId },
+            personalDecks = know.decks,
+            personalWords = know.words,
+            userNotesByKey = know.notes.associateBy { it.targetKey },
             atmosphere = atmo,
             companionState = comp,
             isLoaded = true
@@ -205,6 +256,16 @@ class KokoroViewModel(
     val examAttempt: StateFlow<ExamAttemptState?> = _examAttempt.asStateFlow()
 
     private var tapCounter = 0
+    private var consecutiveWrongCount = 0
+    private var toastJob: Job? = null
+
+    private data class KnowledgeSlice(
+        val telemetry: List<WordTelemetryEntity>,
+        val grammar: List<GrammarMasteryEntity>,
+        val decks: List<PersonalDeckEntity>,
+        val words: List<PersonalWordEntity>,
+        val notes: List<UserNoteEntity>
+    )
 
     init {
         viewModelScope.launch {
@@ -212,16 +273,19 @@ class KokoroViewModel(
             val prefs = repository.prefs.first()
             val draft = repository.examDraft.first()
             if (draft != null && !draft.submitted && draft.deadlineMs > System.currentTimeMillis()) {
-                val parsedAnswers = draft.answersCsv
+                val (setId, csvBody) = parseDraftCsv(draft.answersCsv)
+                val examSet = ExamCatalog.setById(setId)
+                val parsedAnswers = csvBody
                     .split(",")
                     .mapNotNull { it.trim().toIntOrNull() }
                     .let { list ->
-                        if (list.size == ExamCatalog.questions.size) list
-                        else List(ExamCatalog.questions.size) { i -> list.getOrElse(i) { -1 } }
+                        if (list.size == examSet.questions.size) list
+                        else List(examSet.questions.size) { i -> list.getOrElse(i) { -1 } }
                     }
                 _examAttempt.value = ExamAttemptState(
+                    setId = examSet.id,
                     deadlineMs = draft.deadlineMs,
-                    index = draft.currentIndex.coerceIn(0, ExamCatalog.questions.size),
+                    index = draft.currentIndex.coerceIn(0, examSet.questions.size),
                     answers = parsedAnswers,
                     submitted = false,
                     restoredFromDisk = true
@@ -242,6 +306,20 @@ class KokoroViewModel(
                 repository.updatePrefs { it.copy(hasLaunchedBefore = true) }
             }
         }
+    }
+
+    private fun encodeDraftCsv(setId: String, answers: List<Int>): String =
+        if (setId == "mock-1") answers.joinToString(",")
+        else "set:$setId|${answers.joinToString(",")}"
+
+    private fun parseDraftCsv(raw: String): Pair<String, String> {
+        if (raw.startsWith("set:") && raw.contains("|")) {
+            val sep = raw.indexOf('|')
+            val setId = raw.substring(4, sep).ifBlank { "mock-1" }
+            val body = raw.substring(sep + 1)
+            return setId to body
+        }
+        return "mock-1" to raw
     }
 
     fun refreshAtmosphere() {
@@ -278,6 +356,13 @@ class KokoroViewModel(
         }
     }
 
+    fun dismissRewardToast() {
+        toastJob?.cancel()
+        _companionState.update {
+            it.copy(rewardXpBanner = null, rewardAchievement = null)
+        }
+    }
+
     private fun handleMutationReward(reward: MutationReward, fallbackTrigger: CompanionTrigger? = null) {
         when {
             reward.newlyUnlockedAchievements.isNotEmpty() -> {
@@ -305,14 +390,15 @@ class KokoroViewModel(
 
     private fun showRewardBanner(xp: Int, achievement: KokoroAchievement?) {
         if (xp <= 0 && achievement == null) return
+        toastJob?.cancel()
         _companionState.update {
             it.copy(
                 rewardXpBanner = xp.takeIf { v -> v > 0 },
                 rewardAchievement = achievement
             )
         }
-        viewModelScope.launch {
-            delay(3_200L)
+        toastJob = viewModelScope.launch {
+            delay(2_800L)
             _companionState.update {
                 it.copy(rewardXpBanner = null, rewardAchievement = null)
             }
@@ -335,9 +421,16 @@ class KokoroViewModel(
                 dailyTarget = dailyTarget
             )
             if (correct) {
+                consecutiveWrongCount = 0
                 handleMutationReward(reward, CompanionTrigger.ANSWER_CORRECT)
             } else {
-                triggerCompanion(CompanionTrigger.ANSWER_WRONG, ChibiMood.THINK)
+                consecutiveWrongCount++
+                val trig = if (consecutiveWrongCount >= 2) {
+                    CompanionTrigger.ANSWER_WRONG_STREAK
+                } else {
+                    CompanionTrigger.ANSWER_WRONG
+                }
+                triggerCompanion(trig, ChibiMood.THINK)
             }
         }
     }
@@ -349,7 +442,12 @@ class KokoroViewModel(
         }
     }
 
-    fun commitReview(wordId: String, score: Int, nowMs: Long = System.currentTimeMillis()) {
+    fun commitReview(
+        wordId: String,
+        score: Int,
+        responseMs: Long = 3_000L,
+        nowMs: Long = System.currentTimeMillis()
+    ) {
         val state = uiState.value
         val reverse = state.prefs.reviewReverse
         val key = SrsScheduler.cardKey(wordId, reverse)
@@ -361,6 +459,7 @@ class KokoroViewModel(
                 reverse = reverse,
                 score = score,
                 dailyTarget = state.prefs.dailyTarget,
+                responseMs = responseMs,
                 nowMs = nowMs
             )
             val trigger = if (score <= 2) CompanionTrigger.HARD_WORD_REVIEW else CompanionTrigger.ANSWER_CORRECT
@@ -368,9 +467,136 @@ class KokoroViewModel(
         }
     }
 
-    fun recordWritingKana(romaji: String) {
+    fun recordWordDrillResult(wordId: String, correct: Boolean, responseMs: Long = 2_500L) {
         viewModelScope.launch {
-            val reward = repository.recordWritingKana(romaji)
+            repository.recordWordDrillResult(wordId = wordId, correct = correct, responseMs = responseMs)
+            if (correct) {
+                consecutiveWrongCount = 0
+                triggerCompanion(CompanionTrigger.ANSWER_CORRECT, ChibiMood.SUPPORT)
+            } else {
+                consecutiveWrongCount++
+                val trig = if (consecutiveWrongCount >= 2) {
+                    CompanionTrigger.ANSWER_WRONG_STREAK
+                } else {
+                    CompanionTrigger.ANSWER_WRONG
+                }
+                triggerCompanion(trig, ChibiMood.THINK)
+            }
+        }
+    }
+
+    fun toggleGrammarFavorite(grammarId: String) {
+        viewModelScope.launch { repository.toggleGrammarFavorite(grammarId) }
+    }
+
+    fun recordGrammarPractice(grammarId: String, correct: Boolean) {
+        viewModelScope.launch {
+            val reward = repository.recordGrammarPractice(grammarId, correct)
+            if (correct) {
+                consecutiveWrongCount = 0
+                handleMutationReward(reward, CompanionTrigger.GRAMMAR_MASTERED)
+            } else {
+                consecutiveWrongCount++
+                val trig = if (consecutiveWrongCount >= 2) {
+                    CompanionTrigger.ANSWER_WRONG_STREAK
+                } else {
+                    CompanionTrigger.ANSWER_WRONG
+                }
+                triggerCompanion(trig, ChibiMood.THINK)
+            }
+        }
+    }
+
+    fun createPersonalDeck(name: String, description: String = "") {
+        if (name.isBlank()) return
+        viewModelScope.launch {
+            repository.createPersonalDeck(name, description)
+            triggerCompanion(CompanionTrigger.COLLECTION_SAVED, ChibiMood.HAPPY)
+        }
+    }
+
+    fun deletePersonalDeck(deckId: String) {
+        viewModelScope.launch { repository.deletePersonalDeck(deckId) }
+    }
+
+    fun addPersonalWord(
+        deckId: String,
+        kanji: String,
+        kana: String,
+        romaji: String,
+        meaningRu: String,
+        meaningUz: String,
+        meaningEn: String,
+        note: String = ""
+    ) {
+        if (kanji.isBlank() && kana.isBlank()) return
+        viewModelScope.launch {
+            repository.addPersonalWord(deckId, kanji, kana, romaji, meaningRu, meaningUz, meaningEn, note)
+            triggerCompanion(CompanionTrigger.COLLECTION_SAVED, ChibiMood.HAPPY)
+        }
+    }
+
+    fun deletePersonalWord(wordId: String) {
+        viewModelScope.launch { repository.deletePersonalWord(wordId) }
+    }
+
+    fun saveUserNote(targetKey: String, note: String) {
+        viewModelScope.launch {
+            repository.saveUserNote(targetKey, note)
+            if (note.isNotBlank()) {
+                triggerCompanion(CompanionTrigger.COLLECTION_SAVED, ChibiMood.SUPPORT)
+            }
+        }
+    }
+
+    fun importCsvIntoDeck(
+        deckId: String,
+        csvText: String,
+        onComplete: (Result<Int>) -> Unit
+    ) {
+        viewModelScope.launch {
+            val parsed = CollectionsSerializer.importWordsFromCsv(csvText, deckId)
+            parsed.onSuccess { list ->
+                repository.importPersonalWords(list)
+                triggerCompanion(CompanionTrigger.COLLECTION_SAVED, ChibiMood.WIN)
+                onComplete(Result.success(list.size))
+            }.onFailure { err ->
+                onComplete(Result.failure(err))
+            }
+        }
+    }
+
+    fun exportDeckCsv(deckId: String?): String {
+        val words = uiState.value.personalWords.let { all ->
+            if (deckId == null) all else all.filter { it.deckId == deckId }
+        }
+        return CollectionsSerializer.exportWordsToCsv(words)
+    }
+
+    fun buildBackupJson(onReady: (String) -> Unit) {
+        viewModelScope.launch {
+            val payload = repository.exportBackupPayload()
+            onReady(CollectionsSerializer.exportBackupJson(payload))
+        }
+    }
+
+    fun restoreBackupJson(jsonText: String, onComplete: (Result<Unit>) -> Unit) {
+        viewModelScope.launch {
+            val parsed = CollectionsSerializer.parseBackupJson(jsonText)
+            parsed.onSuccess { payload ->
+                repository.restoreBackupPayload(payload)
+                _examAttempt.value = null
+                triggerCompanion(CompanionTrigger.COLLECTION_SAVED, ChibiMood.WIN)
+                onComplete(Result.success(Unit))
+            }.onFailure { err ->
+                onComplete(Result.failure(err))
+            }
+        }
+    }
+
+    fun recordWritingKana(key: String) {
+        viewModelScope.launch {
+            val reward = repository.recordWritingKana(key)
             handleMutationReward(reward, CompanionTrigger.ANSWER_CORRECT)
         }
     }
@@ -445,12 +671,36 @@ class KokoroViewModel(
         viewModelScope.launch { repository.updatePrefs { it.copy(dailyReviewLimit = value.coerceIn(5, 150)) } }
     }
 
+    fun setStudyBatchSize(value: Int) {
+        viewModelScope.launch { repository.updatePrefs { it.copy(studyBatchSize = value.coerceIn(5, 10)) } }
+    }
+
     fun setReviewReverse(reverse: Boolean) {
         viewModelScope.launch { repository.updatePrefs { it.copy(reviewReverse = reverse) } }
     }
 
     fun setReviewMode(mode: ReviewMode) {
         viewModelScope.launch { repository.updatePrefs { it.copy(reviewMode = mode) } }
+    }
+
+    fun updateStudyReminder(context: Context, enabled: Boolean, hour: Int, minute: Int) {
+        val safeHour = hour.coerceIn(0, 23)
+        val safeMinute = minute.coerceIn(0, 59)
+        val locale = uiState.value.prefs.locale
+        viewModelScope.launch {
+            repository.updatePrefs {
+                it.copy(
+                    reminderEnabled = enabled,
+                    reminderHour = safeHour,
+                    reminderMinute = safeMinute
+                )
+            }
+            if (enabled) {
+                StudyReminderScheduler.scheduleDaily(context, safeHour, safeMinute, locale)
+            } else {
+                StudyReminderScheduler.cancel(context)
+            }
+        }
     }
 
     fun resetAllProgress() {
@@ -462,20 +712,42 @@ class KokoroViewModel(
         }
     }
 
-    // Mock JLPT N5 session state (Room-persisted draft so process death / cold restart restores it)
-    fun startExam(nowMs: Long = System.currentTimeMillis()) {
+    // JLPT N5 Practice Center session state (Room-persisted draft)
+    fun startExam(setId: String = "mock-1", nowMs: Long = System.currentTimeMillis()) {
         audioPlayer?.stop()
+        val examSet = ExamCatalog.setById(setId)
         val fresh = ExamAttemptState(
-            deadlineMs = nowMs + ExamCatalog.DURATION_MS,
+            setId = examSet.id,
+            deadlineMs = nowMs + examSet.durationMs,
             index = 0,
-            answers = List(ExamCatalog.questions.size) { -1 },
+            answers = List(examSet.questions.size) { -1 },
             submitted = false,
             restoredFromDisk = false
         )
         _examAttempt.value = fresh
         viewModelScope.launch {
-            repository.saveExamDraft(fresh.deadlineMs, fresh.index, fresh.answers, false)
+            repository.saveExamDraft(
+                fresh.deadlineMs,
+                fresh.index,
+                fresh.answers,
+                false
+            )
+            // Also encode non-default setId cleanly in answersCsv when needed
+            if (fresh.setId != "mock-1") {
+                repository.saveExamDraftRaw(
+                    fresh.deadlineMs,
+                    fresh.index,
+                    encodeDraftCsv(fresh.setId, fresh.answers),
+                    false
+                )
+            }
         }
+    }
+
+    fun exitExam() {
+        audioPlayer?.stop()
+        _examAttempt.value = null
+        viewModelScope.launch { repository.clearExamDraft() }
     }
 
     fun answerExamQuestion(questionIndex: Int, choiceIndex: Int, nowMs: Long = System.currentTimeMillis()) {
@@ -489,7 +761,12 @@ class KokoroViewModel(
         }
         updated?.let { st ->
             viewModelScope.launch {
-                repository.saveExamDraft(st.deadlineMs, st.index, st.answers, false)
+                repository.saveExamDraftRaw(
+                    st.deadlineMs,
+                    st.index,
+                    encodeDraftCsv(st.setId, st.answers),
+                    false
+                )
             }
         }
     }
@@ -499,14 +776,22 @@ class KokoroViewModel(
         var updated: ExamAttemptState? = null
         _examAttempt.update { current ->
             if (current == null || current.submitted || nowMs >= current.deadlineMs) current
-            else current.copy(
-                index = newIndex.coerceIn(0, ExamCatalog.questions.size),
-                restoredFromDisk = false
-            ).also { updated = it }
+            else {
+                val maxIdx = ExamCatalog.setById(current.setId).questions.size
+                current.copy(
+                    index = newIndex.coerceIn(0, maxIdx),
+                    restoredFromDisk = false
+                ).also { updated = it }
+            }
         }
         updated?.let { st ->
             viewModelScope.launch {
-                repository.saveExamDraft(st.deadlineMs, st.index, st.answers, false)
+                repository.saveExamDraftRaw(
+                    st.deadlineMs,
+                    st.index,
+                    encodeDraftCsv(st.setId, st.answers),
+                    false
+                )
             }
         }
     }
@@ -518,13 +803,16 @@ class KokoroViewModel(
         val finished = current.copy(submitted = true, restoredFromDisk = false)
         _examAttempt.value = finished
 
-        val total = ExamCatalog.questions.size
-        val score = ExamCatalog.questions.indices.count { i ->
-            finished.answers.getOrNull(i) == ExamCatalog.questions[i].answer
+        val examSet = ExamCatalog.setById(finished.setId)
+        val questions = examSet.questions
+        val total = questions.size
+        val score = questions.indices.count { i ->
+            finished.answers.getOrNull(i) == questions[i].answer
         }
-        val sectionSummary = ExamCatalog.sections.joinToString(",") { sec ->
-            val idxs = ExamCatalog.questions.indices.filter { ExamCatalog.questions[it].section == sec }
-            val secScore = idxs.count { finished.answers.getOrNull(it) == ExamCatalog.questions[it].answer }
+        val activeSections = ExamCatalog.sections.filter { sec -> questions.any { it.section == sec } }
+        val sectionSummary = activeSections.joinToString(",") { sec ->
+            val idxs = questions.indices.filter { questions[it].section == sec }
+            val secScore = idxs.count { finished.answers.getOrNull(it) == questions[it].answer }
             "$sec:$secScore/${idxs.size}"
         }
         viewModelScope.launch {

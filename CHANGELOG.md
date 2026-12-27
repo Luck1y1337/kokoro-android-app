@@ -1,51 +1,40 @@
-# Changelog — KOKORO Android
+# Changelog
 
-## [4.6 — ALIVE] (versionCode 2)
+## [4.7] — AWAKENING (Unified Android Experience & Knowledge Update)
 
-### Added
-- **Living Companions (`CompanionDialogueEngine.kt`, `CompanionWidgets.kt`):**
-  - Контекстный локальный диалоговый движок для Сакуры, Аой и Юдзу (14 триггеров × 4 времени суток × `RU / UZ / EN`, анти-повтор реплик, уникальные характеры).
-  - Интерактивный портрет спутницы с мягким дыханием и тактильным откликом на нажатие, автопаузой в фоне и поддержкой `Reduce Motion`.
-- **Atmospheric Home 2.0 (`HomeScreen.kt`, `KokoroSurfaces.kt`):**
-  - Адаптация атмосферы героя с тории под время суток (`Утро / День / Вечер / Ночь`).
-  - Ненавязчивый слой частиц (лепестки сакуры / тёплые огоньки фонарей) с остановкой при `ON_PAUSE` и `Reduce Motion`.
-  - Полоса Уровня пути, XP и ежедневной серии прямо под главной карточкой урока.
-- **Gamification (`GamificationEngine.kt`, `ProgressWidgets.kt`, `KokoroDatabase.kt` v2):**
-  - Дедуплицированный реестр XP (`xp_ledger`) с защитой от повторной накрутки за один и тот же вопрос/карточку.
-  - 12 уровней пути KOKORO (с явной пометкой об отделении от официальных уровней JLPT).
-  - Серия дней с учётом локального часового пояса + 28-дневный календарь активности.
-  - 9 достижений с японскими печатями-кандзи (`unlocked_achievements`) и 3 новых значка спутницы (`Тории`, `Солнце 7д`, `Фудзи`).
-  - Всплывающий тост `RewardToastOverlay` при получении XP или достижения.
-- **Real Offline Rin Audio (`RinAudioPlayer.kt`, `res/raw/voice_*.mp3`):**
-  - Встроены все 20 оригинальных аудиоклипов `Rin · elevenlabs.io` (`813 KB` суммарно, некоммерческая лицензия free-plan).
-  - Полноценное офлайн-воспроизведение с play/pause/replay, скоростью `0.85× / 1.0×` и прогресс-баром на экране «Аудирование», в примерах уроков и в вопросах Q10–Q12 пробного JLPT N5.
-- **Learning Journey 2.0 (`CoursesScreen.kt`):**
-  - Маршрут по Японии с вехами «Врата начала», «Сад сакуры» и «Вершина Фудзи» без искусственных блокировок уроков.
-- **Immersive Lesson (`LessonScreen.kt`):**
-  - Верхняя панель быстрого перехода по 7 секциям урока, раскрывающиеся карточки словаря, мягкая подсветка грамматических элементов в примерах и кнопки аудио Rin.
-- **Flashcards & Review 2.0 (`ReviewScreen.kt`):**
-  - 3D-переворот карточки (`rotationY`), расчёт реальных интервалов на кнопках `Again / Hard / Good / Easy`, перемешивание, «Повторить ошибки» и экран итогов сессии.
-- **Practice & Quiz 2.0 (`ActivityScreen.kt`):**
-  - Плавные переходы вопросов, бейдж серии (комбо), грамматические подсказки после ответа и проход «Повторить ошибки».
-- **Mock JLPT N5 Recovery & History (`ExamScreen.kt`, `exam_drafts`, `exam_history`):**
-  - Автосохранение незавершённой попытки в Room с восстановлением после перезапуска приложения + журнал прошлых результатов.
-- **Writing Studio 2.0 (`WritingScreen.kt`):**
-  - Анимированная демонстрация порядка черт, сохранённый прогресс по 10 знакам хираганы и начисление XP за первый завершённый знак.
+### Phase 0 — Критические исправления (4.6.1)
+- **Локализация (`KokoroStrings.kt`):** устранён небезопасный fallback `return key`, который мог показывать технические ключи пользователю; добавлены все недостающие ключи RU/UZ/EN (итого 449 ключей), грамматическая плюрализация (`pluralWords`, `pluralCards`, `pluralDays`, `pluralLessons`, `pluralMinutes`, `pluralQuestions`) и автоматический тест полноты словарей.
+- **Компоновка и вёрстка:** убран отрицательный `.offset()` и жёсткая обрезка hero-блока на `HomeScreen.kt` (переход на `IntrinsicSize.Min`); убрана надпись «Локальное демо» из верхнего бара (`KokoroChrome.kt`) и перенесена в `SettingsScreen.kt`; убран встроенный баннер `srsExperimentalNote` с `ReviewScreen.kt` (перенесён в `SettingsScreen.kt`); `RewardToastOverlay` перенесён вниз (`Alignment.BottomCenter`) с закрытием по тапу.
+- **Корректность обучения и геймификации:**
+  - Исправлена привязка объяснений в `ActivityScreen.kt` — каждый вопрос использует собственное `q.explanation` или точное `q.grammarId` вместо некорректного `lesson.grammar.firstOrNull()`.
+  - Исправлен баг ложного поздравления с дневными целями в `KokoroRepository.kt` (`dailyGoalJustCompleted` срабатывает только при выполнении всех 4 целей, а не 1 из 4).
+  - Исправлен расчёт серии (`streak`) в `syncAchievements()`.
+  - В `RinAudioPlayer.kt` добавлена корректная работа с `AudioManager` audio focus (API 26+ и API 24–25).
+  - В `AndroidManifest.xml` добавлен `android:windowSoftInputMode="adjustResize"`.
 
-### Changed & Optimized
-- **Typography Fixed:** заменены урезанные 4.5-шрифты (218 латинских глифов) на полноценные локальные `Manrope` (5 весов, кириллица + узбекская латиница + макроны), `Noto Sans JP` и `Noto Serif JP` (полная хирагана, катакана и все кандзи курса N5).
-- **APK Size Optimization (`-25.0%`):**
-  - Отключена тяжёлая зависимость `material-icons-extended` и заменена на компактный `KokoroIcons.kt`.
-  - Все 8 растровых иллюстраций в `res/drawable-nodpi/` переведены в **lossless WebP** (`-3.25 MiB` без потери качества и прозрачности).
-  - Включены `isMinifyEnabled = true` и `isShrinkResources = true` для `release`.
-  - Итоговый Debug APK уменьшился с `31,481,298` байт (`30.02 MiB`) до `23,611,231` байт (`22.52 MiB`).
-- **Database Migration:** Room обновлён с v1 до v2 с недеструктивной миграцией `MIGRATION_1_2` и идемпотентным бэкфиллом XP/достижений из существующих записей 4.5.
-- **Modularization:** монолитный `KokoroComponents.kt` (907 строк) и объединённые файлы экранов разделены на 4 компонентных и 13 экранных файлов.
+### Расширение учебной программы N5
+- **25 уроков N5:** канонические уроки 1–10 (`n5.json`) сохранены со стабильными ID/slug'ами и обогащены через `n5_extended.json`; добавлены уроки 11–25 (`n5-11`..`n5-25`).
+- Общий объём контента: **207 слов**, **73 грамматических правила**, **143 вопроса**.
+- Расширен словарь `ReadingsEngine.kt` для фуриганы и ромадзи всех 25 уроков.
 
-### Fixed
-- Исправлена ошибка двойного сложения бонусного XP достижений при завершении экзамена в `KokoroRepository.recordExamCompletion()`.
-- Уменьшена высота героя на компактных экранах (`292dp`), чтобы главная кнопка продолжения урока оставалась видимой сразу при открытии приложения.
-- Проверено соблюдение минимальной области нажатия `48dp`, `WindowInsets` (`statusBarsPadding`, `navigationBarsPadding`, `imePadding`) и полная поддержка `Reduce Motion`.
+### Новые и обновлённые студии обучения
+- **Grammar Studio (`GrammarStudioScreen.kt`):** поиск, фильтр по урокам, избранное, формулы построения, частые ошибки, мини-упражнения и трекинг освоения (+ достижение `GRAMMAR_10`).
+- **Smart Vocabulary Studio (`VocabularyScreen.kt`):** вкладки Все / Сохранённые / Сложные / Учебный набор (5–10 слов), режим ассоциаций, мини-квиз по набору (Выбор / Ввод / Самопроверка, Прямое/Обратное), шторка слова с заметками.
+- **SRS Review 3.0 (`ReviewScreen.kt`):** фильтры очереди (Все / Сложные / Недавние ошибки), прогноз нагрузки на 7 дней, процент удержания, шторка истории повторения слова и запись времени отклика (`responseMs`).
+- **Writing Studio 2.0 (`WritingScreen.kt` + `WritingCatalog.kt`):** расширено с 10 хирагана до **142 знаков** (46 хирагана, 46 катакана, 20 дакутэн/ёон, 30 кандзи N5), режимы «По контуру» и «Свободно», переключение подсказок, пошаговая демонстрация.
+- **JLPT N5 Practice Center (`ExamScreen.kt` + `ExamAndWritingData.kt`):** 3 полных пробных теста (`mock-1`, `mock-2`, `mock-3`) + 4 тематических блица, аналитика слабых разделов с переходом к тренировке.
+- **Adaptive Study Plan & Local Reminders (`StudyPlanScreen.kt` + `StudyReminderScheduler.kt`):** 5 режимов сессии + локальное ежедневное напоминание (`AlarmManager.setInexactRepeating`, runtime `POST_NOTIFICATIONS`).
+- **Personal Collections & Local Backup (`CollectionsScreen.kt` + `CollectionsSerializer.kt`):** личные колоды и слова, сохранённые слова/грамматика, заметки, экспорт/импорт CSV и JSON-бэкап/восстановление через Android SAF с подтверждением перезаписи.
 
-## [4.5] (versionCode 1)
-- Первичный нативный порт KOKORO 4.5 на Kotlin + Jetpack Compose с Room v1, DataStore, 10 уроками N5, локальным SRS, Mock JLPT N5, письмом 10 знаков каны и `RU / UZ / EN`.
+### Motion Engine 2.0, Living Companions 3.0 и БД
+- Добавлен `KokoroMotionEngine.kt` (направленные переходы `NavHost`, анимации вопросов, `kokoroPressScale`, `kokoroStaggerReveal`), учёт системного `ANIMATOR_DURATION_SCALE` в `Theme.kt`.
+- Новые триггеры компаньонов (`ANSWER_WRONG_STREAK`, `DIFFICULT_WORDS_SESSION`, `GRAMMAR_MASTERED`, `COLLECTION_SAVED`) и плавное покачивание портрета (`LivingCompanionPortrait`).
+- Room **Schema v3** с неразрушающей миграцией `MIGRATION_2_3` (`word_telemetry`, `grammar_mastery`, `personal_decks`, `personal_words`, `user_notes`).
+
+---
+
+## [4.6] — ALIVE
+- Атмосфера по времени суток, живые компаньоны с чармами, геймификация XP/уровней/достижений/28-дневного календаря, 20 оффлайн MP3 Rin, Writing 1.0 (10 хирагана), Mock JLPT #1 (12 вопросов), Room v2 (`MIGRATION_1_2`), оптимизация размера APK до 22.52 MiB.
+
+## [4.5] — Native Android Prototype
+- Первичная нативная адаптация KOKORO 4.5 на Kotlin + Jetpack Compose с 10 уроками N5, SRS SM-2, RU/UZ/EN, светлой/тёмной темой и Room v1.

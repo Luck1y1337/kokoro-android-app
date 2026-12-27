@@ -2,6 +2,7 @@ package com.example.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -12,6 +13,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -155,7 +157,9 @@ fun LivingCompanionPortrait(
         }
     }
 
-    val breatheY = if (animateActive) {
+    val breatheY: Float
+    val swayDeg: Float
+    if (animateActive) {
         val infinite = rememberInfiniteTransition(label = "companion_breathe")
         val offset by infinite.animateFloat(
             initialValue = 0f,
@@ -166,8 +170,21 @@ fun LivingCompanionPortrait(
             ),
             label = "breathe_y"
         )
-        offset
-    } else 0f
+        val sway by infinite.animateFloat(
+            initialValue = -0.8f,
+            targetValue = 0.8f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 4800, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "sway_z"
+        )
+        breatheY = offset
+        swayDeg = sway
+    } else {
+        breatheY = 0f
+        swayDeg = 0f
+    }
 
     val tapScale by animateFloatAsState(
         targetValue = if (tapPulse && !reduceMotion) 1.045f else 1f,
@@ -204,16 +221,26 @@ fun LivingCompanionPortrait(
                 )
         )
 
-        Image(
-            painter = painterResource(id = companionDrawableRes(friend)),
-            contentDescription = contentDescription,
-            contentScale = ContentScale.Fit,
-            alignment = Alignment.BottomCenter,
-            modifier = Modifier
-                .fillMaxSize()
-                .offset(y = breatheY.dp)
-                .scale(tapScale)
-        )
+        Crossfade(
+            targetState = friend,
+            animationSpec = tween(if (reduceMotion) 0 else KokoroMotion.STANDARD_MS),
+            label = "companion_portrait_swap"
+        ) { activeFriend ->
+            Image(
+                painter = painterResource(id = companionDrawableRes(activeFriend)),
+                contentDescription = contentDescription,
+                contentScale = ContentScale.Fit,
+                alignment = Alignment.BottomCenter,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .offset(y = breatheY.dp)
+                    .graphicsLayer {
+                        rotationZ = swayDeg
+                        scaleX = tapScale
+                        scaleY = tapScale
+                    }
+            )
+        }
 
         if (charm != CompanionCharm.PLAIN) {
             CharmPinBadge(
